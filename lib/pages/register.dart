@@ -4,15 +4,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key, required this.title});
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
   final String title;
 
   @override
@@ -20,65 +11,171 @@ class RegisterPage extends StatefulWidget {
 }
 
 class _RegisterPageState extends State<RegisterPage> {
-  int _counter = 0;
+  late TextEditingController _emailController;
+  late TextEditingController _passwordController;
+  late TextEditingController _repeatPasswordController;
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController = TextEditingController();
+    _passwordController = TextEditingController();
+    _repeatPasswordController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _repeatPasswordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _registerWithSupaBase(String email, String pwd) async {
+    await Supabase.instance.client.auth.signUp(
+      email: email,
+      password: pwd
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    final spacing = MediaQuery.of(context).size.height * 0.02;
+
     return Scaffold(
       appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
         title: Text(widget.title),
       ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            Text("register")
-          ],
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(30.0),
+            child: Column(
+            mainAxisAlignment: .center,
+            children: [
+              Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _emailController,
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(),
+                        labelText: 'E-Mail',
+                        hintText: 'Enter your E-Mail',
+                        hintStyle: TextStyle(color: Colors.grey),
+                      ),
+                      validator: (String? value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter an E-Mail address.';
+                        }
+                        RegExp emailExp = RegExp(r'.*@.*\..*');
+                        RegExpMatch? match = emailExp.firstMatch(value);
+                        if (match == null) {
+                          return 'Please enter a valid E-Mail address';
+                        }
+                      },
+                      onFieldSubmitted: (_) {
+                        if (_formKey.currentState!.validate()) {
+                          _registerWithSupaBase(_emailController.text, _passwordController.text);
+                        }
+                      },
+                    ),
+                    SizedBox(height: spacing),
+                    TextFormField(
+                      controller: _passwordController,
+                      obscureText: true,
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(),
+                        labelText: 'Password',
+                        hintText: 'Enter a secure Password',
+                        hintStyle: TextStyle(color: Colors.grey),
+                      ),
+                      validator: (String? value) {
+                        if (value == null || value.isEmpty) {
+                          return ("Please enter a Password.");
+                        }
+                        String? validationWarnings;
+                        RegExp lowerLetterExp = RegExp(r'.*[a-z].*');
+                        RegExpMatch? match = lowerLetterExp.firstMatch(value);
+                        if (match == null) {
+                          validationWarnings = 'Password must contain at least one lower case letter.\n';
+                        }
+                        match = null;
+                        RegExp upperLetterExp = RegExp(r'.*[A-Z].*');
+                        match = upperLetterExp.firstMatch(value);
+                        if (match == null) {
+                          validationWarnings ??= '${validationWarnings}Password must contain at least one upper case letter.\n';
+                        }
+                        match = null;
+                        RegExp digitExp = RegExp(r'.*[0-9].*');
+                        match = digitExp.firstMatch(value);
+                        if (match == null) {
+                          validationWarnings ??= '${validationWarnings}Password must contain at least one digit.\n';
+                        }
+                        match = null;
+                        RegExp specialCharacterExp = RegExp(r'.*[^a-zA-Z0-9].*');
+                        match = specialCharacterExp.firstMatch(value);
+                        if (match == null) {
+                          validationWarnings ??= '${validationWarnings}Password must contain at least one special Character (eg. \$, %, &,...).';
+                        }
+                        return validationWarnings;
+                      },
+                      onFieldSubmitted: (_) {
+                        if (_formKey.currentState!.validate()) {
+                          _registerWithSupaBase(_emailController.text, _passwordController.text);
+                        }
+                      },
+                    ),
+                    SizedBox(height: spacing),
+                    TextFormField(
+                      controller: _repeatPasswordController,
+                      obscureText: true,
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(),
+                        labelText: 'Repeat Password',
+                        hintText: 'Re-enter your Password',
+                        hintStyle: TextStyle(color: Colors.grey),
+                      ),
+                      validator: (String? value) {
+                        if (_passwordController.text.isNotEmpty) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please repeat the Password';
+                          }
+                          if (value != _passwordController.text) {
+                            return 'Passwords don\'t match.';
+                          }
+                        }
+                        return null;
+                      },
+                      onFieldSubmitted: (_) {
+                        if (_formKey.currentState!.validate()) {
+                          _registerWithSupaBase(_emailController.text, _passwordController.text);
+                        }
+                      },
+                    ),
+                    SizedBox(height: spacing*2),
+                    FilledButton(
+                      onPressed: () {
+                        if (_formKey.currentState!.validate()) {
+                          _registerWithSupaBase(_emailController.text, _passwordController.text);
+                        }
+                      },
+                      child: const Text('Register')
+                    )
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
+      )
     );
   }
 }
