@@ -9,12 +9,11 @@ Future<void> main() async {
 
   await Supabase.initialize(
     url: 'https://zmkonnesatghhxwmujxa.supabase.co',
-    anonKey:
-        'REMOVED_SUPABASE_ANON_KEY',
+    anonKey: 'REMOVED_SUPABASE_ANON_KEY',
   );
 
   runApp(
-    const ProviderScope(
+    ProviderScope(
       child: MyApp(),
     ),
   );
@@ -31,6 +30,9 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
       home: const MyHomePage(title: 'ShareCook Home Page'),
+      routes: <String, WidgetBuilder> {
+          '/register': (BuildContext context) => const RegisterPage(title: 'Register Page')
+      },
     );
   }
 }
@@ -51,13 +53,7 @@ class MyHomePage extends ConsumerWidget {
         actions: [
           ElevatedButton(
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (context) =>
-                      const RegisterPage(title: "Register Page"),
-                ),
-              );
+              Navigator.pushNamed(context, '/register');
             },
             child: const Text("Register"),
           ),

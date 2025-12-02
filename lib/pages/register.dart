@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../providers/auth_provider.dart';
+import 'dart:async';
 
 class RegisterPage extends ConsumerWidget {
   const RegisterPage({super.key, required this.title});
@@ -9,19 +10,21 @@ class RegisterPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final registrationSuccessful = ref.watch(registrationSuccessfulProvider);
+    final auth = ref.watch(authProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(title),
-      ),
-      body: registrationSuccessful
+      appBar: AppBar(title: Text(title)),
+      body: auth.when(
+        data: (data) => data.emailSent
           ? const _ConfirmationScreen()
           : const _RegisterForm(),
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (err, stack) => Center(child: Text('Error: $err')),
+      ),
     );
   }
 }
+
 
 class _RegisterForm extends ConsumerStatefulWidget {
   const _RegisterForm();
@@ -53,20 +56,13 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
     super.dispose();
   }
 
-  Future<void> _registerWithSupabase(String email, String pwd) async {
-    await Supabase.instance.client.auth.signUp(
-      email: email,
-      password: pwd,
-      emailRedirectTo: 'com.supabase.myapp://callback',
-    );
-    ref.read(registrationSuccessfulProvider.notifier).state = true;
-  }
-
   @override
   Widget build(BuildContext context) {
     final double hSpacing = MediaQuery.of(context).size.height * 0.02;
     final double wSpacing = MediaQuery.of(context).size.width * 0.02;
     final double maxWSpacing = MediaQuery.of(context).size.width;
+
+    final auth = ref.watch(authProvider.notifier);
 
     return SafeArea(
       child: Center(
@@ -104,7 +100,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                         },
                         onFieldSubmitted: (_) {
                           if (_formKey.currentState!.validate()) {
-                            _registerWithSupabase(
+                            auth.signUp(
                               _emailController.text,
                               _passwordController.text,
                             );
@@ -149,7 +145,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                         },
                         onFieldSubmitted: (_) {
                           if (_formKey.currentState!.validate()) {
-                            _registerWithSupabase(
+                            auth.signUp(
                               _emailController.text,
                               _passwordController.text,
                             );
@@ -184,7 +180,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                         },
                         onFieldSubmitted: (_) {
                           if (_formKey.currentState!.validate()) {
-                            _registerWithSupabase(
+                            auth.signUp(
                               _emailController.text,
                               _passwordController.text,
                             );
@@ -197,7 +193,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                       FilledButton(
                         onPressed: () {
                           if (_formKey.currentState!.validate()) {
-                            _registerWithSupabase(
+                            auth.signUp(
                               _emailController.text,
                               _passwordController.text,
                             );
@@ -217,19 +213,59 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
   }
 }
 
-class _ConfirmationScreen extends StatelessWidget {
+class _ConfirmationScreen extends ConsumerStatefulWidget {
   const _ConfirmationScreen();
 
   @override
+  ConsumerState<_ConfirmationScreen> createState() => _ConfirmationScreenState();
+}
+
+class _ConfirmationScreenState extends ConsumerState<_ConfirmationScreen> {
+  @override
+  void initState() {
+    super.initState();
+  }
+  
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(20.0),
-        child: Text(
-          'Eine Bestätigungs-Mail wurde gesendet.\n'
-          'Bitte prüfe deinen Posteingang.',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 18),
+    final double wSpacing = MediaQuery.of(context).size.width * 0.02;
+    final double maxWSpacing = MediaQuery.of(context).size.width;
+
+    ref.listen(authProvider, (previous, next) {
+      next.whenData((auth) {
+        if (auth.isAuthenticated) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            Navigator.pushReplacementNamed(context, '/');
+          });
+        }
+      });
+    });
+
+    return SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: wSpacing * 25 < 350.0 ? maxWSpacing : wSpacing * 25,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(30.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Eine Bestätigungs-Mail wurde gesendet.\n'
+                  'Bitte prüfe deinen Posteingang.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 18),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
