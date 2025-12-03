@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/pages/login.dart';
+import 'package:sharecook/providers/auth_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'pages/register.dart';
 import 'providers/couter_provider.dart';
@@ -7,12 +9,14 @@ import 'providers/couter_provider.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Supabase init
   await Supabase.initialize(
     url: 'https://zmkonnesatghhxwmujxa.supabase.co',
     anonKey: 'REMOVED_SUPABASE_ANON_KEY',
   );
 
   runApp(
+    // Riverpod requires the app to be enclosed in a ProviderScope. Do not change or stuff WILL break.
     ProviderScope(
       child: MyApp(),
     ),
@@ -31,7 +35,8 @@ class MyApp extends StatelessWidget {
       ),
       home: const MyHomePage(title: 'ShareCook Home Page'),
       routes: <String, WidgetBuilder> {
-          '/register': (BuildContext context) => const RegisterPage(title: 'Register Page')
+          '/register': (BuildContext context) => const RegisterPage(title: 'Register Page'),
+          '/login': (BuildContext context) => const LoginPage(title: 'Login Page')
       },
     );
   }
@@ -45,36 +50,74 @@ class MyHomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final counterAsync = ref.watch(counterProvider);
+    final auth = ref.watch(authProvider);
+    final authNotifier = ref.watch(authProvider.notifier);
 
+    // PLACEHOLDER
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(title),
-        actions: [
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pushNamed(context, '/register');
-            },
-            child: const Text("Register"),
-          ),
-        ],
+        actions: auth.when(
+          data: (user) => !user.isAuthenticated
+            ? [
+              Padding(
+                padding: EdgeInsets.all(10.0),
+                child: OutlinedButton(
+                  onPressed: () {
+                    Navigator.pushNamed(context, '/login');
+                  },
+                  child: const Text("Login"),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.all(10.0),
+                child: FilledButton(
+                  onPressed: () {
+                    Navigator.pushNamed(context, '/register');
+                  },
+                  child: const Text("Register"),
+                ),
+              ),
+            ]
+          : [
+            OutlinedButton(
+              onPressed: () {
+                authNotifier.logout();
+              },
+              child: Text("Logout")
+            ),
+          ],
+          loading:() {},
+          error: (err, stack) => [Center(child: Text('Error: $err'))],
+        ),
       ),
       body: Center(
-        child: counterAsync.when(
-          data: (counter) => counter < 10
-          ? Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text('Push the Button 10 times:'),
-              Text(
-                '$counter',
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-            ],
-          )
-          : Text('Congrats!'),
-          loading: () => const CircularProgressIndicator(),
-          error: (err, stack) => Text('Error: $err'),
+        child: Column(
+          children: [
+            auth.when(
+              data: (user) => user.isAuthenticated
+              ? Text('Welcome ${user.email}!')
+              : Text(''),
+              loading: () => const CircularProgressIndicator(),
+              error: (err, stack) => Center(child: Text('Error: $err')),
+            ),
+            counterAsync.when(
+              data: (counter) => counter < 10
+              ? Column(
+                children: [
+                  const Text('Push the Button 10 times:'),
+                  Text(
+                    '$counter',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                ],
+              )
+              : Text('Congrats!'),
+              loading: () => const CircularProgressIndicator(),
+              error: (err, stack) => Center(child: Text('Error: $err')),
+            ),
+          ],
         ),
       ),
       floatingActionButton: counterAsync.when(
@@ -88,7 +131,7 @@ class MyHomePage extends ConsumerWidget {
         )
         : null,
         loading: () => const CircularProgressIndicator(),
-        error: (err, stack) => Text('Error: $err'),
+        error: (err, stack) => Center(child: Text('Error: $err')),
       ),
     );
   }
