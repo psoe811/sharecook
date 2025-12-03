@@ -1,83 +1,272 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../providers/auth_provider.dart';
+import 'dart:async';
 
-class RegisterPage extends StatefulWidget {
+class RegisterPage extends ConsumerWidget {
   const RegisterPage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
   final String title;
 
   @override
-  State<RegisterPage> createState() => _RegisterPageState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: auth.when(
+        data: (data) => data.emailSent
+          ? const _ConfirmationScreen()
+          : const _RegisterForm(),
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (err, stack) => Center(child: Text('Error: $err')),
+      ),
+    );
+  }
 }
 
-class _RegisterPageState extends State<RegisterPage> {
-  int _counter = 0;
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
+class _RegisterForm extends ConsumerStatefulWidget {
+  const _RegisterForm();
+
+  @override
+  ConsumerState<_RegisterForm> createState() => _RegisterFormState();
+}
+
+class _RegisterFormState extends ConsumerState<_RegisterForm> {
+  late TextEditingController _emailController;
+  late TextEditingController _passwordController;
+  late TextEditingController _repeatPasswordController;
+
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController = TextEditingController();
+    _passwordController = TextEditingController();
+    _repeatPasswordController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _repeatPasswordController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            Text("register")
-          ],
+    final double hSpacing = MediaQuery.of(context).size.height * 0.02;
+    final double wSpacing = MediaQuery.of(context).size.width * 0.02;
+    final double maxWSpacing = MediaQuery.of(context).size.width;
+
+    final auth = ref.watch(authProvider.notifier);
+
+    return SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: wSpacing * 25 < 350.0 ? maxWSpacing : wSpacing * 25,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(30.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Form(
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      // ---------------- EMAIL ----------------
+                      TextFormField(
+                        controller: _emailController,
+                        decoration: const InputDecoration(
+                          border: OutlineInputBorder(),
+                          labelText: 'E-Mail',
+                          hintText: 'Enter your E-Mail',
+                          hintStyle: TextStyle(color: Colors.grey),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter an E-Mail address.';
+                          }
+                          final exp = RegExp(r'.*@.*\..*');
+                          if (!exp.hasMatch(value)) {
+                            return 'Please enter a valid E-Mail address.';
+                          }
+                          return null;
+                        },
+                        onFieldSubmitted: (_) {
+                          if (_formKey.currentState!.validate()) {
+                            auth.signUp(
+                              _emailController.text,
+                              _passwordController.text,
+                            );
+                          }
+                        },
+                      ),
+
+                      SizedBox(height: hSpacing),
+
+                      // ---------------- PASSWORD ----------------
+                      TextFormField(
+                        controller: _passwordController,
+                        obscureText: true,
+                        enableSuggestions: false,
+                        autocorrect: false,
+                        decoration: const InputDecoration(
+                          border: OutlineInputBorder(),
+                          labelText: 'Password',
+                          hintText: 'Enter a secure Password',
+                          hintStyle: TextStyle(color: Colors.grey),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter a Password.';
+                          }
+                          if (value.length < 6) {
+                            return 'Password must be at least 6 characters long.';
+                          }
+                          if (!RegExp(r'.*[a-z].*').hasMatch(value)) {
+                            return 'Password must contain at least one lower case letter.';
+                          }
+                          if (!RegExp(r'.*[A-Z].*').hasMatch(value)) {
+                            return 'Password must contain at least one upper case letter.';
+                          }
+                          if (!RegExp(r'.*[0-9].*').hasMatch(value)) {
+                            return 'Password must contain at least one digit.';
+                          }
+                          if (!RegExp(r'.*[^a-zA-Z0-9].*').hasMatch(value)) {
+                            return 'Password must contain at least one special character.';
+                          }
+                          return null;
+                        },
+                        onFieldSubmitted: (_) {
+                          if (_formKey.currentState!.validate()) {
+                            auth.signUp(
+                              _emailController.text,
+                              _passwordController.text,
+                            );
+                          }
+                        },
+                      ),
+
+                      SizedBox(height: hSpacing),
+
+                      // ---------------- REPEAT PASSWORD ----------------
+                      TextFormField(
+                        controller: _repeatPasswordController,
+                        obscureText: true,
+                        enableSuggestions: false,
+                        autocorrect: false,
+                        decoration: const InputDecoration(
+                          border: OutlineInputBorder(),
+                          labelText: 'Repeat Password',
+                          hintText: 'Re-enter your Password',
+                          hintStyle: TextStyle(color: Colors.grey),
+                        ),
+                        validator: (value) {
+                          if (_passwordController.text.isNotEmpty) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please repeat the Password.';
+                            }
+                            if (value != _passwordController.text) {
+                              return 'Passwords don\'t match.';
+                            }
+                          }
+                          return null;
+                        },
+                        onFieldSubmitted: (_) {
+                          if (_formKey.currentState!.validate()) {
+                            auth.signUp(
+                              _emailController.text,
+                              _passwordController.text,
+                            );
+                          }
+                        },
+                      ),
+
+                      SizedBox(height: hSpacing * 2),
+
+                      FilledButton(
+                        onPressed: () {
+                          if (_formKey.currentState!.validate()) {
+                            auth.signUp(
+                              _emailController.text,
+                              _passwordController.text,
+                            );
+                          }
+                        },
+                        child: const Text('Register'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+    );
+  }
+}
+
+class _ConfirmationScreen extends ConsumerStatefulWidget {
+  const _ConfirmationScreen();
+
+  @override
+  ConsumerState<_ConfirmationScreen> createState() => _ConfirmationScreenState();
+}
+
+class _ConfirmationScreenState extends ConsumerState<_ConfirmationScreen> {
+  @override
+  void initState() {
+    super.initState();
+  }
+  
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final double wSpacing = MediaQuery.of(context).size.width * 0.02;
+    final double maxWSpacing = MediaQuery.of(context).size.width;
+
+    ref.listen(authProvider, (previous, next) {
+      next.whenData((auth) {
+        if (auth.isAuthenticated) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            Navigator.pushReplacementNamed(context, '/');
+          });
+        }
+      });
+    });
+
+    return SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: wSpacing * 25 < 350.0 ? maxWSpacing : wSpacing * 25,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(30.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Eine Bestätigungs-Mail wurde gesendet.\n'
+                  'Bitte prüfe deinen Posteingang.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 18),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
