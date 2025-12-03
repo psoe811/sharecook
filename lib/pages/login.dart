@@ -56,7 +56,7 @@ class _LoginFormState extends ConsumerState<_LoginForm> {
       next.whenData((auth) {
         if (auth.isAuthenticated) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            Navigator.pushReplacementNamed(context, '/');
+            Navigator.maybePop(context);
           });
         }
       });

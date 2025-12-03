@@ -81,11 +81,14 @@ class MyHomePage extends ConsumerWidget {
               ),
             ]
           : [
-            OutlinedButton(
-              onPressed: () {
-                authNotifier.logout();
-              },
-              child: Text("Logout")
+            Padding(
+              padding: EdgeInsets.all(10.0),
+              child: FilledButton(
+                onPressed: () {
+                  authNotifier.logout();
+                },
+                child: const Text("Logout"),
+              ),
             ),
           ],
           loading:() {},
@@ -94,10 +97,19 @@ class MyHomePage extends ConsumerWidget {
       ),
       body: Center(
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             auth.when(
               data: (user) => user.isAuthenticated
-              ? Text('Welcome ${user.email}!')
+              ? Column(
+                children: [
+                  Text(
+                    'Welcome ${user.username}!',
+                    textScaler: TextScaler.linear(2.5),
+                  ),
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.02)
+                ],
+              )
               : Text(''),
               loading: () => const CircularProgressIndicator(),
               error: (err, stack) => Center(child: Text('Error: $err')),

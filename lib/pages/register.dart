@@ -39,6 +39,7 @@ class _RegisterForm extends ConsumerStatefulWidget {
 }
 
 class _RegisterFormState extends ConsumerState<_RegisterForm> {
+  late TextEditingController _userNameController;
   late TextEditingController _emailController;
   late TextEditingController _passwordController;
   late TextEditingController _repeatPasswordController;
@@ -48,6 +49,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
   @override
   void initState() {
     super.initState();
+    _userNameController = TextEditingController();
     _emailController = TextEditingController();
     _passwordController = TextEditingController();
     _repeatPasswordController = TextEditingController();
@@ -55,6 +57,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
 
   @override
   void dispose() {
+    _userNameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _repeatPasswordController.dispose();
@@ -87,6 +90,35 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                   key: _formKey,
                   child: Column(
                     children: [
+                      // ---------------- USERNAME ----------------
+                      TextFormField(
+                        controller: _userNameController,
+                        decoration: const InputDecoration(
+                          border: OutlineInputBorder(),
+                          labelText: 'Username',
+                          hintText: 'Enter your Username',
+                          hintStyle: TextStyle(color: Colors.grey),
+                        ),
+                        validator: (value) {
+                          // TODO check if username is unique
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter a Username.';
+                          }
+                          return null;
+                        },
+                        onFieldSubmitted: (_) {
+                          if (_formKey.currentState!.validate()) {
+                            auth.signUp(
+                              _emailController.text,
+                              _passwordController.text,
+                              _userNameController.text
+                            );
+                          }
+                        },
+                      ),
+
+                      SizedBox(height: hSpacing),
+
                       // ---------------- EMAIL ----------------
                       TextFormField(
                         controller: _emailController,
@@ -100,8 +132,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                           if (value == null || value.isEmpty) {
                             return 'Please enter an E-Mail address.';
                           }
-                          final exp = RegExp(r'.*@.*\..*');
-                          if (!exp.hasMatch(value)) {
+                          if (!RegExp(r'.*@.*\..*').hasMatch(value)) {
                             return 'Please enter a valid E-Mail address.';
                           }
                           return null;
@@ -111,6 +142,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                             auth.signUp(
                               _emailController.text,
                               _passwordController.text,
+                              _userNameController.text
                             );
                           }
                         },
@@ -156,6 +188,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                             auth.signUp(
                               _emailController.text,
                               _passwordController.text,
+                              _userNameController.text
                             );
                           }
                         },
@@ -191,6 +224,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                             auth.signUp(
                               _emailController.text,
                               _passwordController.text,
+                              _userNameController.text
                             );
                           }
                         },
@@ -204,6 +238,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                             auth.signUp(
                               _emailController.text,
                               _passwordController.text,
+                              _userNameController.text
                             );
                           }
                         },
@@ -256,7 +291,7 @@ class _ConfirmationScreenState extends ConsumerState<_ConfirmationScreen> {
           // WidgetsBinding.instance.addPostFrameCallback((_) {... means the replacement gets pushed after the current build is done.
           // Without it, this would throw an exception because a new page gets built while one is already being built.
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            Navigator.pushReplacementNamed(context, '/');
+            Navigator.maybePop(context);
           });
         }
       });
@@ -276,7 +311,7 @@ class _ConfirmationScreenState extends ConsumerState<_ConfirmationScreen> {
                 Text(
                   'A confirmation mail was sent.\n'
                   'Please check your inbox.\n'
-                  'You will be automatically logged in',
+                  'You will be automatically logged in.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 18),
                 ),

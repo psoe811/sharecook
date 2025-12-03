@@ -12,11 +12,13 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     final session = Supabase.instance.client.auth.currentSession;
 
     if (session != null) {
+      User user = session.user;
       return AuthState(
         isAuthenticated: true,
-        userId: session.user.id,
-        email: session.user.email,
-        emailSent: true
+        userId: user.id,
+        email: user.email,
+        emailSent: true,
+        username: user.userMetadata?['display_name']
       );
     }
 
@@ -25,7 +27,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
 
   /// Signs up a new user.<br>
   /// Throws an exception if the provided email is already registered.
-  Future<void> signUp(String email, String pwd) async {
+  Future<void> signUp(String email, String pwd, String username) async {
     // The state is being declared as loading.
     state = const AsyncValue.loading();
 
@@ -35,6 +37,9 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
         email: email,
         password: pwd,
         emailRedirectTo: 'myapp://auth-callback',
+        data: {
+          'display_name': username
+        }
       );
 
       User? user = res.user;
@@ -44,8 +49,9 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       state = AsyncValue.data(
         AuthState(
           isAuthenticated: false,
-          emailSent: true,
           userId: user?.id,
+          emailSent: true,
+          username: user?.userMetadata?['display_name']
         ),
       );
       _pollEmailConfirmation(email, pwd);
@@ -72,6 +78,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
               emailSent: true,
               email: email,
               userId: user.id,
+              username: user.userMetadata?['display_name'],
             ),
           );
           _emailConfirmTimer?.cancel();
@@ -98,6 +105,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
             emailSent: true,
             email: email,
             userId: user.id,
+            username: user.userMetadata?['display_name']
           )
         );
       }
@@ -120,6 +128,10 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     } catch (e, st) {
       state = AsyncValue.error(e, st);
     }
+  }
+
+  void reset(AuthState user) {
+    state = AsyncValue.data(user);
   }
 }
 
