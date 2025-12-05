@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'pages/register.dart';
 import 'providers/couter_provider.dart';
+import 'features/recipes/pages/home_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +30,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const MyHomePage(title: 'ShareCook Home Page'),
+      home: HomePage(),
       routes: <String, WidgetBuilder> {
           '/register': (BuildContext context) => const RegisterPage(title: 'Register Page')
       },
