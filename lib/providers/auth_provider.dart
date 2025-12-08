@@ -28,6 +28,8 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
   /// Signs up a new user.<br>
   /// Throws an exception if the provided email is already registered.
   Future<void> signUp(String email, String pwd, String username) async {
+    // Buffering the previous data for use in error handling
+    final AuthState? previousData = state.asData?.value;
     // The state is being declared as loading.
     state = const AsyncValue.loading();
 
@@ -56,7 +58,11 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       );
       _pollEmailConfirmation(email, pwd);
     } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      if (previousData != null) {
+        state = AsyncValue.data(previousData.copyWith(error: e));
+      } else {
+        state = AsyncValue.error(e, st);
+      }
     }
   }
 
@@ -89,6 +95,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
   }
 
   Future<void> login(String email, String pwd) async {
+    final AuthState? previousData = state.asData?.value;
     state = const AsyncValue.loading();
     try {
       final res = await Supabase.instance.client.auth.signInWithPassword(
@@ -110,11 +117,16 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
         );
       }
     } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      if (previousData != null) {
+        state = AsyncValue.data(previousData.copyWith(error: e));
+      } else {
+        state = AsyncValue.error(e, st);
+      }
     }
   }
 
   Future<void> logout() async {
+    final AuthState? previousData = state.asData?.value;
     state = AsyncValue.loading();
 
     try {
@@ -126,7 +138,11 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
         state = AsyncValue.data(AuthState(isAuthenticated: false));
       }
     } catch (e, st) {
-      state = AsyncValue.error(e, st);
+      if (previousData != null) {
+        state = AsyncValue.data(previousData.copyWith(error: e));
+      } else {
+        state = AsyncValue.error(e, st);
+      }
     }
   }
 

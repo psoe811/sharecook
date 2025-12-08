@@ -59,6 +59,13 @@ class _LoginFormState extends ConsumerState<_LoginForm> {
             Navigator.maybePop(context);
           });
         }
+        if (auth.error != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(auth.error.toString()),
+            ),
+          );
+        }
       });
     });
 

@@ -12,13 +12,37 @@ class RegisterPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
 
+    // previous and next refer to states within the provider.
+    // previous is the state before and next the state after the change.
+    ref.listen(authProvider, (previous, next) {
+      // Same as [variable],when(...) but without the loading and error field.
+      // Also not usable if you need a widget returned.
+      next.whenData((auth) {
+        if (auth.isAuthenticated) {
+          // If the provider state changes to the user being authenticated, a replacement page gets pushed.
+          // WidgetsBinding.instance.addPostFrameCallback((_) {... means the replacement gets pushed after the current build is done.
+          // Without it, this would throw an exception because a new page gets built while one is already being built.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            Navigator.maybePop(context);
+          });
+        }
+        if (auth.error != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(auth.error.toString()),
+            ),
+          );
+        }
+      });
+    });
+
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       // [variable].when(...) is a listener to changes in the provider.
       // It automatically calls for the page to be rebuilt if changes occur.
       body: auth.when(
         // The page gets build differently depending on if the authentication mail was sent or not.
-        data: (user) => user.emailSent
+        data: (user) => user.emailSent!
           ? const _ConfirmationScreen()
           : const _RegisterForm(),
         // When the state signals loading, this gets built instead (see auth_provider).
@@ -278,24 +302,6 @@ class _ConfirmationScreenState extends ConsumerState<_ConfirmationScreen> {
   Widget build(BuildContext context) {
     final double wSpacing = MediaQuery.of(context).size.width * 0.02;
     final double maxWSpacing = MediaQuery.of(context).size.width;
-
-    // This is a little complex but basically, ref.listen listens for a change ONCE and then does something.
-    // (Compared to watch, which listens to ALL the changes)
-    // previous and next refer to states within the provider (basically a for loop).
-    ref.listen(authProvider, (previous, next) {
-      // Same as [variable],when(...) but without the loading and error field.
-      // Also not usable if you need a widget returned.
-      next.whenData((auth) {
-        if (auth.isAuthenticated) {
-          // If the provider state changes to the user being authenticated, a replacement page gets pushed.
-          // WidgetsBinding.instance.addPostFrameCallback((_) {... means the replacement gets pushed after the current build is done.
-          // Without it, this would throw an exception because a new page gets built while one is already being built.
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            Navigator.maybePop(context);
-          });
-        }
-      });
-    });
 
     return SafeArea(
       child: Center(

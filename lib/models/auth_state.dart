@@ -2,7 +2,7 @@ class AuthState {
   final bool isAuthenticated;
   final String? userId;
   final String? email;
-  final bool emailSent;
+  final bool? emailSent;
   final Object? error;
   final String? username;
 
