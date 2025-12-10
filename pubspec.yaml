@@ -37,6 +37,7 @@ dependencies:
  
   # Database & Backend
   supabase_flutter: ^2.10.3
+  flutter_riverpod: ^3.0.3
 
   # State Management
   flutter_riverpod: ^3.0.3
