@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
-import '../models/auth_state.dart';
+import '../data/models/auth_state.dart';
 import 'dart:async';
 
 /// Authentification Notifier. Houses various methods related to authentification such as signup and login.<br>

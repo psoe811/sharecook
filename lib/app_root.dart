@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'core/device/device_provider.dart';
+import 'features/recipes/pages/recipe_detail_page.dart';
+import 'pages/login.dart';
+import 'pages/register.dart';
+import 'features/homepage/home_page.dart';
+import 'features/favorites/pages/favorites_page.dart';
+import 'features/meal_planner/pages/meal_planner_page.dart';
+import 'features/profile/pages/profile_page.dart';
+import 'features/shopping_list/pages/shopping_list_page.dart';
+import 'features/categories/pages/categories_page.dart';
+import 'features/my_recipes_page/pages/my_recipes_page.dart';
+import 'pages/auth_gate.dart';
+
+
+
+class AppRoot extends ConsumerWidget {
+  const AppRoot({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ref.read(deviceProvider.notifier)
+            .updateFromWidth(constraints.maxWidth);
+        });
+
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: "ShareCook",
+          initialRoute: '/',
+          routes: {
+            '/': (_) => const AuthGate(),       
+            '/login': (_) => const LoginPage(title: 'Login Page'),
+            '/register': (_) => const RegisterPage(title: 'Register Page'),
+
+            '/home': (_) => const HomePage(),
+
+            // '/recipes': (_) => const RecipesPage(),
+            '/categories': (_) => const CategoriesPage(),
+            '/favorites': (_) => const FavoritesPage(),
+            '/meal-planner': (_) => const MealPlannerPage(),
+            '/shopping-list': (_) => const ShoppingListPage(),
+            '/my-recipes': (_) => const MyRecipesPage(),
+            
+            //Das ist nur für den Test
+            '/recipe-detail': (context) =>
+                const RecipeDetailPage(recipeId: "11111111-1111-1111-1111-111111111111"),
+          },
+        );
+      },
+    );
+  }
+}
+
