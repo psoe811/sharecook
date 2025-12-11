@@ -33,6 +33,9 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Web related
+lib/generated_plugin_registrant.dart
+
 # Symbolication related
 app.*.symbols
 
@@ -43,3 +46,57 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# iOS related
+ios/Flutter/.last_build_id
+ios/Flutter/App.framework/
+ios/Flutter/Flutter.framework/
+ios/Flutter/Flutter.podspec
+ios/Flutter/Debug.xcconfig
+ios/Flutter/Release.xcconfig
+ios/Flutter/Generated.xcconfig
+ios/Flutter/generated_plugin_registrant.*
+
+# macOS related
+macos/Flutter/.last_build_id
+macos/Flutter/Flutter-Debug.xcconfig
+macos/Flutter/Flutter-Release.xcconfig
+macos/Flutter/Flutter-Generated.xcconfig
+macos/Flutter/generated_plugin_registrant.*
+
+# Windows related
+windows/flutter/generated_plugin_registrant.*
+windows/flutter/generated_plugins.cmake
+
+# Linux related
+linux/flutter/generated_plugin_registrant.*
+
+# Pods
+ios/Pods/
+macos/Pods/
+**/Podfile.lock
+
+# Xcode
+**/DerivedData/
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.moved-aside
+*.pyc
+*.perspectivev3
+
+# Android
+**/android/app/build/
+**/android/app/.gradle/
+**/android/.gradle/
+*.apk
+*.ap_
+*.dex
+*.class
+**/android/local.properties
+**/android/captures/
+**/android/gradlew
+**/android/gradlew.bat
+**/android/key.properties
+
+.vscode/

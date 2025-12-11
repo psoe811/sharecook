@@ -12,14 +12,43 @@ class RegisterPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
 
+    // previous and next refer to states within the provider.
+    // previous is the state before and next the state after the change.
+    ref.listen(authProvider, (previous, next) {
+      // Same as [variable],when(...) but without the loading and error field.
+      // Also not usable if you need a widget returned.
+      next.whenData((auth) {
+        if (auth.isAuthenticated) {
+          // If the provider state changes to the user being authenticated, a replacement page gets pushed.
+          // WidgetsBinding.instance.addPostFrameCallback((_) {... means the replacement gets pushed after the current build is done.
+          // Without it, this would throw an exception because a new page gets built while one is already being built.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            Navigator.maybePop(context);
+          });
+        }
+        if (auth.error != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(auth.error.toString()),
+            ),
+          );
+        }
+      });
+    });
+
     return Scaffold(
       appBar: AppBar(title: Text(title)),
+      // [variable].when(...) is a listener to changes in the provider.
+      // It automatically calls for the page to be rebuilt if changes occur.
       body: auth.when(
-        data: (data) => data.emailSent
+        // The page gets build differently depending on if the authentication mail was sent or not.
+        data: (user) => user.emailSent!
           ? const _ConfirmationScreen()
           : const _RegisterForm(),
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (err, stack) => Center(child: Text('Error: $err')),
+        // When the state signals loading, this gets built instead (see auth_provider).
+        loading: () => const Center(child: CircularProgressIndicator()),
+        // When the state encounts and reports an error, this gets built instead.
+        error: (err, stack) => Center(child: Text('Error: $err')),
       ),
     );
   }
@@ -34,6 +63,7 @@ class _RegisterForm extends ConsumerStatefulWidget {
 }
 
 class _RegisterFormState extends ConsumerState<_RegisterForm> {
+  late TextEditingController _userNameController;
   late TextEditingController _emailController;
   late TextEditingController _passwordController;
   late TextEditingController _repeatPasswordController;
@@ -43,6 +73,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
   @override
   void initState() {
     super.initState();
+    _userNameController = TextEditingController();
     _emailController = TextEditingController();
     _passwordController = TextEditingController();
     _repeatPasswordController = TextEditingController();
@@ -50,6 +81,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
 
   @override
   void dispose() {
+    _userNameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _repeatPasswordController.dispose();
@@ -58,10 +90,13 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
 
   @override
   Widget build(BuildContext context) {
+    // Spacing variables for responsive design.
     final double hSpacing = MediaQuery.of(context).size.height * 0.02;
     final double wSpacing = MediaQuery.of(context).size.width * 0.02;
     final double maxWSpacing = MediaQuery.of(context).size.width;
 
+    // ref.watch calls for the page to be rebuilt if the watched variable changes.
+    // In this case, if the authentication information changes, the page gets rebuilt, to reflect those changes.
     final auth = ref.watch(authProvider.notifier);
 
     return SafeArea(
@@ -79,6 +114,35 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                   key: _formKey,
                   child: Column(
                     children: [
+                      // ---------------- USERNAME ----------------
+                      TextFormField(
+                        controller: _userNameController,
+                        decoration: const InputDecoration(
+                          border: OutlineInputBorder(),
+                          labelText: 'Username',
+                          hintText: 'Enter your Username',
+                          hintStyle: TextStyle(color: Colors.grey),
+                        ),
+                        validator: (value) {
+                          // TODO check if username is unique
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter a Username.';
+                          }
+                          return null;
+                        },
+                        onFieldSubmitted: (_) {
+                          if (_formKey.currentState!.validate()) {
+                            auth.signUp(
+                              _emailController.text,
+                              _passwordController.text,
+                              _userNameController.text
+                            );
+                          }
+                        },
+                      ),
+
+                      SizedBox(height: hSpacing),
+
                       // ---------------- EMAIL ----------------
                       TextFormField(
                         controller: _emailController,
@@ -92,8 +156,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                           if (value == null || value.isEmpty) {
                             return 'Please enter an E-Mail address.';
                           }
-                          final exp = RegExp(r'.*@.*\..*');
-                          if (!exp.hasMatch(value)) {
+                          if (!RegExp(r'.*@.*\..*').hasMatch(value)) {
                             return 'Please enter a valid E-Mail address.';
                           }
                           return null;
@@ -103,6 +166,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                             auth.signUp(
                               _emailController.text,
                               _passwordController.text,
+                              _userNameController.text
                             );
                           }
                         },
@@ -148,6 +212,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                             auth.signUp(
                               _emailController.text,
                               _passwordController.text,
+                              _userNameController.text
                             );
                           }
                         },
@@ -183,6 +248,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                             auth.signUp(
                               _emailController.text,
                               _passwordController.text,
+                              _userNameController.text
                             );
                           }
                         },
@@ -196,6 +262,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                             auth.signUp(
                               _emailController.text,
                               _passwordController.text,
+                              _userNameController.text
                             );
                           }
                         },
@@ -236,16 +303,6 @@ class _ConfirmationScreenState extends ConsumerState<_ConfirmationScreen> {
     final double wSpacing = MediaQuery.of(context).size.width * 0.02;
     final double maxWSpacing = MediaQuery.of(context).size.width;
 
-    ref.listen(authProvider, (previous, next) {
-      next.whenData((auth) {
-        if (auth.isAuthenticated) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            Navigator.pushReplacementNamed(context, '/');
-          });
-        }
-      });
-    });
-
     return SafeArea(
       child: Center(
         child: ConstrainedBox(
@@ -258,8 +315,9 @@ class _ConfirmationScreenState extends ConsumerState<_ConfirmationScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'Eine Bestätigungs-Mail wurde gesendet.\n'
-                  'Bitte prüfe deinen Posteingang.',
+                  'A confirmation mail was sent.\n'
+                  'Please check your inbox.\n'
+                  'You will be automatically logged in.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 18),
                 ),

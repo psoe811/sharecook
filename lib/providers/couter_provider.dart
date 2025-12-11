@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Test placeholder notifier
 class CounterNotifier extends AsyncNotifier<int> {
   @override
   Future<int> build() async {

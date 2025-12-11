@@ -1,15 +1,45 @@
-// lib/features/recipes/pages/home_page.dart
 import 'package:flutter/material.dart';
-import '../../../shared/widgets/app_navigation/app_navigation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class HomePage extends StatelessWidget {
+import '../../../shared/widgets/app_navigation/responsive_nav.dart';
+import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
+
+class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final nav = ResponsiveNav.build(
+      context,
+      ref,
+      "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
+      null,
+    );
+
+    // Desktop-Version
+    if (nav.isDesktop) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: Column(
+          children: [
+            // Navigationsleiste oben
+            nav.widget,
+
+            // Haupt-Content
+            const Expanded(
+              child: _HomePageContent(),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Mobile / Tablet-Version
     return Scaffold(
-      appBar: const AppNavigation(),
-      body: const Center (child: Text('Homepage Content')),
+      appBar: nav.widget as PreferredSizeWidget,
+      drawer: const MobileDrawer(),
+      backgroundColor: Colors.white,
+      body: const _HomePageContent(),
     );
   }
 }
@@ -44,7 +74,7 @@ class _HomePageContent extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          _PlaceholderGrid(),
+          const _PlaceholderGrid(),
 
           const SizedBox(height: 32),
           Text(
@@ -54,7 +84,7 @@ class _HomePageContent extends StatelessWidget {
                 ),
           ),
           const SizedBox(height: 16),
-          _PlaceholderGrid(),
+          const _PlaceholderGrid(),
 
           const SizedBox(height: 32),
           Text(
@@ -85,7 +115,7 @@ class _HomePageContent extends StatelessWidget {
                 ),
           ),
           const SizedBox(height: 16),
-          _PlaceholderGrid(),
+          const _PlaceholderGrid(),
 
           const SizedBox(height: 32),
           Center(
@@ -110,6 +140,8 @@ class _HomePageContent extends StatelessWidget {
 }
 
 class _PlaceholderGrid extends StatelessWidget {
+  const _PlaceholderGrid();
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -157,7 +189,8 @@ class _PlaceholderGrid extends StatelessWidget {
                         Icon(Icons.star, size: 14, color: Colors.orange),
                         Icon(Icons.star, size: 14, color: Colors.orange),
                         Icon(Icons.star, size: 14, color: Colors.orange),
-                        Icon(Icons.star_border, size: 14, color: Colors.orange),
+                        Icon(Icons.star_border,
+                            size: 14, color: Colors.orange),
                       ],
                     ),
                     SizedBox(height: 4),
