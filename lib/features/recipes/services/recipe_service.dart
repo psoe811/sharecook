@@ -1,5 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../data/models/recipe.dart';
+import '../../../models/recipe.dart';
 
 class RecipeService {
   final supabase = Supabase.instance.client;

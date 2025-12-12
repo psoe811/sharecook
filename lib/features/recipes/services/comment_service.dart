@@ -1,5 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../data/models/comment.dart';
+import '../../../models/comment.dart';
 
 class CommentService {
    final supabase = Supabase.instance.client;
