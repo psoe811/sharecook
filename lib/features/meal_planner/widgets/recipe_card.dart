@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+import '../../../data/models/recipe.dart';
+
+class RecipeCard extends StatelessWidget {
+  final Recipe recipe;
+  final VoidCallback? onTap;
+
+  const RecipeCard({
+    super.key,
+    required this.recipe,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final title = recipe.name.trim().isEmpty ? 'Unbenanntes Rezept' : recipe.name.trim();
+    final imageUrl = recipe.imageUrls.isNotEmpty ? recipe.imageUrls.first.trim() : null;
+    final rating = recipe.rating.isNaN ? 0.0 : recipe.rating.clamp(0.0, 5.0);
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: AspectRatio(
+              aspectRatio: 16 / 10,
+              child: imageUrl == null || imageUrl.isEmpty
+                  ? Container(
+                      color: Colors.grey.shade300,
+                      child: const Center(child: Icon(Icons.image, size: 32)),
+                    )
+                  : Image.network(
+                      imageUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: Colors.grey.shade300,
+                        child: const Center(child: Icon(Icons.broken_image)),
+                      ),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _RatingStars(rating: rating),
+          const SizedBox(height: 6),
+          Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RatingStars extends StatelessWidget {
+  final double rating; // 0..5
+  const _RatingStars({required this.rating});
+
+  @override
+  Widget build(BuildContext context) {
+    final fullStars = rating.floor();
+    final hasHalf = (rating - fullStars) >= 0.5;
+
+    return Row(
+      children: List.generate(5, (i) {
+        IconData icon;
+        if (i < fullStars) {
+          icon = Icons.star;
+        } else if (i == fullStars && hasHalf) {
+          icon = Icons.star_half;
+        } else {
+          icon = Icons.star_border;
+        }
+
+        return Icon(
+          icon,
+          size: 16,
+          color: const Color(0xFFE86A33),
+        );
+      }),
+    );
+  }
+}
