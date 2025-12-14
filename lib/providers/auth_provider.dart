@@ -130,7 +130,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     state = AsyncValue.loading();
 
     try {
-      final res = await Supabase.instance.client.auth.signOut();
+      await Supabase.instance.client.auth.signOut();
 
       User? user = Supabase.instance.client.auth.currentUser;
 

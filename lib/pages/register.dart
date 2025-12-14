@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../providers/auth_provider.dart';
-import 'dart:async';
 
 class RegisterPage extends ConsumerWidget {
   const RegisterPage({super.key, required this.title});

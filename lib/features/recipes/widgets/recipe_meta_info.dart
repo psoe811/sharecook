@@ -63,7 +63,6 @@ class _MetaItem extends StatelessWidget {
   final String label;
 
   const _MetaItem({
-    super.key,
     required this.iconUrl,
     required this.label,
   });
@@ -119,7 +118,6 @@ class _MetaItemNoIcon extends StatelessWidget {
   final String value;
 
   const _MetaItemNoIcon({
-    super.key,
     required this.title,
     required this.value,
   });
