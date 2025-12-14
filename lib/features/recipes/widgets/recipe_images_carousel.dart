@@ -133,7 +133,6 @@ class _RecipeImagesCarouselState extends State<RecipeImagesCarousel> {
     );
   }
 
-  // ---------------- КНОПКА СТРЕЛКИ ----------------
   Widget _arrowButton({required IconData icon, required VoidCallback onTap}) {
     return Material(
       color: Colors.black.withOpacity(0.4),
