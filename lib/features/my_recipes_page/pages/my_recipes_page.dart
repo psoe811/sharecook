@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/widgets/app_navigation/responsive_nav.dart';
 import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
 import '../../../features/recipes/services/recipe_service.dart';
-import '../../../data/models/recipe.dart';
+import '../../../models/recipe.dart';
 import '../../../providers/auth_provider.dart'; 
 import '../../recipes/pages/recipe_detail_page.dart';
 import '../../../shared/constants.dart';

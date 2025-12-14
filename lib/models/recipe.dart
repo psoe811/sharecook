@@ -1,6 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
-import '../../shared/enums/category_type.dart';
-import '../../shared/enums/challenge_level.dart';
+import '../shared/enums/category_type.dart';
+import '../shared/enums/challenge_level.dart';
 import 'ingredient.dart';
 import 'nutrition.dart';
 import 'comment.dart';

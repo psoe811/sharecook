@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/widgets/app_navigation/responsive_nav.dart';
 import '../widgets/recipe_header.dart';
 import '../services/recipe_service.dart';
-import '../../../data/models/recipe.dart';
-import '../../../data/models/user.dart';
-import '../../../data/models/comment.dart';
+import '../../../models/recipe.dart';
+import '../../../models/user.dart';
+import '../../../models/comment.dart';
 import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
 import '../widgets/recipe_images_carousel.dart';
 import '../widgets/recipe_meta_info.dart';
@@ -17,6 +17,7 @@ import '../widgets/recipe_comments.dart';
 
 import '../services/comment_service.dart';
 import '../../../providers/auth_provider.dart';
+
 
 class RecipeDetailPage extends ConsumerStatefulWidget {
   final String recipeId;

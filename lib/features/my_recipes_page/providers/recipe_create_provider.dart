@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
-import '../../../data/models/ingredient.dart';
-import '../../../data/models/recipe.dart';
+import '../../../models/ingredient.dart';
+import '../../../models/recipe.dart';
 import '../../../shared/enums/challenge_level.dart';
 import '../../../shared/enums/category_type.dart' as my;
 import '../../recipes/services/recipe_service.dart';

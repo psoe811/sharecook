@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import '../../../data/models/ingredient.dart';
-import '../../../data/models/nutrition.dart';
+import '../../../models/ingredient.dart';
+import '../../../models/nutrition.dart';
 import '../../../shared/enums/unit.dart';
 
 class NutritionService {

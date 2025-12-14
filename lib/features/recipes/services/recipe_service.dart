@@ -2,9 +2,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/foundation.dart';
 
-import '../../../data/models/recipe.dart';
-import '../../../data/models/ingredient.dart';
-import '../../../data/models/nutrition.dart';
+import '../../../models/recipe.dart';
+import '../../../models/ingredient.dart';
+import '../../../models/nutrition.dart';
 import '../../../shared/enums/category_type.dart' as my;
 import '../../../shared/enums/challenge_level.dart';
 import '../../../features/recipes/services/nutrition_service.dart';
