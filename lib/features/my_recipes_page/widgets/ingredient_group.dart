@@ -5,7 +5,7 @@ import 'package:uuid/uuid.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../shared/enums/unit.dart';
-import '../../../data/models/ingredient.dart';
+import '../../../models/ingredient.dart';
 
 class IngredientGroup extends StatefulWidget {
   final void Function(List<Ingredient>) onChanged;

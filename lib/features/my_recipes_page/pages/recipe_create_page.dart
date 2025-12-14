@@ -5,7 +5,7 @@ import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
 import '../providers/recipe_create_provider.dart';
 import '../../recipes/services/recipe_service.dart';
 import '../../../providers/auth_provider.dart';
-import '../../../data/models/recipe.dart';
+import '../../../models/recipe.dart';
 
 // Form widgets
 import '../widgets/recipe_title_field.dart';
