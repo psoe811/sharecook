@@ -90,7 +90,7 @@ class _RecommendedItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final imageUrl = recipe.imageUrls.isNotEmpty
         ? recipe.imageUrls.first
-        : "https://placeholder-image-url.com/no_image.png";
+        : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/placeholder_recipe.jpg";
 
     return InkWell(
       borderRadius: BorderRadius.circular(12),
@@ -107,7 +107,6 @@ class _RecommendedItem extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Картинка
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: Image.network(

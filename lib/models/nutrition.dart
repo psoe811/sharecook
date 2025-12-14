@@ -26,6 +26,20 @@ class Nutrition {
     required this.salt,
   });
 
+    /// Returns a zero-filled nutrition object.
+  static Nutrition zero() {
+    return Nutrition(
+      energy: 0,
+      fat: 0,
+      saturatedFat: 0,
+      carbohydrates: 0,
+      sugar: 0,
+      protein: 0,
+      salt: 0,
+    );
+  }
+
+
   /// Creates a [Nutrition] instance from a JSON map.
   factory Nutrition.fromJson(Map<String, dynamic> json) =>
       _$NutritionFromJson(json);

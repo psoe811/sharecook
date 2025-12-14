@@ -23,10 +23,9 @@ class AuthGate extends ConsumerWidget {
 
       data: (authState) {
         if (authState.isAuthenticated) {
-          return const HomePage();   // ← ТВОЙ новый HomePage
+          return const HomePage();   
         } else {
           return const MyHomePage(title: "ShareCook Home Page");
-          // ← КОЛЛЕГИНА главная страница с Login/Register
         }
       },
     );
