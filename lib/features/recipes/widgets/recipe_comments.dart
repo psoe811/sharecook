@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:sharecook/shared/constants.dart';
-import '../../../data/models/comment.dart';
-import '../../../data/models/user.dart';
+import '../../../models/comment.dart';
+import '../../../models/user.dart';
 import '../services/comment_service.dart';
 
 class RecipeComments extends StatefulWidget {

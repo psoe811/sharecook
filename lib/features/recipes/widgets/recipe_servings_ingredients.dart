@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:input_quantity/input_quantity.dart';
-import '../../../data/models/recipe.dart';
-import '../../../data/models/ingredient.dart';
+import '../../../models/recipe.dart';
+import '../../../models/ingredient.dart';
 
 class RecipeServingsIngredients extends StatefulWidget {
   final Recipe recipe;

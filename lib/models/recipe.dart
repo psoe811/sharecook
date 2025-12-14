@@ -1,6 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
-import '../../shared/enums/category_type.dart';
-import '../../shared/enums/challenge_level.dart';
+import '../shared/enums/category_type.dart';
+import '../shared/enums/challenge_level.dart';
 import 'ingredient.dart';
 import 'nutrition.dart';
 import 'comment.dart';
@@ -24,9 +24,9 @@ class Recipe {
   @JsonKey(name: 'author_id')
   final String authorId;
   final int serves;
-  @JsonKey(name: 'cook_hours')
+  @JsonKey(name: 'cook_hours', defaultValue: 0)
   final int cookHours;
-  @JsonKey(name: 'cook_minutes')
+  @JsonKey(name: 'cook_minutes', defaultValue: 0)
   final int cookMinutes;
   @JsonKey(fromJson: _challengeLevelFromJson, toJson: _challengeLevelToJson)
   final ChallengeLevel challenge;
@@ -41,6 +41,7 @@ class Recipe {
   @JsonKey(fromJson: _categoriesFromJson, toJson: _categoriesToJson)
   final List<Category> categories;
   final List<String> labels;
+  @JsonKey(defaultValue: 0.0)
   final double rating;
   @JsonKey(name: 'created_at')
   final DateTime createdAt;

@@ -1,5 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
-import '../../shared/enums/unit.dart';
+import '../shared/enums/unit.dart';
 
 part 'ingredient.g.dart';
 

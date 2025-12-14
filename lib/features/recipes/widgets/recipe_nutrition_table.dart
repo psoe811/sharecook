@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../data/models/recipe.dart';
+import '../../../models/recipe.dart';
 
 class RecipeNutritionTable extends StatelessWidget {
   final Recipe recipe;
