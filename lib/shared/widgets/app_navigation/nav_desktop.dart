@@ -107,7 +107,7 @@ class _MenuItem extends StatelessWidget {
   final String text;
   final String route;
 
-  const _MenuItem(this.text, {super.key, required this.route});
+  const _MenuItem(this.text, {required this.route});
 
   @override
   Widget build(BuildContext context) {

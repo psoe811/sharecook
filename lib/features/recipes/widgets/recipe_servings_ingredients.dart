@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:input_quantity/input_quantity.dart';
 import '../../../models/recipe.dart';
 import '../../../models/ingredient.dart';
 
