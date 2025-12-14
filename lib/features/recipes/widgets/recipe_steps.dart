@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../data/models/recipe.dart';
+import '../../../models/recipe.dart';
 import '../../../shared/constants.dart';
 
 class RecipeSteps extends StatelessWidget {

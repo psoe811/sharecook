@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../data/models/recipe.dart';
+import '../../../../models/recipe.dart';
 import '../../../shared/enums/challenge_level.dart';
 
 class RecipeMetaInfo extends StatelessWidget {

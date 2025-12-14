@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../data/models/recipe.dart';
+import '../../../models/recipe.dart';
 import '../../recipes/pages/recipe_detail_page.dart';
 import '../../../shared/constants.dart';
 
