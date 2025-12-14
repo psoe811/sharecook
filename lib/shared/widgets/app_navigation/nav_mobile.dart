@@ -20,11 +20,22 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
       title: Row(
         children: [
           // logo left
-          Padding(
-            padding: const EdgeInsets.only(left: 12.0),
-            child: Image.network(
-              logoUrl,
-              height: 55,
+          GestureDetector(
+            onTap: () {
+              if (ModalRoute.of(context)?.settings.name != '/') {
+                Navigator.pushNamedAndRemoveUntil(
+                  context, 
+                  '/', 
+                  (route) => false
+                );
+              }
+            },
+            child: Padding(
+              padding: const EdgeInsets.only(left: 12.0),
+              child: Image.network(
+                logoUrl,
+                height: 55,
+              ),
             ),
           ),
 
