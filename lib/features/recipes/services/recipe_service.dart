@@ -1,16 +1,204 @@
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter/foundation.dart';
+
 import '../../../data/models/recipe.dart';
+import '../../../data/models/ingredient.dart';
+import '../../../data/models/nutrition.dart';
+import '../../../shared/enums/category_type.dart' as my;
+import '../../../shared/enums/challenge_level.dart';
+import '../../../features/recipes/services/nutrition_service.dart';
 
 class RecipeService {
   final supabase = Supabase.instance.client;
+  final nutritionService = NutritionService();
 
+ 
+  // Create Recipe 
+  Future<void> createRecipe({
+    required String title,
+    required String authorId,
+    required int serves,
+    required int hours,
+    required int minutes,
+    required ChallengeLevel difficulty,
+    required List<Ingredient> ingredients,
+    required List<String> steps,
+    required List<String> imageUrls,
+    required String? comment,
+    required List<my.Category> categories,
+  }) async {
+    try {
+      final Nutrition nutrition =
+          await nutritionService.calculateTotalNutrition(ingredients);
+
+      // Save in Supabase
+      final response = await supabase.from('recipes').insert({
+        'name': title,
+        'author_id': authorId,
+        'serves': serves,
+        'cook_hours': hours,
+        'cook_minutes': minutes,
+        'challenge': difficulty.name,
+        'ingredients': ingredients.map((e) => e.toJson()).toList(),
+        'steps': steps,
+        'image_urls': imageUrls,
+        'author_comment': comment,
+        'categories': categories.map((c) => c.toJson()).toList(),
+        'rating': 0.0,
+        'nutrition': nutrition.toJson(),
+      }).select();
+
+      debugPrint('Inserted recipe: $response');
+    } catch (e) {
+      debugPrint('Error inserting recipe: $e');
+      rethrow;
+    }
+  }
+
+  
+  // update Recipe 
+  Future<void> updateRecipe(Recipe recipe) async {
+    try {
+      final Nutrition updatedNutrition =
+          await nutritionService.calculateTotalNutrition(recipe.ingredients);
+
+      await supabase.from('recipes').update({
+        'name': recipe.name,
+        'author_id': recipe.authorId,
+        'serves': recipe.serves,
+        'cook_hours': recipe.cookHours,
+        'cook_minutes': recipe.cookMinutes,
+        'challenge': recipe.challenge.name,
+        'ingredients': recipe.ingredients.map((e) => e.toJson()).toList(),
+        'steps': recipe.steps,
+        'image_urls': recipe.imageUrls,
+        'author_comment': recipe.authorComment,
+        'categories': recipe.categories.map((c) => c.toJson()).toList(),
+        'nutrition': updatedNutrition.toJson(),
+        'updated_at': DateTime.now().toIso8601String(),
+      }).eq('id', recipe.id);
+
+      debugPrint('Updated recipe: ${recipe.id}');
+      
+    } catch (e) {
+      debugPrint('Error updating recipe: $e');
+      rethrow;
+    }
+  }
+
+  
+  // Get single recipe 
   Future<Recipe?> getRecipeById(String id) async {
-    final response = await supabase
-        .from('recipes')
-        .select()
-        .eq('id', id)
-        .single();
+    try {
+      final response =
+          await supabase.from('recipes').select().eq('id', id).single();
+      return Recipe.fromJson(response);
+    } catch (e) {
+      debugPrint('Error fetching recipe by id: $e');
+      return null;
+    }
+  }
 
-    return Recipe.fromJson(response);
+ 
+  // get recipe of user 
+  Future<List<Recipe>> getRecipesByUser({
+    required String userId,
+    int limit = 9,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await supabase
+          .from('recipes')
+          .select()
+          .eq('author_id', userId)
+          .order('created_at', ascending: false)
+          .range(offset, offset + limit - 1);
+
+      return (res as List)
+          .map((e) => Recipe.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      debugPrint('Error fetching user recipes: $e');
+      return [];
+    }
+  }
+
+  // -------------------------
+  // DELETE RECIPE
+  // -------------------------
+  Future<void> deleteRecipe(String id) async {
+    try {
+      await supabase.from('recipes').delete().eq('id', id);
+      debugPrint('Deleted recipe: $id');
+    } catch (e) {
+      debugPrint('Error deleting recipe: $e');
+      rethrow;
+    }
+  }
+  
+  // upload image 
+  Future<String> uploadImage(XFile file) async {
+    try {
+      final bytes = await file.readAsBytes();
+      final fileName =
+          '${DateTime.now().millisecondsSinceEpoch}_${file.name.replaceAll(" ", "_")}';
+
+      final bucket = supabase.storage.from('recipes-images');
+
+      await bucket.uploadBinary(
+        fileName,
+        bytes,
+        fileOptions: const FileOptions(upsert: false),
+      );
+
+      final url = bucket.getPublicUrl(fileName);
+      debugPrint('Uploaded image: $url');
+      
+      return url;
+    } catch (e) {
+      debugPrint('Error uploading image: $e');
+      rethrow;
+    }
+  }
+
+
+  // Gets all recipes with pagination
+  Future<List<Recipe>> getAllRecipes({
+    int limit = 20,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await supabase
+          .from('recipes')
+          .select()
+          .order('created_at', ascending: false)
+          .range(offset, offset + limit - 1);
+
+      return (res as List)
+          .map((e) => Recipe.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      debugPrint('Error fetching all recipes: $e');
+      return [];
+    }
+  }
+
+  // Search recipes by name
+  Future<List<Recipe>> searchRecipes(String query) async {
+    try {
+      final res = await supabase
+          .from('recipes')
+          .select()
+          .ilike('name', '%$query%')
+          .limit(20);
+
+      return (res as List)
+          .map((e) => Recipe.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      debugPrint('Error searching recipes: $e');
+      return [];
+    }
   }
 }

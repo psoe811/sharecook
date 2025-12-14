@@ -18,13 +18,13 @@ class MobileDrawer extends StatelessWidget {
             ),
           ),
 
-          _DrawerItem("Homepage"),
-          _DrawerItem("Rezepte"),
-          _DrawerItem("Kategorien"),
-          _DrawerItem("Merkliste"),
-          _DrawerItem("Wochenplaner"),
-          _DrawerItem("Einkaufsliste"),
-          _DrawerItem("Meine Rezepte"),
+          _DrawerItem("Homepage", route: '/home'),
+          _DrawerItem("Rezepte", route: '/recipes'),
+          _DrawerItem("Kategorien", route: '/categories'),
+          _DrawerItem("Merkliste", route: '/favorites'),
+          _DrawerItem("Wochenplaner", route: '/meal-planner'),
+          _DrawerItem("Einkaufsliste", route: '/shopping-list'),
+          _DrawerItem("Meine Rezepte", route: '/my-recipes'),
         ],
       ),
     );
@@ -33,17 +33,18 @@ class MobileDrawer extends StatelessWidget {
 
 class _DrawerItem extends StatelessWidget {
   final String title;
+  final String route;
 
-  const _DrawerItem(this.title);
+  const _DrawerItem(this.title, {required this.route});
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
       title: Text(title),
       onTap: () {
-        Navigator.pop(context);
+        Navigator.pop(context); 
+        Navigator.pushNamed(context, route); 
       },
     );
   }
 }
-
