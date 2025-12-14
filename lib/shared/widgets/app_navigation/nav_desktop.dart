@@ -77,11 +77,11 @@ class DesktopNav extends StatelessWidget {
           const SizedBox(width: 16),
 
           // user avatar
-          GestureDetector(
-            onTap: () {
-              // Profile. Ich muss noch machen
+          IconButton(
+            onPressed: () {
+              Navigator.pushReplacementNamed(context, '/profile');
             },
-            child: ClipOval(
+            icon: ClipOval(
               child: avatarUrl != null
                   ? Image.network(
                       avatarUrl!,
@@ -115,7 +115,7 @@ class _MenuItem extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: TextButton(
         onPressed: () {
-          Navigator.pushNamed(context, route);
+          Navigator.pushReplacementNamed(context, route);
         },
         child: Text(
           text,

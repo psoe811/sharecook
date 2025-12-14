@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/widgets/app_navigation/responsive_nav.dart';
 import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
+import '../../../providers/auth_provider.dart';
 
-class UserProfil extends ConsumerWidget {
-  const UserProfil({super.key});
+class UserProfile extends ConsumerWidget {
+  const UserProfile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

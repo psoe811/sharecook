@@ -45,6 +45,7 @@ class AppRoot extends ConsumerWidget {
             '/meal-planner': (_) => const MealPlannerPage(),
             '/shopping-list': (_) => const ShoppingListPage(),
             '/my-recipes': (_) => const MyRecipesPage(),
+            '/profile': (_) => const UserProfile(),
             
             //Das ist nur für den Test
             '/recipe-detail': (context) =>
