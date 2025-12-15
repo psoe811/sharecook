@@ -1,15 +1,41 @@
 import 'package:flutter/material.dart';
 import '../../constants.dart';
+import 'package:sharecook/pages/login.dart';
 
 class DesktopNav extends StatelessWidget {
-  final String? logoUrl; 
-  final String? avatarUrl; 
+  final String? logoUrl;
+  final String? avatarUrl;
 
   const DesktopNav({
     super.key,
     this.logoUrl,
     this.avatarUrl,
   });
+
+  void _openLogin(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const LoginPage(title: 'Login'),
+      ),
+    );
+  }
+
+  void _openProfileMenu(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.login),
+          title: const Text('Login'),
+          onTap: () {
+            Navigator.pop(ctx);
+            _openLogin(context);
+          },
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,12 +53,8 @@ class DesktopNav extends StatelessWidget {
           GestureDetector(
             onTap: () {
               if (ModalRoute.of(context)?.settings.name != '/') {
-                Navigator.pushNamedAndRemoveUntil(
-                  context, 
-                  '/', 
-                  (route) => false
-                );
-              }  
+                Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
+              }
             },
             child: logoUrl != null
                 ? Image.network(
@@ -55,13 +77,13 @@ class DesktopNav extends StatelessWidget {
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
-              children: [
+              children: const [
                 _MenuItem("Homepage", route: '/home'),
-                _MenuItem("Rezepte",route: '/recipes'),
+                _MenuItem("Rezepte", route: '/recipes'),
                 _MenuItem("Kategorien", route: '/categories'),
                 _MenuItem("Merkliste", route: '/favorites'),
                 _MenuItem("Wochenplaner", route: '/meal-planner'),
-                _MenuItem("Einkaufsliste",route: '/shopping-list'),
+                _MenuItem("Einkaufsliste", route: '/shopping-list'),
                 _MenuItem("Meine Rezepte", route: '/my-recipes'),
               ],
             ),
@@ -71,16 +93,14 @@ class DesktopNav extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.search, size: 28),
             onPressed: () {
-              // Open a search string. Ich muss noch machen
+              // TODO: search
             },
           ),
           const SizedBox(width: 16),
 
-          // user avatar
+          // user avatar (öffnet Login)
           GestureDetector(
-            onTap: () {
-              // Profile. Ich muss noch machen
-            },
+            onTap: () => _openProfileMenu(context),
             child: ClipOval(
               child: avatarUrl != null
                   ? Image.network(
@@ -114,15 +134,13 @@ class _MenuItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: TextButton(
-        onPressed: () {
-          Navigator.pushNamed(context, route);
-        },
+        onPressed: () => Navigator.pushNamed(context, route),
         child: Text(
           text,
           style: TextStyle(
             fontSize: 16,
             color: ModalRoute.of(context)?.settings.name == route
-                ? Colors.blue 
+                ? Colors.blue
                 : Colors.black87,
             fontWeight: ModalRoute.of(context)?.settings.name == route
                 ? FontWeight.w600
@@ -133,4 +151,3 @@ class _MenuItem extends StatelessWidget {
     );
   }
 }
-

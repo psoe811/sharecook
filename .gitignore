@@ -98,3 +98,5 @@ macos/Pods/
 **/android/gradlew
 **/android/gradlew.bat
 **/android/key.properties
+
+.vscode/
