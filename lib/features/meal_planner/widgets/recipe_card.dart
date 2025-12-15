@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../data/models/recipe.dart';
+import 'package:sharecook/models/recipe.dart';
+
+
 
 class RecipeCard extends StatelessWidget {
   final Recipe recipe;

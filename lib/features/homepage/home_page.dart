@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/features/homepage/widgets/recipe_carousel_section.dart';
 
-import '../../../data/models/recipe.dart';
-import '../recipes/services/recipe_service.dart';
-import '../meal_planner/widgets/recipe_card.dart';
-import '../recipes/pages/recipe_detail_page.dart';
+import 'package:sharecook/models/recipe.dart';
+import 'package:sharecook/features/recipes/services/recipe_service.dart';
+import 'package:sharecook/features/meal_planner/widgets/recipe_card.dart';
+import 'package:sharecook/shared/widgets/app_navigation/responsive_nav.dart';
+import 'package:sharecook/shared/widgets/app_navigation/mobile_drawer.dart';
 
+import 'package:sharecook/features/recipes/pages/recipe_detail_page.dart';
 
-import '../../../shared/widgets/app_navigation/responsive_nav.dart';
-import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -55,19 +56,39 @@ class _HomePageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Hier: Figma-Layout – aktuell nur Platzhalter
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _HeroSection(),
-          const SizedBox(height: 32),
+          // ✅ HERO ganz oben (lädt Rezepte asynchron)
+          FutureBuilder<List<Recipe>>(
+            future: RecipeService().getRecipes(limit: 3),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
 
-          
+              if (snapshot.hasError) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Text('Fehler beim Laden: ${snapshot.error}'),
+                );
+              }
 
+              final recipes = snapshot.data ?? [];
+              if (recipes.isEmpty) return const SizedBox.shrink();
 
+              return _HeroSection(recipes: recipes);
+            },
+          ),
 
+          const SizedBox(height: 64),
+
+          // ✅ Top Rezepte Section (Überschrift + Carousel)
           Text(
             'Top-Rezepte diese Woche',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -79,6 +100,7 @@ class _HomePageContent extends StatelessWidget {
           const _TopRecipesSection(),
 
           const SizedBox(height: 32),
+
           Text(
             'Die Hits des Monats',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -86,9 +108,11 @@ class _HomePageContent extends StatelessWidget {
                 ),
           ),
           const SizedBox(height: 16),
-          const _PlaceholderGrid(),
+          const _RecipeGrid(limit: 4),
+
 
           const SizedBox(height: 32),
+
           Text(
             'Beliebte Kategorien',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -110,6 +134,7 @@ class _HomePageContent extends StatelessWidget {
           ),
 
           const SizedBox(height: 32),
+
           Text(
             'Frische Rezepte',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -117,9 +142,11 @@ class _HomePageContent extends StatelessWidget {
                 ),
           ),
           const SizedBox(height: 16),
-          const _PlaceholderGrid(),
+          const _RecipeGrid(limit: 4),
+
 
           const SizedBox(height: 32),
+
           Center(
             child: OutlinedButton(
               onPressed: () {},
@@ -128,7 +155,6 @@ class _HomePageContent extends StatelessWidget {
           ),
 
           const SizedBox(height: 48),
-          // Footer kannst du später extra als Widget auslagern
           Divider(color: Colors.grey.shade400),
           const SizedBox(height: 16),
           Text(
@@ -142,7 +168,8 @@ class _HomePageContent extends StatelessWidget {
 }
 
 class _HeroSection extends StatelessWidget {
-  const _HeroSection();
+  final List<Recipe> recipes;
+  const _HeroSection({super.key, required this.recipes});
 
   @override
   Widget build(BuildContext context) {
@@ -152,19 +179,37 @@ class _HeroSection extends StatelessWidget {
     final width = MediaQuery.of(context).size.width;
     final isDesktop = width >= 900;
 
-    // HERO IMAGE
-    final heroImage = ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: AspectRatio(
-        aspectRatio: isDesktop ? 16 / 10 : 3 / 4,
-        child: Image.network(
-          'https://images.pexels.com/photos/4109996/pexels-photo-4109996.jpeg',
-          fit: BoxFit.cover,
+    final heroRecipe = recipes.isNotEmpty ? recipes.first : null;
+
+    void openHero() {
+      if (heroRecipe == null) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => RecipeDetailPage(recipeId: heroRecipe.id),
+        ),
+      );
+    }
+
+    final heroImageUrl =
+        (heroRecipe != null && heroRecipe.imageUrls.isNotEmpty)
+            ? heroRecipe.imageUrls.first
+            : 'https://images.pexels.com/photos/4109996/pexels-photo-4109996.jpeg';
+
+    final heroImage = Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: heroRecipe == null ? null : openHero,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: AspectRatio(
+            aspectRatio: isDesktop ? 16 / 10 : 3 / 4,
+            child: Image.network(heroImageUrl, fit: BoxFit.cover),
+          ),
         ),
       ),
     );
 
-    // INFO CARD (rechts / unten)
     final infoCard = Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
@@ -186,50 +231,30 @@ class _HeroSection extends StatelessWidget {
           const SizedBox(height: 12),
 
           Text(
-            'Erdbeer Cream\nCheesecake',
+            heroRecipe?.name ?? 'Kein Rezept geladen',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: accentOrange,
                   height: 1.05,
                 ),
           ),
-          const SizedBox(height: 16),
-
-          Text(
-            'Cremiger Cheesecake mit frischen Erdbeeren – perfekt für den nächsten Brunch oder als Dessert.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.grey[700],
-                ),
-          ),
           const SizedBox(height: 14),
 
-          const Row(
+          // Zeit + Schwierigkeit (aus deinem Model)
+          Row(
             children: [
-              _HeroMetaItem(
-                icon: Icons.access_time,
-                label: '45 MIN',
+              const Icon(Icons.access_time, size: 18),
+              const SizedBox(width: 6),
+              Text(
+                heroRecipe == null
+                    ? '--'
+                    : '${heroRecipe.cookHours > 0 ? '${heroRecipe.cookHours}h ' : ''}${heroRecipe.cookMinutes}min',
               ),
-              SizedBox(width: 16),
-              _HeroMetaItem(
-                icon: Icons.restaurant_menu,
-                label: 'Mittel',
-              ),
+              const SizedBox(width: 16),
+              const Icon(Icons.restaurant_menu, size: 18),
+              const SizedBox(width: 6),
+              Text(heroRecipe?.challenge.name ?? '--'),
             ],
-          ),
-
-          const SizedBox(height: 20),
-
-          Align(
-            alignment: Alignment.centerRight,
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: const Icon(Icons.arrow_forward, size: 18),
-            ),
           ),
 
           const SizedBox(height: 20),
@@ -237,7 +262,7 @@ class _HeroSection extends StatelessWidget {
           Row(
             children: [
               ElevatedButton(
-                onPressed: () {},
+                onPressed: heroRecipe == null ? null : openHero,
                 style: ElevatedButton.styleFrom(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
@@ -249,7 +274,9 @@ class _HeroSection extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               OutlinedButton(
-                onPressed: () {},
+                onPressed: heroRecipe == null ? null : () {
+                  // TODO: später Merkliste/Favoriten
+                },
                 style: OutlinedButton.styleFrom(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -265,20 +292,19 @@ class _HeroSection extends StatelessWidget {
       ),
     );
 
-    // DESKTOP: Bild & Info exakt gleiche Höhe
     if (isDesktop) {
       return IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(flex: 3, child: heroImage),
+            const SizedBox(width: 16),
             Expanded(flex: 2, child: infoCard),
           ],
         ),
       );
     }
 
-    // MOBILE: untereinander
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -289,6 +315,9 @@ class _HeroSection extends StatelessWidget {
     );
   }
 }
+
+
+
 
 class _HeroInfoChip extends StatelessWidget {
   final IconData icon;
@@ -346,8 +375,9 @@ class _HeroMetaItem extends StatelessWidget {
 
 
 
-class _PlaceholderGrid extends StatelessWidget {
-  const _PlaceholderGrid();
+class _RecipeGrid extends StatelessWidget {
+  final int limit;
+  const _RecipeGrid({required this.limit});
 
   @override
   Widget build(BuildContext context) {
@@ -358,59 +388,57 @@ class _PlaceholderGrid extends StatelessWidget {
             ? 3
             : 2;
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: 4,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        mainAxisExtent: 220,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-      ),
-      itemBuilder: (context, index) {
-        return Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+    return FutureBuilder<List<Recipe>>(
+      future: RecipeService().getRecipes(limit: limit),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (snapshot.hasError) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text('Fehler beim Laden: ${snapshot.error}'),
+          );
+        }
+
+        final recipes = snapshot.data ?? [];
+        if (recipes.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Text('Keine Rezepte gefunden.'),
+          );
+        }
+
+        // ✅ Höhe so, dass es nicht overflows (Bild 16/10 + Sterne + Titel)
+        const cardHeight = 360.0;
+
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: recipes.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            mainAxisExtent: cardHeight,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
           ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AspectRatio(
-                aspectRatio: 4 / 3,
-                child: Container(
-                  color: Colors.grey.shade300,
-                  child: const Center(child: Text('Bild')),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Row(
-                      children: [
-                        Icon(Icons.star, size: 14, color: Colors.orange),
-                        Icon(Icons.star, size: 14, color: Colors.orange),
-                        Icon(Icons.star, size: 14, color: Colors.orange),
-                        Icon(Icons.star, size: 14, color: Colors.orange),
-                        Icon(Icons.star_border,
-                            size: 14, color: Colors.orange),
-                      ],
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Rezepttitel',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          itemBuilder: (context, index) {
+            final recipe = recipes[index];
+            return RecipeCard(
+              recipe: recipe,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => RecipeDetailPage(recipeId: recipe.id),
+                  ),
+                );
+              },
+            );
+          },
         );
       },
     );
@@ -457,9 +485,6 @@ class _TopRecipesSectionState extends State<_TopRecipesSection> {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final crossAxisCount = width >= 1000 ? 3 : width >= 650 ? 2 : 1;
-
     return FutureBuilder<List<Recipe>>(
       future: _future,
       builder: (context, snapshot) {
@@ -485,30 +510,22 @@ class _TopRecipesSectionState extends State<_TopRecipesSection> {
           );
         }
 
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: recipes.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
-            crossAxisSpacing: 28,
-            mainAxisSpacing: 28,
-            childAspectRatio: 0.85,
+        return Align(
+          alignment: Alignment.center,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: 1200, // etwas breiter für große Cards
+            ),
+            child: RecipeCarousel(
+              recipes: recipes,
+              itemWidth: 360, // gleich breit wie Grid-Cards
+              height: 420,    // gleich hoch wie Grid-Cards
+              gap: 32,
+            ),
           ),
-          itemBuilder: (context, index) {
-            final recipe = recipes[index];
-            return RecipeCard(
-              recipe: recipe,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => RecipeDetailPage(recipeId: recipe.id),
-                  ),
-                );
-              },
-            );
-          },
         );
+
+
       },
     );
   }

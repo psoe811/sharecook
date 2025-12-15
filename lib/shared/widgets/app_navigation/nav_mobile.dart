@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/pages/login.dart';
 
 class MobileNav extends StatelessWidget implements PreferredSizeWidget {
   final String logoUrl;
@@ -10,12 +11,36 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
     this.avatarUrl,
   });
 
+  void _openLogin(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const LoginPage(title: 'Login'),
+      ),
+    );
+  }
+
+  void _openProfileMenu(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.login),
+          title: const Text('Login'),
+          onTap: () {
+            Navigator.pop(ctx);
+            _openLogin(context);
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppBar(
       backgroundColor: Colors.white,
-      //elevation: 1, 
-      automaticallyImplyLeading: false, 
+      automaticallyImplyLeading: false,
       titleSpacing: 0,
       title: Row(
         children: [
@@ -23,11 +48,7 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
           GestureDetector(
             onTap: () {
               if (ModalRoute.of(context)?.settings.name != '/') {
-                Navigator.pushNamedAndRemoveUntil(
-                  context, 
-                  '/', 
-                  (route) => false
-                );
+                Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
               }
             },
             child: Padding(
@@ -44,11 +65,15 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
           // search
           IconButton(
             icon: const Icon(Icons.search, color: Colors.black),
-            onPressed: () {},
+            onPressed: () {
+              // TODO: search
+            },
           ),
 
-          // avatar
-          ClipOval(
+          // avatar (öffnet Login)
+          GestureDetector(
+            onTap: () => _openProfileMenu(context),
+            child: ClipOval(
               child: avatarUrl != null
                   ? Image.network(
                       avatarUrl!,
@@ -63,10 +88,11 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
                       child: const Icon(Icons.person, size: 24),
                     ),
             ),
+          ),
 
           const SizedBox(width: 10),
 
-          // menu btn, open Drawer 
+          // menu btn, open Drawer
           Builder(
             builder: (context) => IconButton(
               icon: const Icon(Icons.menu, color: Colors.black),
@@ -83,4 +109,3 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => const Size.fromHeight(60);
 }
-
