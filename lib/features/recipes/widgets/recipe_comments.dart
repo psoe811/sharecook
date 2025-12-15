@@ -49,7 +49,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
 
     try {
       allComments = await commentService.getRecipeComments(widget.recipeId);
-    } catch (e, st) {
+    } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -89,7 +89,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
       final index = allComments.indexWhere((x) => x.id == c.id);
       allComments[index] = updated;
       setState(() {});
-    } catch (e, st) {
+    } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -113,7 +113,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
 
       await commentService.addComment(newComment);
       await loadComments(); // Перезагружаем все комментарии
-    } catch (e, st) {
+    } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -161,7 +161,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
         ),
       );
 
-    } catch (e, st) {
+    } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -235,7 +235,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
           itemSize: 34,
           allowHalfRating: false,
           ignoreGestures: false,
-          itemBuilder: (_, __) => const Icon(Icons.star, color: Colors.orange),
+          itemBuilder: (_, _) => const Icon(Icons.star, color: Colors.orange),
           onRatingUpdate: (v) => setState(() => newRating = v),
         ),
 

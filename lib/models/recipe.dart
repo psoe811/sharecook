@@ -1,6 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
-import '../../shared/enums/category_type.dart';
-import '../../shared/enums/challenge_level.dart';
+import '../shared/enums/category_type.dart';
+import '../shared/enums/challenge_level.dart';
 import 'ingredient.dart';
 import 'nutrition.dart';
 import 'comment.dart';
@@ -198,7 +198,6 @@ class Recipe {
   /// Used only in copyWith to preserve API-loaded values
   void _setInternalState({
     List<Comment>? comments,
-    double? rating,
   }) {
    
   }

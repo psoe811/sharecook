@@ -348,7 +348,7 @@ class _RecipeCard extends StatelessWidget {
                         child: Image.network(
                           image,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
+                          errorBuilder: (_, _, _) => Container(
                             color: Colors.grey[200],
                             child: const Center(
                               child: Column(
@@ -442,7 +442,7 @@ class _RecipeCard extends StatelessWidget {
                     width: 30, 
                     height: 15,
                     fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: Colors.grey,

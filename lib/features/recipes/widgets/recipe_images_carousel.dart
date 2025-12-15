@@ -59,7 +59,7 @@ class _RecipeImagesCarouselState extends State<RecipeImagesCarousel> {
                         if (loading == null) return child;
                         return const Center(child: CircularProgressIndicator());
                       },
-                      errorBuilder: (_, __, ___) =>
+                      errorBuilder: (_, _, _) =>
                           const Center(child: Icon(Icons.broken_image, size: 40)),
                     ),
                   );
