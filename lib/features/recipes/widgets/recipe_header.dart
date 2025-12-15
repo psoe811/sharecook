@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import '../../../models/recipe.dart';
 import '../../../shared/constants.dart';
-
+import '../widgets/recipe_share_service.dart';
 
 class RecipeHeader extends StatelessWidget {
-  final Recipe recipe;
+  final Recipe recipe;  
 
   const RecipeHeader({super.key, required this.recipe});
 
@@ -36,8 +36,10 @@ class RecipeHeader extends StatelessWidget {
                     icon: const Icon(Icons.calendar_month),
                   ),
                   IconButton(
-                    onPressed: () {},
                     icon: const Icon(Icons.ios_share),
+                    onPressed: () {
+                      RecipeShareService.shareRecipe(context: context, recipe: recipe);
+                    },
                   ),
                   IconButton(
                     onPressed: () {},
