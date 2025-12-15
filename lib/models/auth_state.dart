@@ -7,7 +7,9 @@ class AuthState {
   final bool? emailSent;
   final Object? error;
   final String? username;
-  final Image? profilePicture;
+  final Widget profilePicture;
+  final String? pictureURL;
+  final String? role;
 
   const AuthState({
     required this.isAuthenticated,
@@ -16,7 +18,9 @@ class AuthState {
     this.emailSent = false,
     this.error,
     this.username,
-    this.profilePicture,
+    required this.profilePicture,
+    this.pictureURL,
+    required this.role,
   });
 
   AuthState copyWith({
@@ -26,7 +30,9 @@ class AuthState {
     bool? emailSent,
     Object? error,
     String? username,
-    Image? profilePicture,
+    Widget? profilePicture,
+    String? pictureURL,
+    String? role,
   }) {
     return AuthState(
       isAuthenticated: isAuthenticated ?? this.isAuthenticated,
@@ -36,6 +42,8 @@ class AuthState {
       error: error ?? this.error,
       username: username ?? username,
       profilePicture: profilePicture ?? this.profilePicture,
+      pictureURL: pictureURL ?? this.pictureURL,
+      role: role ?? this.role,
     );
   }
 }

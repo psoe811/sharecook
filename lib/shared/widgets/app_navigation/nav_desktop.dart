@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../constants.dart';
+import '../../widgets/app_navigation/profile_menu.dart';
 
 class DesktopNav extends StatelessWidget {
   final String? logoUrl; 
@@ -77,26 +78,7 @@ class DesktopNav extends StatelessWidget {
           const SizedBox(width: 16),
 
           // user avatar
-          IconButton(
-            onPressed: () {
-              Navigator.pushReplacementNamed(context, '/profile');
-            },
-            icon: ClipOval(
-              child: avatarUrl != null
-                  ? Image.network(
-                      avatarUrl!,
-                      width: 40,
-                      height: 40,
-                      fit: BoxFit.cover,
-                    )
-                  : Container(
-                      width: 40,
-                      height: 40,
-                      color: Colors.grey.shade300,
-                      child: const Icon(Icons.person, size: 24),
-                    ),
-            ),
-          ),
+          const ProfileMenu(),
         ],
       ),
     );
