@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import '../../../models/recipe.dart';
-import '../../../shared/constants.dart';
+import '../../../shared/widgets/rating_stars.dart';
 import '../widgets/recipe_share_service.dart';
 
 class RecipeHeader extends StatelessWidget {
@@ -92,21 +91,12 @@ class RecipeHeader extends StatelessWidget {
               ),
               const SizedBox(width: 12),
 
-              // Raiting
-              RatingBar.builder(
-                initialRating: recipe.rating,
-                minRating: 1,
-                direction: Axis.horizontal,
-                allowHalfRating: true,
-                itemCount: 5,
-                itemSize: 18,
-                itemPadding: const EdgeInsets.symmetric(horizontal: 1.0),
-                itemBuilder: (context, _) => const Icon(
-                  Icons.star,
-                  color: primaryOrange,
-                ),
-                onRatingUpdate: (_) {},
+              AppRating(
+                rating: recipe.rating,
+                size: 18,
+                readOnly: true,
               ),
+
             ],
           ),
         ],

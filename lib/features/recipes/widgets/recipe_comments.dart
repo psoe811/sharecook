@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:sharecook/shared/constants.dart';
 import '../../../models/comment.dart';
 import '../../../models/user.dart';
 import '../services/comment_service.dart';
+import '../../../shared/widgets/rating_stars.dart';
+
 
 class RecipeComments extends StatefulWidget {
   final String recipeId;
@@ -230,13 +231,12 @@ class _RecipeCommentsState extends State<RecipeComments> {
         ),
         const SizedBox(height: 16),
 
-        RatingBar.builder(
-          minRating: 1,
-          itemSize: 34,
-          allowHalfRating: false,
-          ignoreGestures: false,
-          itemBuilder: (_, _) => const Icon(Icons.star, color: Colors.orange),
-          onRatingUpdate: (v) => setState(() => newRating = v),
+        AppRating(
+          rating: newRating,
+          size: 34,
+          readOnly: false,
+          allowHalf: false,
+          onChanged: (v) => setState(() => newRating = v),
         ),
 
         const SizedBox(height: 20),
@@ -357,12 +357,11 @@ class _RecipeCommentsState extends State<RecipeComments> {
 
                       if (c.rating != null) ...[
                         const SizedBox(width: 8),
-                        Row(
-                          children: List.generate(
-                            c.rating!.toInt(),
-                            (_) => const Icon(Icons.star,
-                                size: 16, color: Colors.orange),
-                          ),
+                        AppRating(
+                          rating: c.rating!,
+                          size: 16,
+                          readOnly: true,
+                          allowHalf: false,
                         ),
                       ],
                     ],
