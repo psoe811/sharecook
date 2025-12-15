@@ -23,3 +23,4 @@ Protocoll for usability tests. Testers get tasks and are told to think aloud whi
 2. Log out and log back in
 3. Create a recipe
 4. Edit a recipe
+5. Set a profile picture
