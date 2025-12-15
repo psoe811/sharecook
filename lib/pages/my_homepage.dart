@@ -52,7 +52,9 @@ class MyHomePage extends ConsumerWidget {
               ),
             ),
           ],
-          loading:() {},
+          loading:() {
+            return null;
+          },
           error: (err, stack) => [Center(child: Text('Error: $err'))],
         ),
       ),

@@ -94,7 +94,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<Unit>(
-              value: unit,
+              initialValue: unit,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
               ),
@@ -269,7 +269,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
               width: 120,
               child: DropdownButtonFormField<Unit>(
                 isExpanded: true, 
-                value: selectedUnit,
+                initialValue: selectedUnit,
                 decoration: _inputDecoration("Einheit"),
                 style: const TextStyle(fontSize: 14),
                 itemHeight: 48, 

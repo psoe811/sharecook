@@ -355,7 +355,7 @@ class _ImagePreview extends StatelessWidget {
   final String? url;
   final XFile? file;
 
-  const _ImagePreview({this.url, this.file, super.key});
+  const _ImagePreview({this.url, this.file});
 
   @override
   Widget build(BuildContext context) {

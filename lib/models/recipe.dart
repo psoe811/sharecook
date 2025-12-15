@@ -198,7 +198,6 @@ class Recipe {
   /// Used only in copyWith to preserve API-loaded values
   void _setInternalState({
     List<Comment>? comments,
-    double? rating,
   }) {
    
   }
