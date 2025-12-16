@@ -72,21 +72,12 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
 
         Widget commentsWidget = authAsync.when(
           data: (authState) {
-            // Always create a currentUser, even if the user is not authorized
-            final currentUser = authState.isAuthenticated
-                ? AppUser(
-                    id: authState.userId!,
-                    name: authState.username ?? '',
+            final currentUser = AppUser(
+                    id: authState.userId ?? '',
+                    name: authState.username ?? 'Guest',
                     email: authState.email ?? '',
-                    avatarUrl: '',
-                    role: 'user',
-                  )
-                : AppUser(
-                    id: '',
-                    name: 'Guest',
-                    email: '',
-                    avatarUrl: '',
-                    role: 'guest',
+                    avatarUrl: authState.pictureURL ?? '',
+                    role: authState.role,
                   );
 
             return RecipeComments(

@@ -9,7 +9,7 @@ class AuthState {
   final String? username;
   final Widget profilePicture;
   final String? pictureURL;
-  final String? role;
+  final String role;
 
   const AuthState({
     required this.isAuthenticated,

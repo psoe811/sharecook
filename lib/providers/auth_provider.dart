@@ -9,12 +9,11 @@ import 'dart:async';
 /// Authentification Notifier. Houses various methods related to authentification such as signup and login.<br>
 /// Stores authentification information in an AuthState.
 class AuthNotifier extends AsyncNotifier<AuthState> {
+  final supabase = Supabase.instance.client;
   Timer? _emailConfirmTimer;
   @override
   Future<AuthState> build() async {
-    final session = Supabase.instance.client.auth.currentSession;
-
-
+    final session = supabase.auth.currentSession;
 
     if (session != null) {
       User user = session.user;
@@ -51,7 +50,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
 
     try {
       // This is the actual call to Supabase for the signup.
-      final res = await Supabase.instance.client.auth.signUp(
+      final res = await supabase.auth.signUp(
         email: email,
         password: pwd,
         emailRedirectTo: 'myapp://auth-callback',
@@ -87,7 +86,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     _emailConfirmTimer?.cancel();
     _emailConfirmTimer = Timer.periodic(const Duration(seconds: 3), (_) async {
       try {
-        final res = await Supabase.instance.client.auth.signInWithPassword(
+        final res = await supabase.auth.signInWithPassword(
           email: email,
           password: pwd
         );
@@ -111,7 +110,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     final AuthState? previousData = state.asData?.value;
     state = const AsyncValue.loading();
     try {
-      final res = await Supabase.instance.client.auth.signInWithPassword(
+      final res = await supabase.auth.signInWithPassword(
         email: email,
         password: pwd
       );
@@ -146,9 +145,9 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     state = AsyncValue.loading();
 
     try {
-      await Supabase.instance.client.auth.signOut();
+      await supabase.auth.signOut();
 
-      User? user = Supabase.instance.client.auth.currentUser;
+      User? user = supabase.auth.currentUser;
 
       if (user == null) {
         state = AsyncValue.data(
@@ -179,12 +178,12 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     try {
       final imageBytes = await newImage.readAsBytes();
       final String supabaseName = '${DateTime.now().millisecondsSinceEpoch}_${fileName.replaceAll(" ", "_")}';
-      final String path = await Supabase.instance.client.storage.from('avatars').uploadBinary(
+      await supabase.storage.from('avatars').uploadBinary(
         supabaseName,
         imageBytes
       );
-      final String imageURL = await Supabase.instance.client.storage.from('avatars').getPublicUrl(supabaseName);
-      final res = await Supabase.instance.client.auth.updateUser(
+      final String imageURL = supabase.storage.from('avatars').getPublicUrl(supabaseName);
+      final res = await supabase.auth.updateUser(
         UserAttributes(
           data: {'avatarURL': imageURL}
         ),
@@ -196,6 +195,19 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
           pictureURL: imageURL,
           profilePicture: Image.file(newImage, fit: BoxFit.cover),
         ));
+
+        final segments = Uri.parse(previousData.pictureURL!).pathSegments;
+        final index = segments.indexOf('avatars');
+        if (index == -1 || index + 1 >= segments.length) {
+          throw Exception('Ungültige Supabase Storage URL');
+        }
+        await supabase.storage.from('avatars')
+                        .remove(segments.sublist(index + 1));
+
+        //TODO !!! THIS IS A REALLY BAD WAY OF DOING THIS, THE AVATAR SHOULD BE FETCHED AND NOT GLOBALLY UPDATED !!!
+        await supabase.from('recipe_comments')
+                .update({'author_avatar_url': imageURL})
+                .eq('author_id', state.asData!.value.userId!);
       } else {
         state = AsyncValue.error('Oh Oh, Stinky', StackTrace.current);
       }
@@ -213,7 +225,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     state = AsyncValue.loading();
 
     try {
-      final res = await Supabase.instance.client.auth.updateUser(
+      final res = await supabase.auth.updateUser(
         UserAttributes(
           data: {'display_name': newUsername}
         ),
@@ -221,6 +233,11 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       final User? updatedUser = res.user;
       if (updatedUser != null && previousData != null) {
         state = AsyncValue.data(previousData.copyWith(username: newUsername));
+
+        //TODO !!! AGAIN, THIS IS A REALLY BAD WAY OF DOING THIS, THE NAME SHOULD BE FETCHED AND NOT GLOBALLY UPDATED !!!
+        supabase.from('recipe_comments')
+                .update({'author_name': newUsername})
+                .eq('author_id', state.asData!.value.userId!);
       } else {
         state = AsyncValue.error('Oh Oh, Stinky', StackTrace.current);
       }
