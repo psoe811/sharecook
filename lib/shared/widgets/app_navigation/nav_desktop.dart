@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../constants.dart';
 import '../../widgets/app_navigation/profile_menu.dart';
-import 'package:sharecook/pages/login.dart';
 
 class DesktopNav extends StatelessWidget {
   final String? logoUrl;
@@ -12,31 +11,6 @@ class DesktopNav extends StatelessWidget {
     this.logoUrl,
     this.avatarUrl,
   });
-
-  void _openLogin(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const LoginPage(title: 'Login'),
-      ),
-    );
-  }
-
-  void _openProfileMenu(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: ListTile(
-          leading: const Icon(Icons.login),
-          title: const Text('Login'),
-          onTap: () {
-            Navigator.pop(ctx);
-            _openLogin(context);
-          },
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {

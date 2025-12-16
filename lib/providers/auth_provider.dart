@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
@@ -12,6 +14,8 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
   Future<AuthState> build() async {
     final session = Supabase.instance.client.auth.currentSession;
 
+
+
     if (session != null) {
       User user = session.user;
       String? url = user.userMetadata?['avatarURL'];
@@ -21,7 +25,8 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
         email: user.email,
         emailSent: true,
         username: user.userMetadata?['display_name'],
-        profilePicture: url != null ? Image.network(url) : Icon(Icons.person),
+        profilePicture: url != null ? Image.network(url, fit: BoxFit.cover) : Icon(Icons.person),
+        pictureURL: url,
         role: user.userMetadata?['role'] ?? 'user'
       );
     }
@@ -63,7 +68,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
         previousData!.copyWith(
           userId: user?.id,
           emailSent: true,
-          username: user?.userMetadata?['display_name']
+          username: username
         ),
       );
       _pollEmailConfirmation(email, pwd, previousData);
@@ -122,7 +127,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
             email: email,
             userId: user.id,
             username: user.userMetadata?['display_name'],
-            profilePicture: url != null ? Image.network(url) : Icon(Icons.person),
+            profilePicture: url != null ? Image.network(url, fit: BoxFit.cover) : Icon(Icons.person),
             role: user.userMetadata?['role'] ?? 'user',
           ),
         );
@@ -152,7 +157,11 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
             profilePicture: Icon(Icons.person),
             role: 'guest',
           ),
-          );
+        );
+      } else {
+        if (previousData != null) {
+          state = AsyncValue.data(previousData.copyWith(error: 'Failed to log out user'));
+        }
       }
     } catch (e, st) {
       if (previousData != null) {
@@ -163,12 +172,65 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     }
   }
 
-  Future<void> setProfilePicture() async {
-    //TODO
+  Future<void> setProfilePicture(File newImage, String fileName) async {
+    final AuthState? previousData = state.asData?.value;
+    state = AsyncValue.loading();
+
+    try {
+      final imageBytes = await newImage.readAsBytes();
+      final String supabaseName = '${DateTime.now().millisecondsSinceEpoch}_${fileName.replaceAll(" ", "_")}';
+      final String path = await Supabase.instance.client.storage.from('avatars').uploadBinary(
+        supabaseName,
+        imageBytes
+      );
+      final String imageURL = await Supabase.instance.client.storage.from('avatars').getPublicUrl(supabaseName);
+      final res = await Supabase.instance.client.auth.updateUser(
+        UserAttributes(
+          data: {'avatarURL': imageURL}
+        ),
+      );
+      final User? updatedUser = res.user;
+
+      if (updatedUser != null && previousData != null) {
+        state = AsyncValue.data(previousData.copyWith(
+          pictureURL: imageURL,
+          profilePicture: Image.file(newImage, fit: BoxFit.cover),
+        ));
+      } else {
+        state = AsyncValue.error('Oh Oh, Stinky', StackTrace.current);
+      }
+    } catch (e, st) {
+      if (previousData != null) {
+        state = AsyncValue.data(previousData.copyWith(error: e));
+      } else {
+        state = AsyncValue.error(e, st);
+      }
+    }
   }
 
-  Future<void> setUsername() async {
-    //TODO
+  Future<void> setUsername(String newUsername) async {
+    final AuthState? previousData = state.asData?.value;
+    state = AsyncValue.loading();
+
+    try {
+      final res = await Supabase.instance.client.auth.updateUser(
+        UserAttributes(
+          data: {'display_name': newUsername}
+        ),
+      );
+      final User? updatedUser = res.user;
+      if (updatedUser != null && previousData != null) {
+        state = AsyncValue.data(previousData.copyWith(username: newUsername));
+      } else {
+        state = AsyncValue.error('Oh Oh, Stinky', StackTrace.current);
+      }
+    } catch (e, st) {
+      if (previousData != null) {
+        state = AsyncValue.data(previousData.copyWith(error: e));
+      } else {
+        state = AsyncValue.error(e, st);
+      }
+    }
   }
 
   void reset(AuthState user) {

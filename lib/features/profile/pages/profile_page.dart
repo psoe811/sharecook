@@ -28,17 +28,36 @@ class UserProfile extends ConsumerWidget {
             nav.widget,
             
             // Main content
-            Padding(
-              padding: const EdgeInsets.all(30),
-              child: Center(
+            SizedBox(height: 30),
+            Center(
+              child: _buildAvatar(user?.profilePicture, 200)
+            ),
+            SizedBox(height: 30),
+            Center(
+              child: SizedBox(
+                width: 400,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _infoRow(Icons.person, user?.username ?? 'Error'),
+                    _infoRow(Icons.person, user?.username ?? 'Username Error'),
                     const SizedBox(height: 30),
-                    _infoRow(Icons.email, user?.email ?? 'Error'),
+                    _infoRow(Icons.email, user?.email ?? 'E-Mail Error'),
                     const SizedBox(height: 30),
-                    _infoRow(Icons.numbers, user?.userId ?? 'Error'),
+                    _infoRow(Icons.numbers, user?.userId ?? 'ID Error'),
+                    const SizedBox(height: 60),
+                  ],
+                ),
+              ),
+            ),
+            Center(
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).pushNamed('/profile/edit'),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.edit),
+                    SizedBox(width: 5),
+                    Text('Edit Profile')
                   ],
                 ),
               ),
@@ -54,46 +73,47 @@ class UserProfile extends ConsumerWidget {
       drawer: const MobileDrawer(),
       backgroundColor: Colors.white,
       body: Column(
-        children: [
-          nav.widget,
-          
+        children: [          
           // Main content
+          SizedBox(height: 20),
           Center(
-            child: Column(
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: BoxBorder.all(color: Colors.black26)
-                  ),
-                  child: Text(
-                    user?.username ?? 'Error: Username is null.',
-                  ),
-                ),
-                SizedBox(height: 5,),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: BoxBorder.all(color: Colors.black26)
-                  ),
-                  child: Text(
-                    user?.email ?? 'Error: E-Mail is null.',
-                  ),
-                ),
-                SizedBox(height: 5,),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: BoxBorder.all(color: Colors.black26)
-                  ),
-                  child: Text(
-                    user?.userId ?? 'Error: UserID is null.',
-                  ),
-                ),
-              ],
+            child: _buildAvatar(user?.profilePicture, 150)
+          ),
+          SizedBox(height: 20),
+          Center(
+            child: SizedBox(
+              width: 400,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _infoRow(Icons.person, user?.username ?? 'Error'),
+                  const SizedBox(height: 20),
+                  _infoRow(Icons.email, user?.email ?? 'Error'),
+                  const SizedBox(height: 20),
+                  _infoRow(Icons.numbers, user?.userId ?? 'Error'),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ),
+          Center(
+            child: ElevatedButton(
+              onPressed: () => Navigator.of(context).pushNamed('/profile/edit'),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.edit),
+                  SizedBox(width: 5),
+                  Text('Edit Profile')
+                ],
+              ),
             ),
           ),
         ],
       ),
     );
   }
+
   Widget _infoRow(IconData icon, String text) {
     return Row(
       children: [
@@ -116,5 +136,32 @@ class UserProfile extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Widget _buildAvatar(Widget? avatar, double size) {
+    if (avatar == null) {
+      return Text('Avatar Error');
+    }
+    if (avatar is Icon) {
+      return ClipOval(
+        child: Container(
+          width: size,
+          height: size,
+          color: Colors.black26,
+          child: Icon(
+            avatar.icon,
+            size: size*0.8
+          ),
+        ),
+      );
+    } else {
+      return ClipOval(
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: avatar
+        ),
+      );
+    }
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sharecook/pages/login.dart';
+import '../../widgets/app_navigation/profile_menu.dart';
 
 class MobileNav extends StatelessWidget implements PreferredSizeWidget {
   final String logoUrl;
@@ -10,31 +10,6 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
     required this.logoUrl,
     this.avatarUrl,
   });
-
-  void _openLogin(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const LoginPage(title: 'Login'),
-      ),
-    );
-  }
-
-  void _openProfileMenu(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: ListTile(
-          leading: const Icon(Icons.login),
-          title: const Text('Login'),
-          onTap: () {
-            Navigator.pop(ctx);
-            _openLogin(context);
-          },
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,24 +46,7 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
           ),
 
           // avatar (öffnet Login)
-          GestureDetector(
-            onTap: () => _openProfileMenu(context),
-            child: ClipOval(
-              child: avatarUrl != null
-                  ? Image.network(
-                      avatarUrl!,
-                      width: 30,
-                      height: 30,
-                      fit: BoxFit.cover,
-                    )
-                  : Container(
-                      width: 30,
-                      height: 30,
-                      color: Colors.grey.shade300,
-                      child: const Icon(Icons.person, size: 24),
-                    ),
-            ),
-          ),
+          const ProfileMenu(),
 
           const SizedBox(width: 10),
 

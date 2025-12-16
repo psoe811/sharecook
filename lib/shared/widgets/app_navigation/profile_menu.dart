@@ -31,7 +31,7 @@ class ProfileMenu extends ConsumerWidget {
           ),
         );
       },
-      menuChildren: auth.asData!.value.isAuthenticated
+      menuChildren: (auth.asData != null && auth.asData!.value.isAuthenticated)
           ? [
           Padding(
             padding: const EdgeInsets.all(8.0),
@@ -52,6 +52,10 @@ class ProfileMenu extends ConsumerWidget {
             leadingIcon: const Icon(Icons.logout),
             child: const Text('Logout'),
             onPressed: () {
+              while (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              }
+              Navigator.of(context).pushNamed('/');
               ref.read(authProvider.notifier).logout();
             },
           ),

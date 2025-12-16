@@ -14,6 +14,7 @@ import 'features/categories/pages/categories_page.dart';
 import 'features/my_recipes_page/pages/my_recipes_page.dart';
 import 'features/my_recipes_page/pages/recipe_create_page.dart';
 import 'pages/auth_gate.dart';
+import 'package:sharecook/features/profile/pages/edit_profile.dart';
 
 
 
@@ -47,6 +48,7 @@ class AppRoot extends ConsumerWidget {
             '/shopping-list': (_) => const ShoppingListPage(),
             '/my-recipes': (_) => const MyRecipesPage(),
             '/profile': (_) => const UserProfile(),
+            '/profile/edit': (_) => const EditUser(),
             
             '/recipe-form': (context) {
               final args = ModalRoute.of(context)?.settings.arguments;
