@@ -3,7 +3,6 @@ import '../shared/enums/category_type.dart';
 import '../shared/enums/challenge_level.dart';
 import 'ingredient.dart';
 import 'nutrition.dart';
-import 'comment.dart';
 
 part 'recipe.g.dart';
 
@@ -37,7 +36,6 @@ class Recipe {
   final Nutrition nutrition;
   @JsonKey(name: 'author_comment')
   final String? authorComment;
-  final List<Comment> comments;
   @JsonKey(fromJson: _categoriesFromJson, toJson: _categoriesToJson)
   final List<Category> categories;
   final List<String> labels;
@@ -68,8 +66,7 @@ class Recipe {
     required this.categories,
     required this.rating,
     DateTime? createdAt,
-  })  : comments = [], // Всегда пустой список для нового рецепта
-        labels = _identifyRecipeLabels(ingredients), // Вычисляем автоматически
+  })  : labels = _identifyRecipeLabels(ingredients), 
         createdAt = createdAt ?? DateTime.now();
 
   /// Generates summary labels (vegan, vegetarian, gluten-free)
@@ -167,7 +164,6 @@ class Recipe {
     List<String>? imageUrls,
     Nutrition? nutrition,
     String? authorComment,
-    List<Comment>? comments,
     List<Category>? categories,
     double? rating,
     DateTime? createdAt,
@@ -188,19 +184,9 @@ class Recipe {
       rating: rating ?? this.rating,
       categories: categories ?? this.categories,
       createdAt: createdAt ?? this.createdAt,
-    ).._setInternalState(
-        comments: comments ?? this.comments,
-        
-      );
+    );
   }
 
-  /// Internal method to set state that cannot be set via constructor
-  /// Used only in copyWith to preserve API-loaded values
-  void _setInternalState({
-    List<Comment>? comments,
-  }) {
-   
-  }
 
   /// Factory method for creating a recipe from API/JSON data
   /// This preserves comments and rating from the server

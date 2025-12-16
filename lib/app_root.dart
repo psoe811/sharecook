@@ -32,6 +32,9 @@ class AppRoot extends ConsumerWidget {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: "ShareCook",
+          theme: ThemeData(
+            scaffoldBackgroundColor: Colors.white,
+          ),
           initialRoute: '/',
           routes: {
             '/': (_) => const AuthGate(),       

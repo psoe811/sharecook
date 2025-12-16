@@ -3,12 +3,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:sharecook/shared/constants.dart';
 
 class StepsEditor extends StatefulWidget {
+  final List<String> initialSteps;
   final void Function(List<String>) onChanged;
   final bool validate; 
   final String? errorText; 
 
   const StepsEditor({
     super.key, 
+    this.initialSteps = const [],
     required this.onChanged,
     this.validate = false,
     this.errorText,
@@ -19,8 +21,26 @@ class StepsEditor extends StatefulWidget {
 }
 
 class _StepsEditorState extends State<StepsEditor> {
-  final List<String> _steps = [];
+  late List<String> _steps;
   final controller = TextEditingController();
+
+   @override
+  void initState() {
+    super.initState();
+    // Initializing steps from initialSteps
+    _steps = List<String>.from(widget.initialSteps);
+  }
+
+  @override
+  void didUpdateWidget(StepsEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Update steps if initialSteps has changed
+    if (widget.initialSteps != oldWidget.initialSteps) {
+      setState(() {
+        _steps = List<String>.from(widget.initialSteps);
+      });
+    }
+  }
 
   void _addStep() {
     final text = controller.text.trim();
@@ -123,7 +143,7 @@ class _StepsEditorState extends State<StepsEditor> {
           children: [
             for (int i = 0; i < _steps.length; i++)
               Container(
-                key: ValueKey("step_$i"),
+                 key: ValueKey("step_${_steps[i]}_$i"), 
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   border: _hasError 
@@ -244,6 +264,7 @@ class StepsFormField extends FormField<List<String>> {
           initialValue: initialValue,
           builder: (FormFieldState<List<String>> field) {
             return StepsEditor(
+              initialSteps: field.value ?? [],
               validate: field.hasError,
               errorText: field.errorText,
               onChanged: (steps) {

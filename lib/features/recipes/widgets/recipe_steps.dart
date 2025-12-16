@@ -57,11 +57,15 @@ class RecipeSteps extends StatelessWidget {
 
                 // Step text
                 Expanded(
-                  child: Text(
-                    stepText,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      height: 1.4,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 16),
+                    child: Text(
+                      stepText,
+                      textAlign: TextAlign.justify,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ),

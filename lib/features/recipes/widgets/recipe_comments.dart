@@ -11,11 +11,14 @@ class RecipeComments extends StatefulWidget {
   final AppUser currentUser;
   final List<Comment> initialComments;
 
+  final void Function(List<Comment>)? onCommentsUpdated;
+
   const RecipeComments({
     super.key,
     required this.recipeId,
     required this.currentUser,
     this.initialComments = const [],
+    this.onCommentsUpdated,
   });
 
   @override
@@ -24,7 +27,7 @@ class RecipeComments extends StatefulWidget {
 
 class _RecipeCommentsState extends State<RecipeComments> {
   final CommentService commentService = CommentService();
-
+  
   List<Comment> allComments = [];
   bool loading = true;
 
@@ -32,11 +35,13 @@ class _RecipeCommentsState extends State<RecipeComments> {
   int visibleRootCount = 3;
 
   double newRating = 0;
+
   final TextEditingController textController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
+   
     if (widget.initialComments.isNotEmpty) {
       allComments = widget.initialComments;
       loading = false;
@@ -71,36 +76,119 @@ class _RecipeCommentsState extends State<RecipeComments> {
       allComments.where((c) => c.parentId == parentId).toList();
 
   String timeAgo(DateTime dt) {
-  final local = dt.toLocal();  
-  final diff = DateTime.now().difference(local);
+    final local = dt.toLocal();  
+    final diff = DateTime.now().difference(local);
 
-  if (diff.isNegative) return "gerade eben";
+    if (diff.isNegative) return "gerade eben";
 
-  if (diff.inMinutes < 60) return "vor ${diff.inMinutes} Minuten";
-  if (diff.inHours < 24) return "vor ${diff.inHours} Stunden";
-  if (diff.inDays < 7) return "vor ${diff.inDays} Tagen";
-  return "vor ${diff.inDays ~/ 7} Wochen";
-}
+    if (diff.inMinutes < 60) return "vor ${diff.inMinutes} Minuten";
+    if (diff.inHours < 24) return "vor ${diff.inHours} Stunden";
+    if (diff.inDays < 7) return "vor ${diff.inDays} Tagen";
+    return "vor ${diff.inDays ~/ 7} Wochen";
+  }
+  
+  bool isLikedByCurrentUser(Comment c) {
+    return c.likedBy.contains(widget.currentUser.id);
+  }
 
-  Future<void> addLike(Comment c) async {
+  bool isAuthor(Comment c) {
+    return c.authorId == widget.currentUser.id;
+  }
+
+  void _openEditDialog(Comment c) {
+    final controller = TextEditingController(text: c.text);
+
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("Kommentar bearbeiten"),
+        content: TextField(
+          controller: controller,
+          maxLines: 4,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Abbrechen"),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final updated = c.copyWith(text: controller.text.trim());
+              await commentService.updateComment(updated);
+              await loadComments();
+              if (!mounted) return;
+              Navigator.pop(context);
+            },
+            child: const Text("Speichern"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDelete(Comment c) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("Kommentar löschen"),
+        content: const Text("Möchtest du diesen Kommentar wirklich löschen?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Abbrechen"),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () async {
+              await commentService.deleteComment(c.id);
+              allComments = await commentService.getRecipeComments(widget.recipeId);
+              if (widget.onCommentsUpdated != null) {
+                widget.onCommentsUpdated!(allComments);
+              }
+              setState(() {});
+              if (!mounted) return;
+              Navigator.pop(context);
+            },
+            child: const Text("Löschen"),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+
+  Future<void> toggleLike(Comment c) async {
+    final userId = widget.currentUser.id;
+
+    final isLiked = c.likedBy.contains(userId);
+
+    final updated = c.copyWith(
+      likedBy: isLiked
+          ? (List.of(c.likedBy)..remove(userId))
+          : (List.of(c.likedBy)..add(userId)),
+      likes: isLiked ? c.likes - 1 : c.likes + 1,
+    );
+
     try {
-      final updated = c.copyWith(likes: c.likes + 1);
       await commentService.updateComment(updated);
-      
+
       final index = allComments.indexWhere((x) => x.id == c.id);
       allComments[index] = updated;
+
       setState(() {});
     } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Ein Fehler ist aufgetreten.'),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      } 
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Ein Fehler ist aufgetreten.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
+
 
   Future<void> sendReply(Comment parent, String text) async {
     try {
@@ -113,7 +201,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
       );
 
       await commentService.addComment(newComment);
-      await loadComments(); // Перезагружаем все комментарии
+      await loadComments(); // Reload all comments
     } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -130,12 +218,11 @@ class _RecipeCommentsState extends State<RecipeComments> {
     final text = textController.text.trim();
     
     if (newRating == 0 || text.isEmpty) {
-      // Можно показать сообщение об ошибке
       return;
     }
 
     try {
-      // 1. Создаем комментарий
+      // Create a comment
       final newComment = Comment.create(
         recipeId: widget.recipeId,
         author: widget.currentUser,
@@ -144,17 +231,18 @@ class _RecipeCommentsState extends State<RecipeComments> {
         parentId: null,
       );
 
-      // 2. Добавляем через сервис
+      // Add through the service
       final savedComment = await commentService.addComment(newComment);
       
-      // 3. Обновляем локальный список (опционально - можно просто перезагрузить)
+      // update local list
       setState(() {
         allComments = [savedComment, ...allComments];
         newRating = 0;
         textController.clear();
       });
 
-      // 4. Показываем успешное сообщение
+      // show a successful message
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Bewertung erfolgreich gespeichert!'),
@@ -179,7 +267,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // --- Header ---
+        // Header
         const SizedBox(height: 40),
         const Text(
           "Schon mal gemacht?",
@@ -197,7 +285,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
 
         const SizedBox(height: 20),
 
-        // --- Kommentare title ---
+        // Kommentare title 
         Text(
           "Kommentare (${rootComments.length})",
           style: const TextStyle(
@@ -219,7 +307,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
 
         const SizedBox(height: 40),
 
-        // --- Bewertung block ---
+        //  Bewertung block
         const Text(
           "Hinterlass eine Bewertung",
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
@@ -326,6 +414,8 @@ class _RecipeCommentsState extends State<RecipeComments> {
   }
 
   Widget _buildSingleComment(Comment c, {required bool isReply}) {
+    final liked = isLikedByCurrentUser(c);
+
     return Padding(
       padding: EdgeInsets.only(left: isReply ? 60 : 0, bottom: 16),
       child: Column(
@@ -342,7 +432,8 @@ class _RecipeCommentsState extends State<RecipeComments> {
 
               const SizedBox(width: 12),
 
-              Column(
+              Expanded(
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
@@ -377,7 +468,20 @@ class _RecipeCommentsState extends State<RecipeComments> {
                     ),
                   ),
                 ],
+               ),
               ),
+
+              //  edit/delete
+              if (isAuthor(c)) ...[
+                IconButton(
+                  icon: const Icon(Icons.edit, size: 18, color: Colors.grey),
+                  onPressed: () => _openEditDialog(c),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.delete, size: 18, color: Colors.grey),
+                  onPressed: () => _confirmDelete(c),
+                ),
+              ],
             ],
           ),
 
@@ -395,12 +499,16 @@ class _RecipeCommentsState extends State<RecipeComments> {
             children: [
               // Likes
               InkWell(
-                onTap: () => addLike(c),
+                onTap: () => toggleLike(c),
                 child: Row(
                   children: [
                     Text(c.likes.toString()),
                     const SizedBox(width: 4),
-                    const Icon(Icons.thumb_up_alt_outlined, size: 18),
+                    Icon(
+                      liked ? Icons.thumb_up : Icons.thumb_up_alt_outlined,
+                      size: 18,
+                      color: liked ? primaryOrange : Colors.grey,
+                    ),
                   ],
                 ),
               ),
@@ -450,6 +558,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
           ElevatedButton(
             onPressed: () async {
               await sendReply(parent, controller.text.trim());
+              if (!mounted) return;
               Navigator.pop(context);
             },
             child: const Text("Senden"),

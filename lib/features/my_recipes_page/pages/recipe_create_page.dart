@@ -79,7 +79,7 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
       
       if (recipe != null && mounted) {
         _existingRecipe = recipe;
-        
+
         // Fill in the form with recipe data
         _titleController.text = recipe.name;
         _commentController.text = recipe.authorComment ?? '';
@@ -99,7 +99,7 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
         notifier.setCategories(recipe.categories);
         notifier.setImages(recipe.imageUrls);
         notifier.setAuthorComment(recipe.authorComment ?? '');
-      }
+        }
     } catch (e) {
       debugPrint('Error loading recipe for edit: $e');
       if (mounted) {
