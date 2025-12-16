@@ -38,7 +38,7 @@ class _RecipeImagesCarouselState extends State<RecipeImagesCarousel> {
       children: [
         // carousel
         SizedBox(
-          height: 450,
+           height: MediaQuery.of(context).size.width < 460 ? 250 : 450,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -53,7 +53,7 @@ class _RecipeImagesCarouselState extends State<RecipeImagesCarousel> {
                     borderRadius: BorderRadius.circular(16),
                     child: Image.network(
                       images[index],
-                      fit: BoxFit.contain,
+                      fit: BoxFit.scaleDown,
                       width: double.infinity,
                       loadingBuilder: (context, child, loading) {
                         if (loading == null) return child;

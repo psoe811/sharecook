@@ -30,7 +30,7 @@ class AppRating extends StatelessWidget {
       ignoreGestures: readOnly,
       direction: Axis.horizontal,
       itemPadding: const EdgeInsets.symmetric(horizontal: 1),
-      itemBuilder: (_, __) => Icon(
+      itemBuilder: (_, _) => Icon(
         Icons.star,
         color: color,
       ),

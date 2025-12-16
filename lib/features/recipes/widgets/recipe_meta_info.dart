@@ -13,9 +13,8 @@ class RecipeMetaInfo extends StatelessWidget {
         "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Union.png"; 
 
     final difficultyIconUrl = _difficultyIconFor(recipe.challenge);
-
     final servingsText = "${recipe.serves} Personen";
-    final totalMinutes = recipe.cookHours * 60 + recipe.cookMinutes;
+    final timeText = _formatTime(recipe.cookHours, recipe.cookMinutes);
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 20),
@@ -25,16 +24,16 @@ class RecipeMetaInfo extends StatelessWidget {
           // time
           _MetaItem(
             iconUrl: timeIconUrl,
-            label: "$totalMinutes Min",
+            label: timeText,
           ),
-          const SizedBox(width: 40),
+          const SizedBox(width: 20),
 
           // Difficulty level
           _MetaItem(
             iconUrl: difficultyIconUrl,
             label: recipe.challenge.displayName,
           ),
-          const SizedBox(width: 40),
+          const SizedBox(width: 35),
 
           // servings
           _MetaItemNoIcon(
@@ -44,6 +43,16 @@ class RecipeMetaInfo extends StatelessWidget {
         ],
       ),
     );
+  }
+
+   static String _formatTime(int hours, int minutes) {
+    if (hours > 0 && minutes > 0) {
+      return "$hours Std $minutes Min";
+    } else if (hours > 0) {
+      return "$hours Std";
+    } else {
+      return "$minutes Min";
+    }
   }
 
   static String _difficultyIconFor(ChallengeLevel level) {
@@ -70,23 +79,23 @@ class _MetaItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 50, 
+      width: 100, 
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 24,  
+            width: 40,  
             height: 24, 
             alignment: Alignment.center,
             child: Image.network(
               iconUrl,
-              width: 20,  
+              width: 40,  
               height: 20,
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, _, _) => Container(
                 width: 20,
-                height: 20,
+                height: 15,
                 decoration: BoxDecoration(
                   color: Colors.grey.shade200,
                   shape: BoxShape.circle,
@@ -137,7 +146,7 @@ class _MetaItemNoIcon extends StatelessWidget {
             child: Text(
               title, 
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: Colors.grey,
               ),

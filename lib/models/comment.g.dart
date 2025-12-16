@@ -16,6 +16,9 @@ Comment _$CommentFromJson(Map<String, dynamic> json) => Comment(
   text: json['text'] as String,
   rating: (json['rating'] as num?)?.toDouble(),
   likes: (json['likes'] as num?)?.toInt() ?? 0,
+  likedBy:
+      (json['liked_by'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
   repliesCount: (json['replies_count'] as num?)?.toInt() ?? 0,
   createdAt: DateTime.parse(json['created_at'] as String),
   updatedAt: DateTime.parse(json['updated_at'] as String),
@@ -31,6 +34,7 @@ Map<String, dynamic> _$CommentToJson(Comment instance) => <String, dynamic>{
   'text': instance.text,
   'rating': instance.rating,
   'likes': instance.likes,
+  'liked_by': instance.likedBy,
   'replies_count': instance.repliesCount,
   'created_at': instance.createdAt.toIso8601String(),
   'updated_at': instance.updatedAt.toIso8601String(),

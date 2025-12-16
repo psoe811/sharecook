@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../models/comment.dart';
+import 'package:flutter/material.dart';
 
 class CommentService {
    final supabase = Supabase.instance.client;
@@ -15,6 +16,49 @@ class CommentService {
     return (response as List)
       .map((json) => Comment.fromJson(json))
       .toList();
+  }
+
+  Future<void> updateRecipeAverageRating(String recipeId) async {
+    try {
+      // Get all ratings for this recipe (top-level comments only)
+      final response = await supabase
+        .from('recipe_comments')
+        .select('rating')
+        .eq('recipe_id', recipeId)
+        .filter('parent_id','is', null) 
+        .not('rating', 'is', null);
+      
+      final ratings = (response as List)
+        .map((c) {
+          final rating = c['rating'];
+          if (rating == null) return 0.0;
+          return (rating as num).toDouble();
+        })
+        .where((r) => r > 0 && r <= 5)
+        .toList();
+      
+      if (ratings.isEmpty) {
+        await supabase
+          .from('recipes')
+          .update({'rating': 0.0})
+          .eq('id', recipeId);
+        return;
+      }
+      
+      // calculating the average
+      final sum = ratings.reduce((a, b) => a + b);
+      final average = sum / ratings.length;
+      final rounded = double.parse(average.toStringAsFixed(1));
+      
+      // Updating the recipe
+      await supabase
+        .from('recipes')
+        .update({'rating': rounded})
+        .eq('id', recipeId);
+    
+    } catch (e) {
+      debugPrint('Error updating recipe average rating: $e');
+    }
   }
 
   // Get responses to a specific comment
@@ -36,14 +80,21 @@ class CommentService {
     
     // We remove id so that Supabase generates its
     json.remove('id');
-    
+
     final response = await supabase
       .from('recipe_comments')
       .insert(json)
       .select()
       .single();
+
+    final savedComment = Comment.fromJson(response);
+  
+  // updating the average rating of the recipe
+  if (comment.parentId == null && comment.rating != null) {
+    await updateRecipeAverageRating(comment.recipeId);
+  }
     
-    return Comment.fromJson(response);
+    return savedComment;
   }
 
   // Update comment (text/rating)
@@ -57,14 +108,38 @@ class CommentService {
       .select()
       .single();
     
-    return Comment.fromJson(response);
+    final updatedComment = Comment.fromJson(response);
+  
+  // updating the average rating of the recipe
+  if (comment.parentId == null) {
+    await updateRecipeAverageRating(comment.recipeId);
+  }
+  
+  return updatedComment;
   }
 
   // Delete comment
-  Future<void> deleteComment(String commentId) async {
-    await supabase
-      .from('recipe_comments')
-      .delete()
-      .eq('id', commentId);
+Future<void> deleteComment(String commentId) async {
+  // get the comment data
+  final comment = await supabase
+    .from('recipe_comments')
+    .select('recipe_id, parent_id, rating')
+    .eq('id', commentId)
+    .single();
+  
+  final recipeId = comment['recipe_id'] as String;
+  final parentId = comment['parent_id'] as String?;
+  final rating = comment['rating'] as double?;
+  
+  // Deleting a comment
+  await supabase
+    .from('recipe_comments')
+    .delete()
+    .eq('id', commentId);
+  
+  // updating the average rating of the recipe
+  if (parentId == null && rating != null) {
+    await updateRecipeAverageRating(recipeId);
   }
+}
 }

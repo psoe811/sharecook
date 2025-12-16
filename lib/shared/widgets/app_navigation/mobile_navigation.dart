@@ -1,4 +1,3 @@
-// lib/shared/widgets/app_navigation/mobile_navigation.dart
 import 'package:flutter/material.dart';
 
 class MobileNavigation extends StatelessWidget {

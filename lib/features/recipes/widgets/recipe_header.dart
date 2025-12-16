@@ -5,11 +5,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../models/recipe.dart';
 import '../../../shared/widgets/rating_stars.dart';
 import '../widgets/recipe_share_service.dart';
+import 'package:intl/intl.dart';
 
 class RecipeHeader extends ConsumerWidget {
-  final Recipe recipe;
+  final Recipe recipe; 
+  final int commentsCount; 
 
-  const RecipeHeader({super.key, required this.recipe});
+  const RecipeHeader({super.key, 
+  required this.recipe, 
+  required this.commentsCount,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,29 +89,29 @@ class RecipeHeader extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.calendar_today, size: 16),
-                    const SizedBox(width: 4),
+                     Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                    const SizedBox(width: 6),
                     Text(
-                      "${recipe.createdAt.day}.${recipe.createdAt.month}.${recipe.createdAt.year}",
+                      DateFormat('dd.MM.yyyy').format(recipe.createdAt),
                       style: const TextStyle(fontSize: 14),
                     ),
                   ],
                 ),
               ),
-              //const SizedBox(width: 12),
+              const SizedBox(width: 15),
 
               // Comments
               Row(
                 children: [
-                  const Icon(Icons.comment, size: 16),
-                  const SizedBox(width: 4),
+                   Icon(Icons.comment, size: 16, color: Colors.grey[600]),
+                  const SizedBox(width: 6),
                   Text(
-                    recipe.comments.length.toString(),
+                    commentsCount.toString(),
                     style: const TextStyle(fontSize: 14),
                   ),
                 ],
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 18),
 
               AppRating(
                 rating: recipe.rating,
@@ -116,8 +121,18 @@ class RecipeHeader extends ConsumerWidget {
 
             ],
           ),
+          if (recipe.authorComment != null && recipe.authorComment!.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Text(
+                recipe.authorComment!,
+                style: const TextStyle(fontSize: 14),
+              ),
+            ),
         ],
+       
       ),
+      
     );
   }
 
