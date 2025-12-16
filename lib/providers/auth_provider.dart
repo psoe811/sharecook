@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 import '../models/auth_state.dart';
@@ -11,22 +14,35 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
   Future<AuthState> build() async {
     final session = Supabase.instance.client.auth.currentSession;
 
+
+
     if (session != null) {
       User user = session.user;
+      String? url = user.userMetadata?['avatarURL'];
       return AuthState(
         isAuthenticated: true,
         userId: user.id,
         email: user.email,
         emailSent: true,
-        username: user.userMetadata?['display_name']
+        username: user.userMetadata?['display_name'],
+        profilePicture: url != null ? Image.network(url, fit: BoxFit.cover) : Icon(Icons.person),
+        pictureURL: url,
+        role: user.userMetadata?['role'] ?? 'user'
       );
     }
 
-    return AuthState(isAuthenticated: false);
+    return AuthState(
+      isAuthenticated: false,
+      profilePicture: Icon(
+        Icons.person,
+      ),
+      role: 'guest'
+    );
   }
 
   /// Signs up a new user.<br>
-  /// Throws an exception if the provided email is already registered.
+  /// Throws an exception if the provided email is already registered.<br>
+  /// TODO: Apparently just logs you in if the e-mail/password combo already exists lol (shouldn't be like that).
   Future<void> signUp(String email, String pwd, String username) async {
     // Buffering the previous data for use in error handling
     final AuthState? previousData = state.asData?.value;
@@ -49,14 +65,13 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       // Sets the state to the newly created user.
       // isAuthenticated is set to false because the user has not yet confirmed their mail.
       state = AsyncValue.data(
-        AuthState(
-          isAuthenticated: false,
+        previousData!.copyWith(
           userId: user?.id,
           emailSent: true,
-          username: user?.userMetadata?['display_name']
+          username: username
         ),
       );
-      _pollEmailConfirmation(email, pwd);
+      _pollEmailConfirmation(email, pwd, previousData);
     } catch (e, st) {
       if (previousData != null) {
         state = AsyncValue.data(previousData.copyWith(error: e));
@@ -68,7 +83,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
 
   /// Periodically tries to log in the user.<br>
   /// Sets isAuthenticated to true on success.
-  void _pollEmailConfirmation(String email, String pwd) {
+  void _pollEmailConfirmation(String email, String pwd, AuthState previousData) {
     _emailConfirmTimer?.cancel();
     _emailConfirmTimer = Timer.periodic(const Duration(seconds: 3), (_) async {
       try {
@@ -79,12 +94,10 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
         User user = res.user!;
         if (user.emailConfirmedAt != null) {
           state = AsyncValue.data(
-            AuthState(
+            previousData.copyWith(
               isAuthenticated: true,
-              emailSent: true,
               email: email,
-              userId: user.id,
-              username: user.userMetadata?['display_name'],
+              role: 'user',
             ),
           );
           _emailConfirmTimer?.cancel();
@@ -106,14 +119,17 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       User? user = res.user;
 
       if (user != null) {
+        String? url = user.userMetadata?['avatarURL'];
         state = AsyncValue.data(
-          AuthState(
+          previousData!.copyWith(
             isAuthenticated: true,
             emailSent: true,
             email: email,
             userId: user.id,
-            username: user.userMetadata?['display_name']
-          )
+            username: user.userMetadata?['display_name'],
+            profilePicture: url != null ? Image.network(url, fit: BoxFit.cover) : Icon(Icons.person),
+            role: user.userMetadata?['role'] ?? 'user',
+          ),
         );
       }
     } catch (e, st) {
@@ -135,7 +151,78 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       User? user = Supabase.instance.client.auth.currentUser;
 
       if (user == null) {
-        state = AsyncValue.data(AuthState(isAuthenticated: false));
+        state = AsyncValue.data(
+          AuthState(
+            isAuthenticated: false,
+            profilePicture: Icon(Icons.person),
+            role: 'guest',
+          ),
+        );
+      } else {
+        if (previousData != null) {
+          state = AsyncValue.data(previousData.copyWith(error: 'Failed to log out user'));
+        }
+      }
+    } catch (e, st) {
+      if (previousData != null) {
+        state = AsyncValue.data(previousData.copyWith(error: e));
+      } else {
+        state = AsyncValue.error(e, st);
+      }
+    }
+  }
+
+  Future<void> setProfilePicture(File newImage, String fileName) async {
+    final AuthState? previousData = state.asData?.value;
+    state = AsyncValue.loading();
+
+    try {
+      final imageBytes = await newImage.readAsBytes();
+      final String supabaseName = '${DateTime.now().millisecondsSinceEpoch}_${fileName.replaceAll(" ", "_")}';
+      final String path = await Supabase.instance.client.storage.from('avatars').uploadBinary(
+        supabaseName,
+        imageBytes
+      );
+      final String imageURL = await Supabase.instance.client.storage.from('avatars').getPublicUrl(supabaseName);
+      final res = await Supabase.instance.client.auth.updateUser(
+        UserAttributes(
+          data: {'avatarURL': imageURL}
+        ),
+      );
+      final User? updatedUser = res.user;
+
+      if (updatedUser != null && previousData != null) {
+        state = AsyncValue.data(previousData.copyWith(
+          pictureURL: imageURL,
+          profilePicture: Image.file(newImage, fit: BoxFit.cover),
+        ));
+      } else {
+        state = AsyncValue.error('Oh Oh, Stinky', StackTrace.current);
+      }
+    } catch (e, st) {
+      if (previousData != null) {
+        state = AsyncValue.data(previousData.copyWith(error: e));
+      } else {
+        state = AsyncValue.error(e, st);
+      }
+    }
+  }
+
+  Future<void> setUsername(String newUsername) async {
+    final AuthState? previousData = state.asData?.value;
+    state = AsyncValue.loading();
+
+    try {
+      final res = await Supabase.instance.client.auth.updateUser(
+        UserAttributes(
+          data: {'display_name': newUsername}
+        ),
+      );
+      final User? updatedUser = res.user;
+      if (updatedUser != null && previousData != null) {
+        state = AsyncValue.data(previousData.copyWith(username: newUsername));
+      } else {
+        state = AsyncValue.error('Oh Oh, Stinky', StackTrace.current);
       }
     } catch (e, st) {
       if (previousData != null) {

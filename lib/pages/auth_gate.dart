@@ -21,13 +21,7 @@ class AuthGate extends ConsumerWidget {
         body: Center(child: Text("Auth error: $err")),
       ),
 
-      data: (authState) {
-        if (authState.isAuthenticated) {
-          return const HomePage();   
-        } else {
-          return const MyHomePage(title: "ShareCook Home Page");
-        }
-      },
+      data: (authState) => HomePage()
     );
   }
 }

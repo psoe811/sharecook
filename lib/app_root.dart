@@ -8,12 +8,13 @@ import 'pages/register.dart';
 import 'features/homepage/home_page.dart';
 import 'features/favorites/pages/favorites_page.dart';
 import 'features/meal_planner/pages/meal_planner_page.dart';
-//import 'features/profile/pages/profile_page.dart';
+import 'features/profile/pages/profile_page.dart';
 import 'features/shopping_list/pages/shopping_list_page.dart';
 import 'features/categories/pages/categories_page.dart';
 import 'features/my_recipes_page/pages/my_recipes_page.dart';
 import 'features/my_recipes_page/pages/recipe_create_page.dart';
 import 'pages/auth_gate.dart';
+import 'package:sharecook/features/profile/pages/edit_profile.dart';
 
 
 
@@ -46,6 +47,9 @@ class AppRoot extends ConsumerWidget {
             '/meal-planner': (_) => const MealPlannerPage(),
             '/shopping-list': (_) => const ShoppingListPage(),
             '/my-recipes': (_) => const MyRecipesPage(),
+            '/profile': (_) => const UserProfile(),
+            '/profile/edit': (_) => const EditUser(),
+            
             '/recipe-form': (context) {
               final args = ModalRoute.of(context)?.settings.arguments;
               return RecipeFormPage(recipeId: args as String?);

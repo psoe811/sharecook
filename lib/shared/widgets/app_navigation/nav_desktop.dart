@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../constants.dart';
-import 'package:sharecook/pages/login.dart';
+import '../../widgets/app_navigation/profile_menu.dart';
 
 class DesktopNav extends StatelessWidget {
   final String? logoUrl;
@@ -11,31 +11,6 @@ class DesktopNav extends StatelessWidget {
     this.logoUrl,
     this.avatarUrl,
   });
-
-  void _openLogin(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const LoginPage(title: 'Login'),
-      ),
-    );
-  }
-
-  void _openProfileMenu(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: ListTile(
-          leading: const Icon(Icons.login),
-          title: const Text('Login'),
-          onTap: () {
-            Navigator.pop(ctx);
-            _openLogin(context);
-          },
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,25 +73,8 @@ class DesktopNav extends StatelessWidget {
           ),
           const SizedBox(width: 16),
 
-          // user avatar (öffnet Login)
-          GestureDetector(
-            onTap: () => _openProfileMenu(context),
-            child: ClipOval(
-              child: avatarUrl != null
-                  ? Image.network(
-                      avatarUrl!,
-                      width: 40,
-                      height: 40,
-                      fit: BoxFit.cover,
-                    )
-                  : Container(
-                      width: 40,
-                      height: 40,
-                      color: Colors.grey.shade300,
-                      child: const Icon(Icons.person, size: 24),
-                    ),
-            ),
-          ),
+          // user avatar
+          const ProfileMenu(),
         ],
       ),
     );
@@ -134,7 +92,9 @@ class _MenuItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: TextButton(
-        onPressed: () => Navigator.pushNamed(context, route),
+        onPressed: () {
+          Navigator.pushReplacementNamed(context, route);
+        },
         child: Text(
           text,
           style: TextStyle(
