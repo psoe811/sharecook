@@ -20,7 +20,6 @@ class RecipeHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final avatarAsync = ref.watch(authorAvatarProvider(recipe.authorId));
     final authorURL = _getAuthorAvatarURL(recipe.authorId);
-
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 20),
       child: Column(
@@ -144,7 +143,6 @@ class RecipeHeader extends ConsumerWidget {
     }
     return null;
   }
-
 }
 
 final authorAvatarProvider = FutureProvider.family<String?, String>((ref, authorId) async {
@@ -157,7 +155,3 @@ final authorAvatarProvider = FutureProvider.family<String?, String>((ref, author
   if (res.isEmpty) return null;
   return res.first['author_avatar_url'] as String?;
 });
-
-
-
-

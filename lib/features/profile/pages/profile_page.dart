@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/shared/constants.dart';
 import '../../../shared/widgets/app_navigation/responsive_nav.dart';
 import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
+import '../../../providers/auth_provider.dart';
 
-class UserProfil extends ConsumerWidget {
-  const UserProfil({super.key});
+class UserProfile extends ConsumerWidget {
+  const UserProfile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -15,6 +17,8 @@ class UserProfil extends ConsumerWidget {
       null,
     );
 
+    final user = ref.watch(authProvider.select((u) => u.value));
+
     // For desktop version
     if (nav.isDesktop) {
       return Scaffold(
@@ -24,15 +28,37 @@ class UserProfil extends ConsumerWidget {
             nav.widget,
             
             // Main content
-            Expanded(
-              child: Center(
-                child: Text(
-                  'Hallo, ich bin die "UserProfil" – ich muss noch implementiert werden.',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.grey[600],
-                  ),
+            SizedBox(height: 30),
+            Center(
+              child: _buildAvatar(user?.profilePicture, 200)
+            ),
+            SizedBox(height: 30),
+            Center(
+              child: SizedBox(
+                width: 400,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _infoRow(Icons.person, user?.username ?? 'Username Error'),
+                    const SizedBox(height: 30),
+                    _infoRow(Icons.email, user?.email ?? 'E-Mail Error'),
+                    const SizedBox(height: 30),
+                    _infoRow(Icons.numbers, user?.userId ?? 'ID Error'),
+                    const SizedBox(height: 60),
+                  ],
+                ),
+              ),
+            ),
+            Center(
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).pushNamed('/profile/edit'),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.edit),
+                    SizedBox(width: 5),
+                    Text('Edit Profile')
+                  ],
                 ),
               ),
             ),
@@ -46,16 +72,96 @@ class UserProfil extends ConsumerWidget {
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
       backgroundColor: Colors.white,
-      body: Center(
-        child: Text(
-          'Hallo, ich bin die "UserProfil" – ich muss noch implementiert werden.',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w400,
-            color: Colors.grey[600],
+      body: Column(
+        children: [          
+          // Main content
+          SizedBox(height: 20),
+          Center(
+            child: _buildAvatar(user?.profilePicture, 150)
           ),
-        ),
+          SizedBox(height: 20),
+          Center(
+            child: SizedBox(
+              width: 400,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _infoRow(Icons.person, user?.username ?? 'Error'),
+                  const SizedBox(height: 20),
+                  _infoRow(Icons.email, user?.email ?? 'Error'),
+                  const SizedBox(height: 20),
+                  _infoRow(Icons.numbers, user?.userId ?? 'Error'),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ),
+          Center(
+            child: ElevatedButton(
+              onPressed: () => Navigator.of(context).pushNamed('/profile/edit'),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.edit),
+                  SizedBox(width: 5),
+                  Text('Edit Profile')
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
+  }
+
+  Widget _infoRow(IconData icon, String text) {
+    return Row(
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: primaryOrange,
+          ),
+          child: Icon(icon),
+        ),
+        const SizedBox(width: 14),
+        Text(
+          text,
+          style: const TextStyle(
+            fontSize: 16,
+            height: 1.4,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAvatar(Widget? avatar, double size) {
+    if (avatar == null) {
+      return Text('Avatar Error');
+    }
+    if (avatar is Icon) {
+      return ClipOval(
+        child: Container(
+          width: size,
+          height: size,
+          color: Colors.black26,
+          child: Icon(
+            avatar.icon,
+            size: size*0.8
+          ),
+        ),
+      );
+    } else {
+      return ClipOval(
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: avatar
+        ),
+      );
+    }
   }
 }
