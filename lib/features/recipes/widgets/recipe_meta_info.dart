@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import '../../../models/recipe.dart';
 import '../../../shared/enums/challenge_level.dart';
+import '../../../shared/widgets/time_formatter.dart';
 
 class RecipeMetaInfo extends StatelessWidget {
   final Recipe recipe;
 
   const RecipeMetaInfo({super.key, required this.recipe});
+
+  
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +17,7 @@ class RecipeMetaInfo extends StatelessWidget {
 
     final difficultyIconUrl = _difficultyIconFor(recipe.challenge);
     final servingsText = "${recipe.serves} Personen";
-    final timeText = _formatTime(recipe.cookHours, recipe.cookMinutes);
+    final timeText = TimeFormatter.formatCookingTime(recipe.cookHours, recipe.cookMinutes);
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 20),
@@ -43,16 +46,6 @@ class RecipeMetaInfo extends StatelessWidget {
         ],
       ),
     );
-  }
-
-   static String _formatTime(int hours, int minutes) {
-    if (hours > 0 && minutes > 0) {
-      return "$hours Std $minutes Min";
-    } else if (hours > 0) {
-      return "$hours Std";
-    } else {
-      return "$minutes Min";
-    }
   }
 
   static String _difficultyIconFor(ChallengeLevel level) {
