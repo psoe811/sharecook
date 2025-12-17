@@ -59,6 +59,7 @@ ios/Flutter/Generated.xcconfig
 ios/Flutter/generated_plugin_registrant.*
 
 # macOS related
+macos/
 macos/Flutter/.last_build_id
 macos/Flutter/Flutter-Debug.xcconfig
 macos/Flutter/Flutter-Release.xcconfig

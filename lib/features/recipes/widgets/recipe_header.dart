@@ -1,24 +1,102 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sharecook/providers/auth_provider.dart';
+import 'package:sharecook/shared/constants.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../models/recipe.dart';
 import '../../../shared/widgets/rating_stars.dart';
 import '../widgets/recipe_share_service.dart';
 import 'package:intl/intl.dart';
+import '../../favorites/services/favorites_service.dart';
 
-class RecipeHeader extends ConsumerWidget {
+class RecipeHeader extends ConsumerStatefulWidget {
   final Recipe recipe; 
   final int commentsCount; 
 
-  const RecipeHeader({super.key, 
+  const RecipeHeader({
+  super.key, 
   required this.recipe, 
   required this.commentsCount,
   });
 
+   @override
+  ConsumerState<RecipeHeader> createState() => _RecipeHeaderState();
+}
+
+class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
+  final FavoritesService _favoritesService = FavoritesService();
+
+  bool isFavorite = false;
+  bool loadingFavorite = true;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final avatarAsync = ref.watch(authorAvatarProvider(recipe.authorId));
+  void initState() {
+    super.initState();
+    _loadFavoriteState();
+  }
+
+  Future<void> _loadFavoriteState() async {
+    final userId = ref.read(authProvider).value?.userId;
+    if (userId == null) {
+      setState(() => loadingFavorite = false);
+      return;
+    }
+
+    final result = await _favoritesService.isFavorite(
+      userId: userId,
+      recipeId: widget.recipe.id,
+    );
+
+    if (!mounted) return;
+    setState(() {
+      isFavorite = result;
+      loadingFavorite = false;
+    });
+  }
+
+    Future<void> _toggleFavorite() async {
+    final userId = ref.read(authProvider).value?.userId;
+
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Bitte einloggen')),
+      );
+      return;
+    }
+
+    setState(() => loadingFavorite = true);
+
+    try {
+      if (isFavorite) {
+        await _favoritesService.removeFromFavorites(
+          userId,
+          widget.recipe.id,
+        );
+      } else {
+        await _favoritesService.addToFavorites(
+          userId: userId,
+          recipeId: widget.recipe.id,
+        );
+      }
+
+      if (!mounted) return;
+      setState(() => isFavorite = !isFavorite);
+    } catch (e) {
+      debugPrint('Favorite error: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Fehler beim Speichern')),
+      );
+    } finally {
+      if (mounted) setState(() => loadingFavorite = false);
+    }
+  }
+
+
+  @override
+  Widget build(BuildContext context) {
+    final avatarAsync =
+    ref.watch(authorAvatarProvider(widget.recipe.authorId));
+
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 20),
       child: Column(
@@ -29,7 +107,7 @@ class RecipeHeader extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  recipe.name,
+                  widget.recipe.name,
                   style: const TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
@@ -46,12 +124,15 @@ class RecipeHeader extends ConsumerWidget {
                   IconButton(
                     icon: const Icon(Icons.ios_share),
                     onPressed: () {
-                      RecipeShareService.shareRecipe(context: context, recipe: recipe);
+                      RecipeShareService.shareRecipe(context: context, recipe: widget.recipe);
                     },
                   ),
                   IconButton(
-                    onPressed: () {},
-                    icon: const Icon(Icons.bookmark),
+                    onPressed: loadingFavorite ? null : _toggleFavorite,
+                    icon: Icon(
+                      isFavorite ? Icons.bookmark : Icons.bookmark_border,
+                      color: isFavorite ? primaryOrange : null,
+                    ),
                   ),
                 ],
               ),
@@ -91,7 +172,7 @@ class RecipeHeader extends ConsumerWidget {
                      Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
                     const SizedBox(width: 6),
                     Text(
-                      DateFormat('dd.MM.yyyy').format(recipe.createdAt),
+                      DateFormat('dd.MM.yyyy').format(widget.recipe.createdAt),
                       style: const TextStyle(fontSize: 14),
                     ),
                   ],
@@ -105,7 +186,7 @@ class RecipeHeader extends ConsumerWidget {
                    Icon(Icons.comment, size: 16, color: Colors.grey[600]),
                   const SizedBox(width: 6),
                   Text(
-                    commentsCount.toString(),
+                    widget.commentsCount.toString(),
                     style: const TextStyle(fontSize: 14),
                   ),
                 ],
@@ -113,18 +194,18 @@ class RecipeHeader extends ConsumerWidget {
               const SizedBox(width: 18),
 
               AppRating(
-                rating: recipe.rating,
+                rating: widget.recipe.rating,
                 size: 18,
                 readOnly: true,
               ),
 
             ],
           ),
-          if (recipe.authorComment != null && recipe.authorComment!.isNotEmpty)
+          if (widget.recipe.authorComment != null && widget.recipe.authorComment!.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 16),
               child: Text(
-                recipe.authorComment!,
+                widget.recipe.authorComment!,
                 style: const TextStyle(fontSize: 14),
               ),
             ),

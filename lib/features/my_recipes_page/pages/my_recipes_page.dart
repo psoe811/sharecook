@@ -7,7 +7,8 @@ import '../../../models/recipe.dart';
 import '../../../providers/auth_provider.dart'; 
 import '../../recipes/pages/recipe_detail_page.dart';
 import '../../../shared/constants.dart';
-import '../../../shared/enums/challenge_level.dart';
+import '../../../shared/widgets/recipe_card.dart';
+
 
 class MyRecipesPage extends ConsumerStatefulWidget {
   const MyRecipesPage({super.key});
@@ -222,7 +223,8 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
           else
             LayoutBuilder(
               builder: (context, constraints) {
-                final crossAxisCount = isDesktop ? 4 : 1;
+                final crossAxisCount = isDesktop ? 4 : 2;
+                final childAspectRatio = isDesktop ? 0.96 : 0.85;
                 
                 return Column(
                   children: [
@@ -234,23 +236,29 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
                         crossAxisCount: crossAxisCount,
                         crossAxisSpacing: 30,
                         mainAxisSpacing: 30,
-                        childAspectRatio: 1, 
+                        childAspectRatio: childAspectRatio, 
                       ),
                       itemBuilder: (context, i) {
                         final r = recipes[i];
-                        return _RecipeCard(
-                          recipe: r,
-                          onEdit: () {
-                            Navigator.pushNamed(context, '/recipe-form', arguments: r.id);
-                          },
-                          onDelete: () => _confirmAndDelete(r),
-                          onOpen: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (_) => RecipeDetailPage(recipeId: r.id)),
-                            );
-                          },
-                        );
+                        return RecipeCard(
+                            recipe: r,
+                            onOpen: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => RecipeDetailPage(recipeId: r.id),
+                                ),
+                              );
+                            },
+                            onEdit: () {
+                              Navigator.pushNamed(
+                                context,
+                                '/recipe-form',
+                                arguments: r.id,
+                              );
+                            },
+                            onDelete: () => _confirmAndDelete(r),
+                          );
                       },
                     ),
 
@@ -303,191 +311,5 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
         child: content,
       ),
     );
-  }
-}
-
-class _RecipeCard extends StatelessWidget {
-  final Recipe recipe;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-  final VoidCallback onOpen;
-
-  const _RecipeCard({
-    required this.recipe,
-    required this.onEdit,
-    required this.onDelete,
-    required this.onOpen,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final image = (recipe.imageUrls.isNotEmpty) 
-        ? recipe.imageUrls.first 
-        : 'https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/placeholder_recipe.jpg';
-
-    return Card(
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      color: const Color(0xFFE8F4FD),
-      child: InkWell(
-        onTap: onOpen,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 8),
-                child: Stack(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: AspectRatio(
-                        aspectRatio: 14 / 9,
-                        child: Image.network(
-                          image,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => Container(
-                            color: Colors.grey[200],
-                            child: const Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.restaurant, size: 40, color: Colors.grey),
-                                  SizedBox(height: 4),
-                                  Text('Kein Bild', style: TextStyle(fontSize: 12)),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    
-                    // Menu button on top of the picture
-                    Positioned(
-                      top: 5,
-                      right: 5,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.9),
-                          shape: BoxShape.circle,
-                        ),
-                        child: PopupMenuButton<String>(
-                          padding: EdgeInsets.zero,
-                          iconSize: 20,
-                          icon: const Icon(Icons.more_vert),
-                          onSelected: (v) {
-                            if (v == 'edit') onEdit();
-                            if (v == 'delete') onDelete();
-                          },
-                          itemBuilder: (_) => const [
-                            PopupMenuItem(value: 'edit', child: Text('Bearbeiten')),
-                            PopupMenuItem(value: 'delete', child: Text('Löschen')),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              SizedBox(
-                height: 40, 
-                child: Text(
-                  recipe.name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                    height: 1.3,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              Row(
-                children: [
-                  Icon(Icons.schedule, size: 14, color: Colors.grey[700]),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      '${recipe.cookHours}h ${recipe.cookMinutes}min',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[700],
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  
-                  Icon(Icons.people, size: 14, color: Colors.grey[700]),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${recipe.serves}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[700],
-                    ),
-                  ),
-                  
-                  const SizedBox(width: 8),
-                  
-                 Image.network(
-                    _getDifficultyIcon(recipe.challenge),
-                    width: 30, 
-                    height: 15,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.grey,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        _getShortDifficulty(recipe.challenge),
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _getDifficultyIcon(ChallengeLevel difficulty) {
-    switch (difficulty) {
-      case ChallengeLevel.easy:
-        return "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/level_1.png";
-      case ChallengeLevel.medium:
-        return "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/level_2.png";
-      case ChallengeLevel.hard:
-        return "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/level_3.png";
-    
-    }
-  }
-
-  String _getShortDifficulty(ChallengeLevel difficulty) {
-    switch (difficulty) {
-      case ChallengeLevel.easy:
-        return 'Einfach';
-      case ChallengeLevel.medium:
-        return 'Mittel';
-      case ChallengeLevel.hard:
-        return 'Schwer';
-     
-    }
   }
 }
