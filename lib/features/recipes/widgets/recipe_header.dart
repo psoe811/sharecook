@@ -19,7 +19,6 @@ class RecipeHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final avatarAsync = ref.watch(authorAvatarProvider(recipe.authorId));
-    final authorURL = _getAuthorAvatarURL(recipe.authorId);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 20),
       child: Column(
@@ -130,18 +129,8 @@ class RecipeHeader extends ConsumerWidget {
               ),
             ),
         ],
-       
       ),
-      
     );
-  }
-
-  Future<String?> _getAuthorAvatarURL(String id) async {
-    final res = await Supabase.instance.client.from('recipe_comments').select('author_avatar_url').eq('author_id', id).limit(1);
-    if (res.isNotEmpty) {
-      return res.elementAt(0).values.first;
-    }
-    return null;
   }
 }
 

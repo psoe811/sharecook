@@ -40,7 +40,7 @@ class AuthState {
       email: email ?? this.email,
       emailSent: emailSent ?? this.emailSent,
       error: error ?? this.error,
-      username: username ?? username,
+      username: username ?? this.username,
       profilePicture: profilePicture ?? this.profilePicture,
       pictureURL: pictureURL ?? this.pictureURL,
       role: role ?? this.role,

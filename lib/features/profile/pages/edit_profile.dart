@@ -176,7 +176,9 @@ class _EditUserState extends ConsumerState<EditUser> {
                         hintStyle: TextStyle(color: Colors.grey),
                       ),
                       validator: (value) {
-                        //TODO think of something fitting
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter a Username';
+                        }
                         return null;
                       },
                       onFieldSubmitted: (_) async {
@@ -250,7 +252,9 @@ class _EditUserState extends ConsumerState<EditUser> {
                         hintStyle: TextStyle(color: Colors.grey),
                       ),
                       validator: (value) {
-                        //TODO think of something fitting
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter a Username';
+                        }
                         return null;
                       },
                       onFieldSubmitted: (_) async {

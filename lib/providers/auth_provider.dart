@@ -193,16 +193,18 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       if (updatedUser != null && previousData != null) {
         state = AsyncValue.data(previousData.copyWith(
           pictureURL: imageURL,
-          profilePicture: Image.file(newImage, fit: BoxFit.cover),
+          profilePicture: Image.network(imageURL, fit: BoxFit.cover),
         ));
 
-        final segments = Uri.parse(previousData.pictureURL!).pathSegments;
-        final index = segments.indexOf('avatars');
-        if (index == -1 || index + 1 >= segments.length) {
-          throw Exception('Ungültige Supabase Storage URL');
+        if (previousData.pictureURL != null ) {
+          final segments = Uri.parse(previousData.pictureURL!).pathSegments;
+          final index = segments.indexOf('avatars');
+          if (index == -1 || index + 1 >= segments.length) {
+            throw Exception('Ungültige Supabase Storage URL');
+          }
+            await supabase.storage.from('avatars')
+                          .remove(segments.sublist(index + 1));
         }
-        await supabase.storage.from('avatars')
-                        .remove(segments.sublist(index + 1));
 
         //TODO !!! THIS IS A REALLY BAD WAY OF DOING THIS, THE AVATAR SHOULD BE FETCHED AND NOT GLOBALLY UPDATED !!!
         await supabase.from('recipe_comments')
