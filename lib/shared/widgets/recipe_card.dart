@@ -11,7 +11,7 @@ class RecipeCard extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
-  // selection (для FavoritesPage)
+  // selection (for FavoritesPage)
   final bool selectable;
   final bool selected;
   final VoidCallback? onSelectToggle;
@@ -38,7 +38,7 @@ class RecipeCard extends StatelessWidget {
         Card(
           elevation: 3,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          color: const Color(0xFFE8F4FD),
+          color: const Color.fromARGB(255, 242, 247, 250),
           child: InkWell(
             onTap: onOpen,
             borderRadius: BorderRadius.circular(12),
@@ -172,8 +172,6 @@ class RecipeCard extends StatelessWidget {
       ),
     );
   }
-
-  
 
   Widget _buildMeta() {
     return Row(
