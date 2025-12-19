@@ -161,7 +161,6 @@ class RecipeService {
     }
   }
 
-
   // Gets all recipes with pagination
   Future<List<Recipe>> getAllRecipes({
     int limit = 20,
@@ -201,8 +200,7 @@ class RecipeService {
     }
   }
 
-  /// Lädt Rezepte für die Homepage (z.B. Top-Rezepte)
-  /// Optional: später mit sort/filter verbessern.
+  // Lädt Rezepte für die Homepage (z.B. Top-Rezepte)
   Future<List<Recipe>> getRecipes({int limit = 3}) async {
     final response = await supabase
         .from('recipes')
@@ -213,4 +211,29 @@ class RecipeService {
     final list = (response as List<dynamic>);
     return list.map((e) => Recipe.fromJson(e as Map<String, dynamic>)).toList();
   }
+
+  
+// get recipes by category
+Future<List<Recipe>> getRecipesByCategory({
+  required my.Category category,
+  int limit = 20,
+  int offset = 0,
+}) async {
+  try {
+    final res = await supabase
+        .from('recipes')
+        .select()
+        .contains('categories', [category.name])
+        .order('created_at', ascending: false)
+        .range(offset, offset + limit - 1);
+
+    return (res as List)
+        .map((e) => Recipe.fromJson(e as Map<String, dynamic>))
+        .toList();
+  } catch (e) {
+    debugPrint('Error fetching recipes by category: $e');
+    return [];
+  }
+}
+
 }

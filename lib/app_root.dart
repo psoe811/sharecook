@@ -15,6 +15,8 @@ import 'features/my_recipes_page/pages/my_recipes_page.dart';
 import 'features/my_recipes_page/pages/recipe_create_page.dart';
 import 'pages/auth_gate.dart';
 import 'package:sharecook/features/profile/pages/edit_profile.dart';
+import 'features/categories/pages/category_recipes_page.dart';
+import 'shared/enums/category_type.dart' as my;
 
 
 
@@ -58,10 +60,24 @@ class AppRoot extends ConsumerWidget {
               return RecipeFormPage(recipeId: args as String?);
             },
       
-            //Das ist nur für den Test
-            '/recipe-detail': (context) =>
-                const RecipeDetailPage(recipeId: "11111111-1111-1111-1111-111111111111"),
           },
+          onGenerateRoute: (settings) {
+            if (settings.name == '/category-recipes') {
+              final category = settings.arguments as my.Category;
+
+              return MaterialPageRoute(
+                builder: (_) => CategoryRecipesPage(category: category),
+              );
+            }
+            if (settings.name == '/recipe-detail') {
+              final recipeId = settings.arguments as String;
+
+              return MaterialPageRoute(
+                builder: (_) => RecipeDetailPage(recipeId: recipeId),
+              );
+            }
+            return null;
+          }
         );
       },
     );
