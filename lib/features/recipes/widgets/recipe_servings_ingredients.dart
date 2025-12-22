@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/recipe.dart';
-import '../../../models/ingredient.dart';
+import '../../shopping_list/providers/shopping_list_provider.dart';
 
-class RecipeServingsIngredients extends StatefulWidget {
+class RecipeServingsIngredients extends ConsumerStatefulWidget {
   final Recipe recipe;
 
   const RecipeServingsIngredients({super.key, required this.recipe});
 
   @override
-  State<RecipeServingsIngredients> createState() =>
+  ConsumerState<RecipeServingsIngredients> createState() =>
       _RecipeServingsIngredientsState();
 }
 
-class _RecipeServingsIngredientsState extends State<RecipeServingsIngredients> {
+
+class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngredients> {
   late int servings;
   late List<bool> checked;
 
@@ -200,18 +202,25 @@ class _RecipeServingsIngredientsState extends State<RecipeServingsIngredients> {
               style: TextStyle(fontSize: 16),
             ),
             onPressed: () {
-              final List<Ingredient> selected = [];
+              final notifier = ref.read(shoppingListProvider.notifier);
 
               for (int i = 0; i < checked.length; i++) {
                 if (!checked[i]) {
-                  selected.add(widget.recipe.ingredients[i]);
+                  final ingredient = widget.recipe.ingredients[i];
+
+                  notifier.addOrMerge(
+                    name: ingredient.name,
+                    amount: scaledAmount(ingredient.amount),
+                    unit: ingredient.unit,
+                  );
                 }
               }
 
-              // there is still a stub - here will be adding to the shopping list
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("added in Einkaufsliste")),
-              );
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text("Zur Einkaufsliste hinzugefügt"),
+    ),
+  );
             },
           ),
         ),

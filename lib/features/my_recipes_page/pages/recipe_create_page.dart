@@ -384,7 +384,10 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
 
               // Save buttons
               SaveButtonsRow(
-                onCancel: () => Navigator.pop(context),
+                onCancel: () {
+                  ref.read(recipeCreateProvider.notifier).reset();
+                  Navigator.pop(context);
+                },
                 onSave: _saveOrUpdateRecipe,
               ),
               const SizedBox(height: 40),
