@@ -1,92 +1,114 @@
 import 'package:flutter/material.dart';
-import 'package:sharecook/models/recipe.dart';
-
-
+import '../../../models/meal_planner_entry.dart';
+import '../../../shared/widgets/time_formatter.dart';
 
 class RecipeCard extends StatelessWidget {
-  final Recipe recipe;
-  final VoidCallback? onTap;
+  final MealPlannerEntry entry;
+  final VoidCallback onTap;
+  final VoidCallback onDelete;
+  
 
   const RecipeCard({
     super.key,
-    required this.recipe,
-    this.onTap,
+    required this.entry,
+    required this.onTap,
+    required this.onDelete,
   });
 
   @override
   Widget build(BuildContext context) {
-    final title = recipe.name.trim().isEmpty ? 'Unbenanntes Rezept' : recipe.name.trim();
-    final imageUrl = recipe.imageUrls.isNotEmpty ? recipe.imageUrls.first.trim() : null;
-    final rating = recipe.rating.isNaN ? 0.0 : recipe.rating.clamp(0.0, 5.0);
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: AspectRatio(
-              aspectRatio: 16 / 10,
-              child: imageUrl == null || imageUrl.isEmpty
-                  ? Container(
-                      color: Colors.grey.shade300,
-                      child: const Center(child: Icon(Icons.image, size: 32)),
-                    )
-                  : Image.network(
-                      imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: Colors.grey.shade300,
-                        child: const Center(child: Icon(Icons.broken_image)),
-                      ),
-                    ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          _RatingStars(rating: rating),
-          const SizedBox(height: 6),
-          Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-          ),
-        ],
-      ),
+    final timeText = TimeFormatter.formatCookingTime(
+      entry.cookHours,
+      entry.cookMinutes,
     );
-  }
-}
 
-class _RatingStars extends StatelessWidget {
-  final double rating; // 0..5
-  const _RatingStars({required this.rating});
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(8),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                // const Color(0xFFECE9E6).withValues(alpha: 0.3),
+                 const Color.fromARGB(255, 250, 238, 127).withValues(alpha: 0.2),
+                // const Color(0xFF7BC6CC).withValues(alpha: 0.1),
+                const Color(0xFFffffff).withValues(alpha: 0.9),
+              ]
+            ),
+            // Impression effect
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 4,
+                offset: const Offset(0, 1),
+              ),
+              BoxShadow(
+                color: Colors.white.withValues(alpha: 0.5),
+                blurRadius: 4,
+                offset: const Offset(0, -1),
+              ),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Content
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      entry.title,
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      
+                      softWrap: true,
+                      
+                      textAlign: TextAlign.left,
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(Icons.schedule, size: 12, color: Colors.grey),
+                        const SizedBox(width: 4),
+                        Text(
+                          timeText,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: Color.fromARGB(255, 110, 108, 108),
+                          ),
+                        ),
+                      ],
+                    ),
 
-  @override
-  Widget build(BuildContext context) {
-    final fullStars = rating.floor();
-    final hasHalf = (rating - fullStars) >= 0.5;
+                  ],
+                ),
+              ),
 
-    return Row(
-      children: List.generate(5, (i) {
-        IconData icon;
-        if (i < fullStars) {
-          icon = Icons.star;
-        } else if (i == fullStars && hasHalf) {
-          icon = Icons.star_half;
-        } else {
-          icon = Icons.star_border;
-        }
-
-        return Icon(
-          icon,
-          size: 16,
-          color: const Color(0xFFE86A33),
-        );
-      }),
+              // Actions
+              IconButton(
+                icon: const Icon(Icons.close, size: 18),
+                color: Colors.grey,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                onPressed: onDelete,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

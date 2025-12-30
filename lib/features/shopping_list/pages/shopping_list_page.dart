@@ -7,10 +7,12 @@ import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
 import '../../../providers/auth_provider.dart';
 import '../providers/shopping_list_provider.dart';
 
-import '../widgets/shopping_list_header.dart';
 import '../widgets/shopping_list_actions.dart';
 import '../widgets/shopping_list_card.dart';
 import '../widgets/shopping_list_add_form.dart';
+import '../../auth/widgets/auth_required.dart';
+import '../../auth/widgets/auth_page_wrapper.dart';
+import '../../../shared/widgets/page_header.dart';
 
 class ShoppingListPage extends ConsumerWidget {
   const ShoppingListPage({super.key});
@@ -32,29 +34,12 @@ class ShoppingListPage extends ConsumerWidget {
       content = const Center(child: CircularProgressIndicator());
     } else if (authAsync.hasError ||
         !(authAsync.asData?.value.isAuthenticated ?? false)) {
-      // NOT AUTHENTICATED
-      content = Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Bitte melde dich an, um deine Einkaufsliste zu sehen.',
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () => Navigator.pushNamed(context, '/login'),
-              child: const Text('Login'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: () => Navigator.pushNamed(context, '/register'),
-              child: const Text('Registrieren'),
-            ),
-          ],
-        ),
+      // Not authenticated 
+      content = const AuthRequired(
+        message: 'Bitte melde dich an, um deine Einkaufsliste zu sehen.',
       );
     } else {
-      // AUTHENTICATED
+      // Authenticated
       content = _ShoppingListContent();
     }
 
@@ -66,20 +51,25 @@ class ShoppingListPage extends ConsumerWidget {
           children: [
             nav.widget,
             Expanded(
-              child: SingleChildScrollView(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 24,
+              child: authAsync.value?.isAuthenticated == true
+                  ? SingleChildScrollView(
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                            left: 100,
+                            right: 100,
+                            bottom: 100,
+                          ),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1920),
+                            child: content,
+                          ),
+                        ),
+                      ),
+                    )
+                  : AuthPageWrapper(
+                      child: content, 
                     ),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1000),
-                      child: content,
-                    ),
-                  ),
-                ),
-              ),
             ),
           ],
         ),
@@ -91,10 +81,15 @@ class ShoppingListPage extends ConsumerWidget {
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
       backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: content,
-      ),
+      body: content is AuthRequired
+        ? Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 30), 
+          child: AuthPageWrapper(child: content),
+        )
+        : SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: content,
+          ),
     );
   }
 }
@@ -105,7 +100,7 @@ class _ShoppingListContent extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const ShoppingListHeader(),
+        PageHeader(title: 'Einkaufsliste'),
         const SizedBox(height: 16),
 
         ShoppingListActions(
@@ -115,7 +110,7 @@ class _ShoppingListContent extends ConsumerWidget {
           onShare: () {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Teilen kommt bald 🙂'),
+                content: Text('Teilen kommt bald'),
               ),
             );
           },

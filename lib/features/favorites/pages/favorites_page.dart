@@ -9,6 +9,8 @@ import '../../../shared/widgets/recipe_card.dart';
 import '../services/favorites_service.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../models/recipe.dart';
+import '../../auth/widgets/auth_required.dart';
+import '../../auth/widgets/auth_page_wrapper.dart';
 
 class FavoritesPage extends ConsumerStatefulWidget {
   const FavoritesPage({super.key});
@@ -19,6 +21,9 @@ class FavoritesPage extends ConsumerStatefulWidget {
 
 class _FavoritesPageState extends ConsumerState<FavoritesPage> {
   final FavoritesService service = FavoritesService();
+
+  bool _wasAuthenticated = false;
+  bool _didInitialLoad = false;
 
   // pagination
   final int pageSize = 20;
@@ -39,9 +44,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _refresh();
-    });
+   
   }
 
   Future<void> _refresh() async {
@@ -171,66 +174,66 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
 
   Future<void> _confirmRemoveSelected() async {
-  // If nothing is selected, do not show the dialog
-  if (selectedIds.isEmpty) return;
+    // If nothing is selected, do not show the dialog
+    if (selectedIds.isEmpty) return;
 
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (_) => AlertDialog(
-      title: const Text('Aus Merkliste entfernen'),
-      content: const Text(
-        'Möchtest du die ausgewählten Rezepte aus deiner Merkliste entfernen?',
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Aus Merkliste entfernen'),
+        content: const Text(
+          'Möchtest du die ausgewählten Rezepte aus deiner Merkliste entfernen?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Abbrechen'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Entfernen'),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Abbrechen'),
-        ),
-        ElevatedButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Entfernen'),
-        ),
-      ],
-    ),
-  );
+    );
 
-  if (ok != true) return;
+    if (ok != true) return;
 
-  // Get userId and check for null
-  final userIdNullable = ref.read(authProvider).value?.userId;
-  if (userIdNullable == null) return;
-  final userId = userIdNullable; 
+    // Get userId and check for null
+    final userIdNullable = ref.read(authProvider).value?.userId;
+    if (userIdNullable == null) return;
+    final userId = userIdNullable; 
 
-  // Filter selectedIds, exclude null and empty strings
-  final idsToRemove = selectedIds.where((id) => id.isNotEmpty).cast<String>().toList();
+    // Filter selectedIds, exclude null and empty strings
+    final idsToRemove = selectedIds.where((id) => id.isNotEmpty).cast<String>().toList();
 
-  for (final recipeId in idsToRemove) {
-    try {
-      await service.removeFromFavorites(userId, recipeId);
-    } catch (e) {
-      debugPrint('Fehler beim Entfernen von $recipeId: $e');
+    for (final recipeId in idsToRemove) {
+      try {
+        await service.removeFromFavorites(userId, recipeId);
+      } catch (e) {
+        debugPrint('Fehler beim Entfernen von $recipeId: $e');
 
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Fehler beim Entfernen eines Rezepts'),
-        ),
-      );
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Fehler beim Entfernen eines Rezepts'),
+          ),
+        );
+      }
     }
+
+    // Updating UI after deletion
+    setState(() {
+      recipes.removeWhere((r) => selectedIds.contains(r.id));
+      selectedIds.clear();
+      selectionMode = false;
+    });
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Ausgewählte Rezepte entfernt')),
+    );
   }
-
-  // Updating UI after deletion
-  setState(() {
-    recipes.removeWhere((r) => selectedIds.contains(r.id));
-    selectedIds.clear();
-    selectionMode = false;
-  });
-
-  if (!mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(content: Text('Ausgewählte Rezepte entfernt')),
-  );
-}
 
 
   @override
@@ -243,14 +246,34 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     );
 
     final authAsync = ref.watch(authProvider);
+    ref.listen(authProvider, (previous, next) {
+      final isAuth = next.value?.isAuthenticated ?? false;
+
+      if (!_wasAuthenticated && isAuth) {
+        _refresh();
+      }
+
+      _wasAuthenticated = isAuth;
+    });
+
+    if (!_didInitialLoad && authAsync.value?.isAuthenticated == true) {
+      _didInitialLoad = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _refresh();
+      });
+    }
 
     Widget content;
 
     if (authAsync.isLoading) {
       content = const Center(child: CircularProgressIndicator());
     } else if (!authAsync.value!.isAuthenticated) {
-      content = _buildAuthRequired(context);
+      // not authenticated 
+      content = const AuthRequired(
+        message: 'Bitte melde dich an, um deine Merkliste zu sehen.',
+      );
     } else {
+      // authenticated 
       content = _buildFavoritesContent(nav.isDesktop);
     }
 
@@ -265,11 +288,19 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
         ),
       );
     }
-
+    // Mobile
     return Scaffold(
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
-      body: content,
+      body: content is AuthRequired
+        ? Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 30), 
+          child: AuthPageWrapper(child: content),
+        )
+        : SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: content,
+          ),
     );
   }
 
@@ -285,7 +316,10 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
           children: [
             _buildHeader(),
             const SizedBox(height: 12),
-            const Divider(),
+            Container(
+            height: 2,
+            color: Colors.grey.shade300,
+          ),
             const SizedBox(height: 12),
             _buildActionsRow(),
             const SizedBox(height: 24),
@@ -406,19 +440,5 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     );
   }
 
-  Widget _buildAuthRequired(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text('Bitte melde dich an, um deine Merkliste zu sehen.'),
-          const SizedBox(height: 12),
-          ElevatedButton(
-            onPressed: () => Navigator.pushNamed(context, '/login'),
-            child: const Text('Login'),
-          ),
-        ],
-      ),
-    );
-  }
+  
 }

@@ -4,7 +4,7 @@ import 'package:sharecook/features/homepage/widgets/recipe_carousel_section.dart
 
 import 'package:sharecook/models/recipe.dart';
 import 'package:sharecook/features/recipes/services/recipe_service.dart';
-import 'package:sharecook/features/meal_planner/widgets/recipe_card.dart';
+import 'package:sharecook/features/homepage/widgets/recipe_card.dart';
 import 'package:sharecook/shared/widgets/app_navigation/responsive_nav.dart';
 import 'package:sharecook/shared/widgets/app_navigation/mobile_drawer.dart';
 

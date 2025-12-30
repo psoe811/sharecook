@@ -1,0 +1,4 @@
+enum MealPlannerDialogMode {
+  add,
+  move,
+}

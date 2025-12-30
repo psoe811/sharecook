@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sharecook/shared/constants.dart';
 
-class ShoppingListActions extends StatelessWidget {
+import '../../../core/device/device_provider.dart';
+import '../../../core/device/device_type.dart';
+
+class ShoppingListActions extends ConsumerWidget {
   final VoidCallback onClear;
   final VoidCallback onShare;
 
@@ -38,26 +42,97 @@ class ShoppingListActions extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final deviceType = ref.watch(deviceProvider);
+    final isMobile = deviceType == DeviceType.mobile;
+
     return Row(
       children: [
-        ElevatedButton.icon(
-          icon: const Icon(Icons.delete),
-          label: const Text('Einkaufsliste löschen'),
+        // delete button
+        ElevatedButton(
+          onPressed: () => _confirmClear(context),
           style: ElevatedButton.styleFrom(
             backgroundColor: primaryOrange,
             foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 12,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
           ),
-          onPressed: () => _confirmClear(context),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.delete),
+              const SizedBox(width: 16),
+              Text(
+                isMobile
+                    ? 'Einkaufsliste\nlöschen'
+                    : 'Einkaufsliste löschen',
+                textAlign: TextAlign.left,
+                maxLines: 2,
+              ),
+            ],
+          ),
         ),
-        const SizedBox(width: 12),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.share),
-          label: const Text('Einkaufsliste teilen'),
+
+        const SizedBox(width: 20),
+
+        // share button
+        OutlinedButton(
           onPressed: onShare,
+          style: OutlinedButton.styleFrom(
+            side: const BorderSide(color: primaryOrange, width: 1.5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 12,
+            ),
+          ).copyWith(
+            overlayColor: WidgetStateProperty.resolveWith<Color?>(
+              (states) {
+                if (states.contains(WidgetState.hovered)) {
+                  return primaryOrange.withValues(alpha: 0.08);
+                }
+                if (states.contains(WidgetState.pressed)) {
+                  return primaryOrange.withValues(alpha: 0.1);
+                }
+                return null;
+              },
+            ),
+            side: WidgetStateProperty.resolveWith<BorderSide?>(
+              (states) {
+                if (states.contains(WidgetState.hovered) ||
+                    states.contains(WidgetState.pressed)) {
+                  return const BorderSide(color: primaryOrange, width: 2.0);
+                }
+                return const BorderSide(color: primaryOrange, width: 1.5);
+              },
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.share, color: primaryOrange),
+              const SizedBox(width: 16),
+              Text(
+                isMobile
+                    ? 'Einkaufsliste\nteilen'
+                    : 'Einkaufsliste teilen',
+                textAlign: TextAlign.left,
+                maxLines: 2,
+                style: const TextStyle(
+                  color: primaryOrange,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 }
-

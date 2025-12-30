@@ -8,6 +8,9 @@ import '../../../shared/widgets/rating_stars.dart';
 import '../widgets/recipe_share_service.dart';
 import 'package:intl/intl.dart';
 import '../../favorites/services/favorites_service.dart';
+import '../../meal_planner/widgets/add_to_meal_planner_dialog.dart';
+import '../../meal_planner/state/meal_planner_recipes_provider.dart';
+
 
 class RecipeHeader extends ConsumerStatefulWidget {
   final Recipe recipe; 
@@ -118,9 +121,44 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
               Row(
                 children: [
                   IconButton(
-                    onPressed: () {},
                     icon: const Icon(Icons.calendar_month),
+                    onPressed: () async {
+                      final selectedDate = await showDialog<DateTime>(
+                        context: context,
+                        builder: (_) => const AddToMealPlannerDialog(),
+                      );
+
+                      if (selectedDate == null) return;
+                       final messenger = ScaffoldMessenger.of(context);
+
+                      try {
+                        await ref
+                            .read(mealPlannerRecipesProvider.notifier)
+                            .addEntry(
+                              recipeId: widget.recipe.id,
+                              date: selectedDate,
+                            );
+
+                        if (!mounted) return;
+                        
+                        messenger.showSnackBar(
+                          const SnackBar(
+                            content: Text('Zum Wochenplaner hinzugefügt'),
+                          ),
+                        );
+                      } catch (e) {
+                        if (!mounted) return;
+                        messenger.showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Dieses Rezept ist bereits an diesem Tag vorhanden',
+                            ),
+                          ),
+                        );
+                      }
+                    },
                   ),
+
                   IconButton(
                     icon: const Icon(Icons.ios_share),
                     onPressed: () {
@@ -149,7 +187,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                   radius: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
-                error: (_, __) => const CircleAvatar(
+                error: (_, _) => const CircleAvatar(
                   radius: 20,
                   child: Icon(Icons.error),
                 ),
@@ -165,7 +203,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
               const SizedBox(width: 8),
 
               Padding(
-                padding: const EdgeInsets.all(8.0), // denke noch  EdgeInsets.symmetric(horizontal: 16)
+                padding: const EdgeInsets.all(8.0),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

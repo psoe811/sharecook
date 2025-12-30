@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sharecook/models/recipe.dart';
-import 'package:sharecook/features/meal_planner/widgets/recipe_card.dart';
+import 'package:sharecook/features/homepage/widgets/recipe_card.dart';
 import 'package:sharecook/features/recipes/pages/recipe_detail_page.dart';
 
 
