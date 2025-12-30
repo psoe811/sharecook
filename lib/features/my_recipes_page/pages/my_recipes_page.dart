@@ -8,6 +8,9 @@ import '../../../providers/auth_provider.dart';
 import '../../recipes/pages/recipe_detail_page.dart';
 import '../../../shared/constants.dart';
 import '../../../shared/widgets/recipe_card.dart';
+import '../../auth/widgets/auth_required.dart';
+import '../../auth/widgets/auth_page_wrapper.dart';
+import '../../../shared/widgets/page_header.dart';
 
 
 class MyRecipesPage extends ConsumerStatefulWidget {
@@ -20,24 +23,15 @@ class MyRecipesPage extends ConsumerStatefulWidget {
 class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
   final RecipeService service = RecipeService();
 
+   bool _wasAuthenticated = false;
+   bool _didInitialLoad = false;
+
   // pagination state
   final int pageSize = 9;
   int offset = 0;
   bool loading = false;
   bool hasMore = true;
   List<Recipe> recipes = [];
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadInitial();
-    });
-  }
-
-  Future<void> _loadInitial() async {
-    _refresh();
-  }
 
   Future<void> _refresh() async {
     if (mounted) {
@@ -154,6 +148,24 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
     // auth state (to decide whether show create / list)
     final authAsync = ref.watch(authProvider);
 
+    ref.listen(authProvider, (previous, next) {
+      final wasAuth = _wasAuthenticated;
+      final isAuth = next.value?.isAuthenticated ?? false;
+
+      if (!wasAuth && isAuth) {
+        _refresh();
+      }
+
+      _wasAuthenticated = isAuth;
+    });
+
+    if (!_didInitialLoad && authAsync.value?.isAuthenticated == true) {
+      _didInitialLoad = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _refresh();
+      });
+    }
+
     // determine layout: desktop or mobile
     final isDesktop = nav.isDesktop;
 
@@ -162,34 +174,17 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
       content = const Center(child: CircularProgressIndicator());
     } else if (authAsync.hasError || !(authAsync.asData?.value.isAuthenticated ?? false)) {
       // not authenticated -> prompt to login/register
-      content = Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Bitte melde dich an, um deine Rezepte zu sehen.'),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () => Navigator.pushNamed(context, '/login'),
-              child: const Text('Login'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: () => Navigator.pushNamed(context, '/register'),
-              child: const Text('Registrieren'),
-            ),
-          ],
-        ),
+      content = const AuthRequired(
+        message: 'Bitte melde dich an, um deine Rezepte zu sehen.',
       );
+      
     } else {
       // user is authenticated -> show list
       content = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: title + divider + button
-          const SizedBox(height: 20),
-          const Text('Meine Rezepte', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          Container(height: 2, color: Colors.grey.shade300),
+          // Header: title + button
+          PageHeader(title: 'Meine Rezepte'),
           const SizedBox(height: 16),
 
           Center(
@@ -287,14 +282,28 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
           child: Column(
             children: [
               nav.widget,
-              Expanded( 
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 100, vertical: 20),
-                    child: content,
-                  ),
-                ),
+              Expanded(
+                child: authAsync.value?.isAuthenticated == true
+                    ? SingleChildScrollView(
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.only(
+                              left: 100,
+                              right: 100,
+                              bottom: 100,
+                            ),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 1920),
+                              child: content,
+                            ),
+                          ),
+                        ),
+                      )
+                    : AuthPageWrapper(
+                        child: content, 
+                      ),
               ),
+
             ],
           ),
         ),
@@ -306,10 +315,15 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
       backgroundColor: Colors.white,
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-        child: content,
-      ),
+       body: content is AuthRequired
+        ? Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 30), 
+          child: AuthPageWrapper(child: content),
+        )
+        : SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: content,
+          ),
     );
   }
 }

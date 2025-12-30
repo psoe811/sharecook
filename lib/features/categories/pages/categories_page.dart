@@ -5,6 +5,7 @@ import '../../../shared/widgets/app_navigation/responsive_nav.dart';
 import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
 import '../widgets/category_card.dart'; 
 import '../../../shared/enums/category_type.dart'; 
+import '../../../shared/widgets/page_header.dart';
 
 class CategoriesPage extends ConsumerWidget {
   const CategoriesPage({super.key});
@@ -31,14 +32,15 @@ class CategoriesPage extends ConsumerWidget {
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 100,
-                    vertical: 30,
-                  ),
+                  padding: const EdgeInsets.only(
+                    left: 100,
+                    right: 100,
+                    bottom: 100,
+                ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildHeader(),
+                      PageHeader(title: 'Kategorien'),
                       const SizedBox(height: 64),
                       _buildGrid(
                         context,
@@ -69,7 +71,7 @@ class CategoriesPage extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(),
+              PageHeader(title: 'Kategorien'),
               const SizedBox(height: 24),
               _buildGrid(
                 context,
@@ -80,23 +82,6 @@ class CategoriesPage extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-
-  
-  // Header
-  Widget _buildHeader() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 20),
-        const Text(
-          'Kategorien',
-          style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        Container(height: 2, color: Colors.grey.shade300),
-      ],
     );
   }
 
