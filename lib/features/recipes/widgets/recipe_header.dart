@@ -108,6 +108,18 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              IconButton(
+                icon: const Icon(Icons.keyboard_backspace),
+                onPressed: () => Navigator.of(context).pop(),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                iconSize: 32,
+                color: Colors.grey.shade700,
+              ),
+              
+              const SizedBox(width: 16),
+              
+              // recipe title
               Expanded(
                 child: Text(
                   widget.recipe.name,
@@ -118,6 +130,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                 ),
               ),
 
+              // icons
               Row(
                 children: [
                   IconButton(
@@ -129,7 +142,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                       );
 
                       if (selectedDate == null) return;
-                       final messenger = ScaffoldMessenger.of(context);
+                      final messenger = ScaffoldMessenger.of(context);
 
                       try {
                         await ref
@@ -179,6 +192,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
 
           const SizedBox(height: 12),
 
+          // meta info
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -207,7 +221,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                     Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                    Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
                     const SizedBox(width: 6),
                     Text(
                       DateFormat('dd.MM.yyyy').format(widget.recipe.createdAt),
@@ -221,7 +235,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
               // Comments
               Row(
                 children: [
-                   Icon(Icons.comment, size: 16, color: Colors.grey[600]),
+                  Icon(Icons.comment, size: 16, color: Colors.grey[600]),
                   const SizedBox(width: 6),
                   Text(
                     widget.commentsCount.toString(),
@@ -236,9 +250,10 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                 size: 18,
                 readOnly: true,
               ),
-
             ],
           ),
+          
+          // autor comment
           if (widget.recipe.authorComment != null && widget.recipe.authorComment!.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 16),

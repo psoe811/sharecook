@@ -38,18 +38,26 @@ class RecipeCard extends StatelessWidget {
         Card(
           elevation: 3,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          color: const Color.fromARGB(255, 242, 247, 250),
           child: InkWell(
             onTap: onOpen,
             borderRadius: BorderRadius.circular(12),
             child: Container(
               padding: const EdgeInsets.all(12),
-             
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    const Color(0xFFECE9E6).withValues(alpha: 0.3),
+                    const Color(0xFFffffff).withValues(alpha: 0.9),
+                  ],
+                ),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -59,7 +67,6 @@ class RecipeCard extends StatelessWidget {
                       SizedBox(height: 4),
                     ],
                   ),
-                  
                   _buildMeta(),
                 ],
               ),
