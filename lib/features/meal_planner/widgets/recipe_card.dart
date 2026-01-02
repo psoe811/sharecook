@@ -37,10 +37,8 @@ class RecipeCard extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                // const Color(0xFFECE9E6).withValues(alpha: 0.3),
                  const Color.fromARGB(255, 250, 238, 127).withValues(alpha: 0.2),
-                // const Color(0xFF7BC6CC).withValues(alpha: 0.1),
-                const Color(0xFFffffff).withValues(alpha: 0.9),
+                 const Color(0xFFffffff).withValues(alpha: 0.9),
               ]
             ),
             // Impression effect

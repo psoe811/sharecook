@@ -148,7 +148,7 @@ class CategoryRecipesPage extends ConsumerStatefulWidget {
   }
 
   // Header block
- Widget _buildHeaderBlock(
+  Widget _buildHeaderBlock(
     BuildContext context,
     int recipeCount,
     bool isDesktop,
@@ -157,50 +157,51 @@ class CategoryRecipesPage extends ConsumerStatefulWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.baseline, 
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text(
-              widget.category.displayName,
-              style: const TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w600,
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.keyboard_backspace),
+                  onPressed: () => Navigator.of(context).pop(),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  iconSize: 32,
+                  color: Colors.grey.shade500,
+                ),
+                const SizedBox(width: 16),
+                
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      widget.category.displayName,
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '($recipeCount Rezepte)',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            Text(
-              ' ($recipeCount Rezepte)',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w400,
-                color: Colors.grey,
-              ),
-            ),
-          ],
-        ),
-        
-        const SizedBox(height: 16),
-        
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: double.infinity,
-          ),
-          child: Text(
-            widget.category.description,
-             textAlign: TextAlign.justify,
-            style: TextStyle(
-              fontSize: 16,
-              height: 1.5,
-              color: Colors.grey.shade700,
-            ),
-          ),
-        ),
-        
-        const SizedBox(height: 10),
-        
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end, 
-          children: [
+            
+            // Dropdown 
             DropdownButton<String>(
               value: sort,
               hint: const Text('Sortieren'),
@@ -232,6 +233,23 @@ class CategoryRecipesPage extends ConsumerStatefulWidget {
             ),
           ],
         ),
+        
+        const SizedBox(height: 16),
+        
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: double.infinity),
+          child: Text(
+            widget.category.description,
+            textAlign: TextAlign.justify,
+            style: TextStyle(
+              fontSize: 16,
+              height: 1.5,
+              color: Colors.grey.shade700,
+            ),
+          ),
+        ),
+        
+        const SizedBox(height: 24),
       ],
     );
   }
