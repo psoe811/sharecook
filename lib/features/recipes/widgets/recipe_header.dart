@@ -10,6 +10,8 @@ import 'package:intl/intl.dart';
 import '../../favorites/services/favorites_service.dart';
 import '../../meal_planner/widgets/add_to_meal_planner_dialog.dart';
 import '../../meal_planner/state/meal_planner_recipes_provider.dart';
+import '../../../core/device/device_provider.dart';
+import '../../../core/device/device_type.dart';
 
 
 class RecipeHeader extends ConsumerStatefulWidget {
@@ -99,6 +101,8 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
   Widget build(BuildContext context) {
     final avatarAsync =
     ref.watch(authorAvatarProvider(widget.recipe.authorId));
+     final deviceType = ref.watch(deviceProvider);
+    final isDesktop = deviceType == DeviceType.desktop;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 20),
@@ -108,27 +112,32 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              IconButton(
-                icon: const Icon(Icons.keyboard_backspace),
-                onPressed: () => Navigator.of(context).pop(),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-                iconSize: 32,
-                color: Colors.grey.shade700,
+              GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: Padding(
+                  padding: const EdgeInsets.all(1),
+                  child: Icon(
+                    Icons.keyboard_backspace,
+                    size: isDesktop ? 32 : 28,
+                    color: Colors.grey.shade500,
+                  ),
+                ),
               ),
               
-              const SizedBox(width: 16),
+              SizedBox(width: isDesktop ? 16 : 12),
               
               // recipe title
               Expanded(
                 child: Text(
                   widget.recipe.name,
-                  style: const TextStyle(
-                    fontSize: 28,
+                  style:  TextStyle(
+                    fontSize: isDesktop ? 28 : 22,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
+
+              SizedBox(width: isDesktop ? 16 : 12),
 
               // icons
               Row(
@@ -222,7 +231,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
-                    const SizedBox(width: 6),
+                    SizedBox(width: 6),
                     Text(
                       DateFormat('dd.MM.yyyy').format(widget.recipe.createdAt),
                       style: const TextStyle(fontSize: 14),
