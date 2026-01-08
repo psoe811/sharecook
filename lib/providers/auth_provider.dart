@@ -188,6 +188,10 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
           data: {'avatarURL': imageURL}
         ),
       );
+      await supabase.from('profiles')
+        .update({'avatar_url': imageURL})
+        .eq('id', supabase.auth.currentUser!.id);
+
       final User? updatedUser = res.user;
 
       if (updatedUser != null && previousData != null) {
@@ -200,16 +204,11 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
           final segments = Uri.parse(previousData.pictureURL!).pathSegments;
           final index = segments.indexOf('avatars');
           if (index == -1 || index + 1 >= segments.length) {
-            throw Exception('Ungültige Supabase Storage URL');
+            throw Exception('Invalid Supabase avatar URL');
           }
             await supabase.storage.from('avatars')
                           .remove(segments.sublist(index + 1));
         }
-
-        //TODO !!! THIS IS A REALLY BAD WAY OF DOING THIS, THE AVATAR SHOULD BE FETCHED AND NOT GLOBALLY UPDATED !!!
-        await supabase.from('recipe_comments')
-                .update({'author_avatar_url': imageURL})
-                .eq('author_id', state.asData!.value.userId!);
       } else {
         state = AsyncValue.error('Oh Oh, Stinky', StackTrace.current);
       }
@@ -232,14 +231,13 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
           data: {'display_name': newUsername}
         ),
       );
+      await supabase.from('profiles')
+        .update({'username': newUsername})
+        .eq('id', supabase.auth.currentUser!.id);
+
       final User? updatedUser = res.user;
       if (updatedUser != null && previousData != null) {
         state = AsyncValue.data(previousData.copyWith(username: newUsername));
-
-        //TODO !!! AGAIN, THIS IS A REALLY BAD WAY OF DOING THIS, THE NAME SHOULD BE FETCHED AND NOT GLOBALLY UPDATED !!!
-        supabase.from('recipe_comments')
-                .update({'author_name': newUsername})
-                .eq('author_id', state.asData!.value.userId!);
       } else {
         state = AsyncValue.error('Oh Oh, Stinky', StackTrace.current);
       }

@@ -279,11 +279,10 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
 
 final authorAvatarProvider = FutureProvider.family<String?, String>((ref, authorId) async {
   final res = await Supabase.instance.client
-      .from('recipe_comments')
-      .select('author_avatar_url')
-      .eq('author_id', authorId)
-      .limit(1);
+      .from('profiles')
+      .select('avatar_url')
+      .eq('id', authorId);
 
   if (res.isEmpty) return null;
-  return res.first['author_avatar_url'] as String?;
+  return res.first['avatar_url'] as String?;
 });
