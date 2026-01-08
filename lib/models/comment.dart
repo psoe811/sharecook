@@ -22,9 +22,9 @@ class Comment {
   final String recipeId;
   @JsonKey(name: 'author_id')
   final String authorId;
-   @JsonKey(name: 'author_name')
+   @JsonKey(name: 'username')
   final String authorName;
-   @JsonKey(name: 'author_avatar_url')
+   @JsonKey(name: 'avatar_url')
   final String authorAvatarUrl;
   final String text;
 

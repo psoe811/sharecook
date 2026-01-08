@@ -8,7 +8,7 @@ class CommentService {
   // Get all comments for recipe (with answers)
   Future<List<Comment>> getRecipeComments(String recipeId) async {
     final response = await supabase
-      .from('recipe_comments')
+      .from('recipe_comments_with_author')
       .select()
       .eq('recipe_id', recipeId)
       .order('created_at', ascending: false); 
@@ -80,13 +80,21 @@ class CommentService {
     
     // We remove id so that Supabase generates its
     json.remove('id');
+    // Now also removing url and username, because they are no longer stored in the comment db table itself
+    final avatarURL = json['avatar_url'];
+    json.remove('avatar_url');
+    final username = json['username'];
+    json.remove('username');
 
     final response = await supabase
       .from('recipe_comments')
       .insert(json)
       .select()
       .single();
-
+    
+    // Re-inserting the url and username to avoid a second db query
+    response['avatar_url'] = avatarURL;
+    response['username'] = username;
     final savedComment = Comment.fromJson(response);
   
   // updating the average rating of the recipe
@@ -100,6 +108,12 @@ class CommentService {
   // Update comment (text/rating)
   Future<Comment> updateComment(Comment comment) async {
     final json = comment.toJson();
+
+    // Now removing url and username, because they are no longer stored in the comment db table itself
+    final avatarURL = json['avatar_url'];
+    json.remove('avatar_url');
+    final username = json['username'];
+    json.remove('username');
     
     final response = await supabase
       .from('recipe_comments')
@@ -108,6 +122,9 @@ class CommentService {
       .select()
       .single();
     
+    // Re-inserting the url and username to avoid a second db query
+    response['avatar_url'] = avatarURL;
+    response['username'] = username;
     final updatedComment = Comment.fromJson(response);
   
   // updating the average rating of the recipe
@@ -142,4 +159,9 @@ Future<void> deleteComment(String commentId) async {
     await updateRecipeAverageRating(recipeId);
   }
 }
+  void renameEntry(Map map, String from, String to) {
+    final temp = map[from];
+    map.remove(from);
+    map[to] = temp;
+  }
 }
