@@ -212,28 +212,85 @@ class RecipeService {
     return list.map((e) => Recipe.fromJson(e as Map<String, dynamic>)).toList();
   }
 
-  
-// get recipes by category
-Future<List<Recipe>> getRecipesByCategory({
-  required my.Category category,
-  int limit = 20,
-  int offset = 0,
-}) async {
-  try {
-    final res = await supabase
-        .from('recipes')
-        .select()
-        .contains('categories', [category.name])
-        .order('created_at', ascending: false)
-        .range(offset, offset + limit - 1);
+  // get recipes by category
+  Future<List<Recipe>> getRecipesByCategory({
+    required my.Category category,
+    int limit = 20,
+    int offset = 0,
+  }) async {
+    try {
+      final res = await supabase
+          .from('recipes')
+          .select()
+          .contains('categories', [category.name])
+          .order('created_at', ascending: false)
+          .range(offset, offset + limit - 1);
 
-    return (res as List)
-        .map((e) => Recipe.fromJson(e as Map<String, dynamic>))
-        .toList();
-  } catch (e) {
-    debugPrint('Error fetching recipes by category: $e');
-    return [];
+      return (res as List)
+          .map((e) => Recipe.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      debugPrint('Error fetching recipes by category: $e');
+      return [];
+    }
   }
-}
+
+  Future<List<Recipe>> getRecipesByCategorySorted({
+    required String category,
+    required int limit,
+    required int offset,
+    String? sort,
+  }) async {
+    final sortParam = _mapSortToParam(sort);
+    
+    try {
+      final res = await supabase.rpc(
+        'get_sorted_category_recipes',
+        params: {
+          'p_category': category,
+          'p_limit': limit,
+          'p_offset': offset,
+          'p_sort_type': sortParam,
+        },
+      );
+      
+      return res
+        .map<Recipe>((row) => Recipe.fromJson(row['recipe']))
+        .toList();
+    } catch (e) {
+      throw Exception('Failed to load category recipes. Please try again later.');
+    }
+  }
+
+  String _mapSortToParam(String? sort) {
+    switch (sort) {
+      case 'name_asc':
+        return 'name_asc';
+      case 'name_desc':
+        return 'name_desc';
+      case 'time_asc':
+        return 'time_asc';
+      case 'time_desc':
+        return 'time_desc';
+      case 'difficulty':
+        return 'difficulty_asc';
+      case 'difficulty_asc':
+        return 'difficulty_asc';
+      case 'difficulty_desc':
+        return 'difficulty_desc';
+      case 'rating_asc':
+        return 'rating_asc';
+      case 'rating_desc':
+        return 'rating_desc';
+      case 'newest':
+        return 'created_at_desc';
+      case 'created_at_asc':
+        return 'created_at_asc';
+      case 'created_at_desc':
+        return 'created_at_desc';
+      default:
+        return 'created_at_desc';
+    }
+  }
 
 }

@@ -4,48 +4,63 @@ import '../../../models/recipe.dart';
 class FavoritesService {
   final SupabaseClient _client = Supabase.instance.client;
 
-  // Get a list of the user's favorite recipes (Favorites)
   Future<List<Recipe>> getFavorites({
     required String userId,
     required int limit,
     required int offset,
     String? sort,
   }) async {
-    final res = await _client
-        .from('favorites')
-        .select('created_at, recipes(*)')
-        .eq('user_id', userId)
-        .range(offset, offset + limit - 1)
-        .order('created_at', ascending: false);
+    String sortParam = _mapSortToParam(sort);
 
-    final items = res
-        .map<Recipe>((row) => Recipe.fromJson(row['recipes']))
+    try {
+      final res = await _client.rpc(
+        'get_sorted_favorites',
+        params: {
+          'p_user_id': userId,
+          'p_limit': limit,
+          'p_offset': offset,
+          'p_sort_type': sortParam,
+        },
+      );
+
+       final items = res
+        .map<Recipe>((row) {
+          return Recipe.fromJson(row['recipe']);
+        })
         .toList();
+      return items;
+    } catch (e) {
+        throw Exception('Failed to load favorites. Please try again later.');
+    }
+  }
 
+  String _mapSortToParam(String? sort) {
     switch (sort) {
       case 'name_asc':
-        items.sort((a, b) => a.name.compareTo(b.name));
-        break;
-
+        return 'name_asc';
       case 'name_desc':
-        items.sort((a, b) => b.name.compareTo(a.name));
-        break;
-
+        return 'name_desc';
+      case 'time_asc':
+        return 'time_asc';
+      case 'time_desc':
+        return 'time_desc';
       case 'difficulty':
-        items.sort((a, b) => a.challenge.index.compareTo(b.challenge.index));
-        break;
-
-
-      case 'time':
-        items.sort((a, b) {
-          final ta = a.cookHours * 60 + a.cookMinutes;
-          final tb = b.cookHours * 60 + b.cookMinutes;
-          return ta.compareTo(tb);
-        });
-        break;
+        return 'difficulty_asc';
+      case 'difficulty_asc':
+        return 'difficulty_asc';
+      case 'difficulty_desc':
+        return 'difficulty_desc';
+      case 'rating_asc':
+        return 'rating_asc';
+      case 'rating_desc':
+        return 'rating_desc';
+      case 'created_at_asc':
+        return 'created_at_asc';
+      case 'created_at_desc':
+        return 'created_at_desc';
+      default:
+        return 'created_at_desc'; 
     }
-
-    return items;
   }
 
   // Add recipe to Favorites
