@@ -11,6 +11,9 @@ import '../../../providers/auth_provider.dart';
 import '../../../models/recipe.dart';
 import '../../auth/widgets/auth_required.dart';
 import '../../auth/widgets/auth_page_wrapper.dart';
+import '../../../shared/widgets/sort_dropdown.dart';
+import '../../../shared/paginated_sort_controller.dart';
+
 
 class FavoritesPage extends ConsumerStatefulWidget {
   const FavoritesPage({super.key});
@@ -25,85 +28,41 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
   bool _wasAuthenticated = false;
   bool _didInitialLoad = false;
 
-  // pagination
-  final int pageSize = 20;
-  int offset = 0;
-  bool loading = false;
-  bool hasMore = true;
+  late PaginatedSortController<Recipe> controller;
 
-  // data
-  List<Recipe> recipes = [];
-
-  // selection
   bool selectionMode = false;
   final Set<String> selectedIds = {};
-
-  // sorting
-  String? sort;
 
   @override
   void initState() {
     super.initState();
-   
-  }
 
-  Future<void> _refresh() async {
-    final auth = ref.read(authProvider);
-    final userId = auth.asData?.value.userId;
-    if (userId == null) return;
+    controller = PaginatedSortController<Recipe>(
+      pageSize: 20,
+      loader: ({required limit, required offset, sort}) {
+        final userId = ref.read(authProvider).value?.userId;
+        if (userId == null) return Future.value([]);
 
-    setState(() {
-      loading = true;
-      offset = 0;
-      hasMore = true;
-      recipes.clear();
-      selectedIds.clear();
-      selectionMode = false;
+        return service.getFavorites(
+          userId: userId,
+          limit: limit,
+          offset: offset,
+          sort: sort,
+        );
+      },
+    );
+
+    controller.addListener(() {
+      if (mounted) setState(() {});
     });
 
-    try {
-      final fetched = await service.getFavorites(
-        userId: userId,
-        limit: pageSize,
-        offset: 0,
-        sort: sort,
-      );
-
-      setState(() {
-        recipes = fetched;
-        offset = fetched.length;
-        hasMore = fetched.length == pageSize;
-      });
-    } finally {
-      setState(() => loading = false);
-    }
+    controller.refresh();
   }
 
-  Future<void> _loadMore() async {
-    if (loading || !hasMore) return;
-
-    final auth = ref.read(authProvider);
-    final userId = auth.asData?.value.userId;
-    if (userId == null) return;
-
-    setState(() => loading = true);
-
-    try {
-      final fetched = await service.getFavorites(
-        userId: userId,
-        limit: pageSize,
-        offset: offset,
-        sort: sort,
-      );
-
-      setState(() {
-        recipes.addAll(fetched);
-        offset += fetched.length;
-        hasMore = fetched.length == pageSize;
-      });
-    } finally {
-      setState(() => loading = false);
-    }
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
   }
 
   void _toggleSelection(String recipeId) {
@@ -116,65 +75,78 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     });
   }
 
-  void _selectAll() {
+  // void _selectAll() {
+  //   setState(() {
+  //     selectedIds
+  //       ..clear()
+  //       ..addAll(controller.items.map((r) => r.id));
+  //     selectionMode = true;
+  //   });
+  // }
+  void _toggleSelectAll() {
     setState(() {
-      selectedIds
-        ..clear()
-        ..addAll(recipes.map((r) => r.id));
-      selectionMode = true;
+      final allIds = controller.items.map((r) => r.id).toSet();
+
+      if (selectedIds.length == allIds.length) {
+        selectedIds.clear();
+      } else {
+        selectedIds
+          ..clear()
+          ..addAll(allIds);
+        selectionMode = true;
+      }
     });
   }
+
 
   Future<void> _confirmRemoveSingle(Recipe recipe) async {
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (_) => AlertDialog(
-      title: const Text('Aus Merkliste entfernen'),
-      content: Text(
-        'Möchtest du "${recipe.name}" aus deiner Merkliste entfernen?',
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Aus Merkliste entfernen'),
+        content: Text(
+          'Möchtest du "${recipe.name}" aus deiner Merkliste entfernen?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Abbrechen'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Entfernen'),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Abbrechen'),
-        ),
-        ElevatedButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Entfernen'),
-        ),
-      ],
-    ),
-  );
-
-  if (ok != true) return;
-
-  final userId = ref.read(authProvider).value?.userId;
-  if (userId == null) return;
-
-  try {
-    await service.removeFromFavorites(userId, recipe.id);
-
-    if (!mounted) return;
-    setState(() {
-      recipes.removeWhere((r) => r.id == recipe.id);
-      selectedIds.remove(recipe.id);
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Rezept aus Merkliste entfernt')),
     );
-  } catch (e) {
-    debugPrint('Single remove error: $e');
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Fehler beim Entfernen')),
-    );
+
+    if (ok != true) return;
+
+    final userId = ref.read(authProvider).value?.userId;
+    if (userId == null) return;
+
+    try {
+      await service.removeFromFavorites(userId, recipe.id);
+
+      if (!mounted) return;
+      setState(() {
+        controller.items.removeWhere((r) => r.id == recipe.id);
+        selectedIds.remove(recipe.id);
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Rezept aus Merkliste entfernt')),
+      );
+    } catch (e) {
+      debugPrint('Single remove error: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Fehler beim Entfernen')),
+      );
+    }
   }
-}
-
 
   Future<void> _confirmRemoveSelected() async {
-    // If nothing is selected, do not show the dialog
     if (selectedIds.isEmpty) return;
 
     final ok = await showDialog<bool>(
@@ -199,12 +171,10 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
     if (ok != true) return;
 
-    // Get userId and check for null
     final userIdNullable = ref.read(authProvider).value?.userId;
     if (userIdNullable == null) return;
     final userId = userIdNullable; 
 
-    // Filter selectedIds, exclude null and empty strings
     final idsToRemove = selectedIds.where((id) => id.isNotEmpty).cast<String>().toList();
 
     for (final recipeId in idsToRemove) {
@@ -224,7 +194,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
     // Updating UI after deletion
     setState(() {
-      recipes.removeWhere((r) => selectedIds.contains(r.id));
+      controller.items.removeWhere(
+        (r) => selectedIds.contains(r.id),
+      );
       selectedIds.clear();
       selectionMode = false;
     });
@@ -234,7 +206,6 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
       const SnackBar(content: Text('Ausgewählte Rezepte entfernt')),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -250,7 +221,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
       final isAuth = next.value?.isAuthenticated ?? false;
 
       if (!_wasAuthenticated && isAuth) {
-        _refresh();
+        controller.refresh();
       }
 
       _wasAuthenticated = isAuth;
@@ -259,7 +230,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     if (!_didInitialLoad && authAsync.value?.isAuthenticated == true) {
       _didInitialLoad = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _refresh();
+        controller.refresh();
       });
     }
 
@@ -314,7 +285,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(),
+            _buildHeader(isDesktop),
             const SizedBox(height: 12),
             Container(
             height: 2,
@@ -330,7 +301,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(bool isDesktop) {
     return Row(
       children: [
         Image.network(
@@ -343,20 +314,10 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
           style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
         ),
         const Spacer(),
-        DropdownButton<String>(
-          value: sort,
-          hint: const Text('Sortieren'),
-          onChanged: (v) {
-            setState(() => sort = v);
-            _refresh();
-          },
-          items: const [
-            DropdownMenuItem(value: 'name_asc', child: Text('Name ↑')),
-            DropdownMenuItem(value: 'name_desc', child: Text('Name ↓')),
-            DropdownMenuItem(value: 'newest', child: Text('Neueste')),
-            DropdownMenuItem(value: 'difficulty', child: Text('Schwierigkeit')),
-            DropdownMenuItem(value: 'time', child: Text('Kochzeit')),
-          ],
+        SortDropdown(
+          value: controller.sort,
+          isDesktop: isDesktop,
+          onChanged: controller.changeSort,
         ),
       ],
     );
@@ -365,43 +326,53 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
   Widget _buildActionsRow() {
     return Row(
       children: [
-        Text('${recipes.length} Rezepte'),
+        Text('${controller.items.length} Rezepte'),
         const SizedBox(width: 8),
 
         TextButton.icon(
           onPressed: () => setState(() => selectionMode = !selectionMode),
-          icon: const Icon(Icons.check_box_outlined),
-          label: const Text('Auswählen'),
+          icon: const Icon(Icons.check_box_outlined, color: primaryOrange),
+          label: const Text('Auswählen', style: TextStyle(color: primaryOrange)),
+          style: TextButton.styleFrom(
+          foregroundColor: Colors.grey, 
+  ),
         ),
 
         TextButton(
-          onPressed: _selectAll,
-          child: const Text('Alle'),
+          onPressed: controller.items.isEmpty ? null : _toggleSelectAll,
+           style: TextButton.styleFrom(
+            foregroundColor: Colors.black,
+          ),
+          child: Text(
+            selectedIds.length == controller.items.length ? 'Keine' : 'Alle',
+            style: const TextStyle(color: primaryOrange),
+          ),
         ),
 
         const Spacer(),
 
-        if (selectedIds.isNotEmpty)
+        if (selectionMode && selectedIds.isNotEmpty)
           TextButton.icon(
             onPressed: _confirmRemoveSelected,
             icon: const Icon(Icons.delete, color: primaryOrange),
-            label: const Text('Löschen'),
+            label: const Text('Löschen', style: TextStyle(color: primaryOrange)),
           ),
       ],
     );
   }
 
   Widget _buildGrid(bool isDesktop) {
-    if (recipes.isEmpty && !loading) {
+    if (controller.items.isEmpty && !controller.loading) {
       return const Center(child: Text('Deine Merkliste ist leer'));
     }
+
     final childAspectRatio = isDesktop ? 0.96 : 0.85;
     return Column(
       children: [
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: recipes.length,
+          itemCount: controller.items.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: isDesktop ? 4 : 2,
             crossAxisSpacing: 30,
@@ -409,7 +380,8 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
             childAspectRatio: childAspectRatio,
           ),
           itemBuilder: (_, i) {
-            final r = recipes[i];
+            final r = controller.items[i];
+
             return RecipeCard(
               recipe: r,
               onOpen: () {
@@ -429,16 +401,14 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
         const SizedBox(height: 16),
 
-        if (loading) const CircularProgressIndicator(),
+        if (controller.loading) const CircularProgressIndicator(),
 
-        if (!loading && hasMore)
+        if (!controller.loading && controller.hasMore)
           TextButton(
-            onPressed: _loadMore,
+            onPressed: controller.loadMore,
             child: const Text('mehr laden'),
           ),
       ],
     );
   }
-
-  
 }
