@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/shared/constants.dart';
 
 import 'core/device/device_provider.dart';
 import 'features/recipes/pages/recipe_detail_page.dart';
@@ -39,8 +40,26 @@ class AppRoot extends ConsumerWidget {
           debugShowCheckedModeBanner: false,
           title: "ShareCook",
           theme: ThemeData(
-            scaffoldBackgroundColor: Colors.white,
+            colorScheme: ColorScheme.fromSeed(
+            seedColor: primaryOrange,
+            brightness: Brightness.light,
+          ).copyWith(
+            surface: Colors.white, 
+            surfaceContainerHighest: Colors.white, 
           ),
+            scaffoldBackgroundColor: Colors.white,
+            checkboxTheme: CheckboxThemeData(
+            fillColor: WidgetStateProperty.all(Colors.white), 
+            checkColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.selected)) {
+                return primaryOrange; 
+              }
+              return Colors.transparent;
+            }),
+            side: const BorderSide(width: 0),
+          ),
+          ),
+          
           initialRoute: '/',
           routes: {
             '/': (_) => const AuthGate(),       
