@@ -7,7 +7,13 @@ import '../state/recipe_filter_state.dart';
 
 class RecipeFilters extends ConsumerWidget {
   final bool isMobile;
-  const RecipeFilters({super.key, this.isMobile = false});
+  final bool scrollable;
+
+  const RecipeFilters({
+    super.key,
+    this.isMobile = false,
+    this.scrollable = true,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,140 +34,137 @@ class RecipeFilters extends ConsumerWidget {
             ],
     );
 
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Header bleibt fix
+        Row(
+          children: [
+            const Text(
+              'Filter',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+            const Spacer(),
+            TextButton(
+              onPressed: notifier.resetAll,
+              child: const Text('Zurücksetzen'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+
+        _SectionTitle('Ernährung'),
+        _CategoryList(
+          categories: my.Category.dietCategories,
+          selected: state.categories,
+          onToggle: notifier.toggleCategory,
+        ),
+        const SizedBox(height: 14),
+
+        _SectionTitle('Hauptgerichte'),
+        _CategoryList(
+          categories: my.Category.mainDishCategories,
+          selected: state.categories,
+          onToggle: notifier.toggleCategory,
+        ),
+        const SizedBox(height: 14),
+
+        _SectionTitle('Mahlzeit'),
+        _CategoryList(
+          categories: my.Category.mealTypeCategories,
+          selected: state.categories,
+          onToggle: notifier.toggleCategory,
+        ),
+        const SizedBox(height: 14),
+
+        _SectionTitle('Süßes'),
+        _CategoryList(
+          categories: my.Category.dessertCategories,
+          selected: state.categories,
+          onToggle: notifier.toggleCategory,
+        ),
+        const SizedBox(height: 14),
+
+        _SectionTitle('Schnell'),
+        _CategoryList(
+          categories: my.Category.quickCategories,
+          selected: state.categories,
+          onToggle: notifier.toggleCategory,
+        ),
+        const SizedBox(height: 18),
+
+        _SectionTitle('Schwierigkeit'),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            _Chip(
+              label: 'Alle',
+              selected: state.difficulty == null,
+              onTap: notifier.clearDifficulty,
+            ),
+            _Chip(
+              label: 'Einfach',
+              selected: state.difficulty == ChallengeLevel.easy,
+              onTap: () => notifier.setDifficulty(ChallengeLevel.easy),
+            ),
+            _Chip(
+              label: 'Mittel',
+              selected: state.difficulty == ChallengeLevel.medium,
+              onTap: () => notifier.setDifficulty(ChallengeLevel.medium),
+            ),
+            _Chip(
+              label: 'Schwer',
+              selected: state.difficulty == ChallengeLevel.hard,
+              onTap: () => notifier.setDifficulty(ChallengeLevel.hard),
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+
+        _SectionTitle('Zeitaufwand'),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            _Chip(
+              label: 'Alle',
+              selected: state.timeBucket == TimeBucket.any,
+              onTap: () => notifier.setTimeBucket(TimeBucket.any),
+            ),
+            _Chip(
+              label: '≤ 15 min',
+              selected: state.timeBucket == TimeBucket.le15,
+              onTap: () => notifier.setTimeBucket(TimeBucket.le15),
+            ),
+            _Chip(
+              label: '≤ 30 min',
+              selected: state.timeBucket == TimeBucket.le30,
+              onTap: () => notifier.setTimeBucket(TimeBucket.le30),
+            ),
+            _Chip(
+              label: '≤ 60 min',
+              selected: state.timeBucket == TimeBucket.le60,
+              onTap: () => notifier.setTimeBucket(TimeBucket.le60),
+            ),
+            _Chip(
+              label: '> 60 min',
+              selected: state.timeBucket == TimeBucket.gt60,
+              onTap: () => notifier.setTimeBucket(TimeBucket.gt60),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 10),
+      ],
+    );
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: boxDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header
-          Row(
-            children: [
-              const Text(
-                'Filter',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-              ),
-              const Spacer(),
-              TextButton(
-                onPressed: notifier.resetAll,
-                child: const Text('Zurücksetzen'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-
-          // Ernährung (Categories diet types)
-          _SectionTitle('Ernährung'),
-          _CategoryList(
-            categories: my.Category.dietCategories,
-            selected: state.categories,
-            onToggle: notifier.toggleCategory,
-          ),
-          const SizedBox(height: 14),
-
-          // Hauptgerichte
-          _SectionTitle('Hauptgerichte'),
-          _CategoryList(
-            categories: my.Category.mainDishCategories,
-            selected: state.categories,
-            onToggle: notifier.toggleCategory,
-          ),
-          const SizedBox(height: 14),
-
-          // Mahlzeit
-          _SectionTitle('Mahlzeit'),
-          _CategoryList(
-            categories: my.Category.mealTypeCategories,
-            selected: state.categories,
-            onToggle: notifier.toggleCategory,
-          ),
-          const SizedBox(height: 14),
-
-          // Süßes
-          _SectionTitle('Süßes'),
-          _CategoryList(
-            categories: my.Category.dessertCategories,
-            selected: state.categories,
-            onToggle: notifier.toggleCategory,
-          ),
-          const SizedBox(height: 14),
-
-          // Schnell
-          _SectionTitle('Schnell'),
-          _CategoryList(
-            categories: my.Category.quickCategories,
-            selected: state.categories,
-            onToggle: notifier.toggleCategory,
-          ),
-          const SizedBox(height: 18),
-
-          // Schwierigkeit
-          _SectionTitle('Schwierigkeit'),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              _Chip(
-                label: 'Alle',
-                selected: state.difficulty == null,
-                onTap: () => notifier.clearDifficulty(),
-              ),
-              _Chip(
-                label: 'Einfach',
-                selected: state.difficulty == ChallengeLevel.easy,
-                onTap: () => notifier.setDifficulty(ChallengeLevel.easy),
-              ),
-              _Chip(
-                label: 'Mittel',
-                selected: state.difficulty == ChallengeLevel.medium,
-                onTap: () => notifier.setDifficulty(ChallengeLevel.medium),
-              ),
-              _Chip(
-                label: 'Schwer',
-                selected: state.difficulty == ChallengeLevel.hard,
-                onTap: () => notifier.setDifficulty(ChallengeLevel.hard),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-
-          // Zeitaufwand (B)
-          _SectionTitle('Zeitaufwand'),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              _Chip(
-                label: 'Alle',
-                selected: state.timeBucket == TimeBucket.any,
-                onTap: () => notifier.setTimeBucket(TimeBucket.any),
-              ),
-              _Chip(
-                label: '≤ 15 min',
-                selected: state.timeBucket == TimeBucket.le15,
-                onTap: () => notifier.setTimeBucket(TimeBucket.le15),
-              ),
-              _Chip(
-                label: '≤ 30 min',
-                selected: state.timeBucket == TimeBucket.le30,
-                onTap: () => notifier.setTimeBucket(TimeBucket.le30),
-              ),
-              _Chip(
-                label: '≤ 60 min',
-                selected: state.timeBucket == TimeBucket.le60,
-                onTap: () => notifier.setTimeBucket(TimeBucket.le60),
-              ),
-              _Chip(
-                label: '> 60 min',
-                selected: state.timeBucket == TimeBucket.gt60,
-                onTap: () => notifier.setTimeBucket(TimeBucket.gt60),
-              ),
-            ],
-          ),
-        ],
-      ),
+      child: scrollable ? SingleChildScrollView(child: content) : content,
     );
   }
 }
@@ -220,33 +223,32 @@ class _Chip extends StatelessWidget {
   });
 
   @override
-Widget build(BuildContext context) {
-  return MouseRegion(
-    cursor: SystemMouseCursors.click,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(999),
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? Colors.black : Colors.white,
-          border: Border.all(
-            color: selected ? Colors.black : Colors.grey.shade300,
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? Colors.black : Colors.white,
+            border: Border.all(
+              color: selected ? Colors.black : Colors.grey.shade300,
+            ),
+            borderRadius: BorderRadius.circular(999),
           ),
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? Colors.white : Colors.black87,
-            fontWeight: FontWeight.w600,
+          child: Text(
+            label,
+            style: TextStyle(
+              color: selected ? Colors.white : Colors.black87,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
-
+    );
+  }
 }

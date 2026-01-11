@@ -321,6 +321,30 @@ List<String> _timeTermsForBucket(TimeBucket bucket) {
   }
 }
 
+Future<bool> hasNextRecipesFiltered({
+  required Set<my.Category> categories,
+  required TimeBucket timeBucket,
+  required ChallengeLevel? difficulty,
+  required RecipeSort sort,
+  required int limit,
+  required int offset,
+}) async {
+  // Wir fragen exakt 1 Element hinter der aktuellen Page an.
+  final nextOffset = offset + limit;
+
+  final res = await getRecipesFiltered(
+    categories: categories,
+    timeBucket: timeBucket,
+    difficulty: difficulty,
+    sort: sort,
+    limit: 1,
+    offset: nextOffset,
+  );
+
+  return res.isNotEmpty;
+}
+
+
 
 
 

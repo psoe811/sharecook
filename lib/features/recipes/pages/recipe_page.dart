@@ -11,8 +11,6 @@ import '../state/recipe_filter_state.dart';
 import '../widgets/recipe_filters.dart';
 import '../widgets/recipe_pagination.dart';
 
-// Fürs Grid: nimm erstmal die "schöne" Homepage Card.
-// Wenn du später wechseln willst, sagst du einfach Bescheid.
 import '../../homepage/widgets/recipe_card.dart' as home;
 
 final _recipeServiceProvider = Provider<RecipeService>((ref) => RecipeService());
@@ -33,6 +31,23 @@ final recipesPageProvider = FutureProvider.autoDispose<List<Recipe>>((ref) async
     offset: offset,
   );
 });
+
+final hasNextProvider = FutureProvider.autoDispose<bool>((ref) async {
+  final filters = ref.watch(recipeFilterProvider);
+  final service = ref.watch(_recipeServiceProvider);
+
+  final offset = (filters.page - 1) * filters.pageSize;
+
+  return service.hasNextRecipesFiltered(
+    categories: filters.categories,
+    timeBucket: filters.timeBucket,
+    difficulty: filters.difficulty,
+    sort: filters.sort,
+    limit: filters.pageSize,
+    offset: offset,
+  );
+});
+
 
 class RecipePage extends ConsumerWidget {
   const RecipePage({super.key});
@@ -80,26 +95,27 @@ class _RecipePageBody extends ConsumerWidget {
     final width = MediaQuery.of(context).size.width;
     final isDesktop = width >= 900;
 
-    final crossAxisCount = width >= 1400 ? 4 : width >= 1100 ? 3 : width >= 700 ? 2 : 1;
+    final crossAxisCount =
+        width >= 1400 ? 4 : width >= 1100 ? 3 : width >= 700 ? 2 : 1;
 
+    // ✅ ONE PAGE SCROLL: alles wird von diesem ScrollView bewegt
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1800), // du hast 1800 ja schon genutzt
-        child: Padding(
+        constraints: const BoxConstraints(maxWidth: 1800),
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
           child: isDesktop
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Sidebar
-                    const SizedBox(
+                    // Desktop: Filter ohne eigene Scrollbar
+                    SizedBox(
                       width: 320,
-                      child: RecipeFilters(),
+                      child: RecipeFilters(scrollable: false),
                     ),
                     const SizedBox(width: 28),
 
-                    // Results
                     Expanded(
                       child: _ResultsArea(
                         filters: filters,
@@ -110,17 +126,16 @@ class _RecipePageBody extends ConsumerWidget {
                   ],
                 )
               : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Mobile: Filter oben als Panel (kann man später auch als BottomSheet machen)
-                    const RecipeFilters(isMobile: true),
+                    // Mobile: Filter darf scrollen (sonst wird’s extrem lang)
+                    const RecipeFilters(isMobile: true, scrollable: true),
                     const SizedBox(height: 16),
 
-                    Expanded(
-                      child: _ResultsArea(
-                        filters: filters,
-                        asyncRecipes: asyncRecipes,
-                        crossAxisCount: crossAxisCount,
-                      ),
+                    _ResultsArea(
+                      filters: filters,
+                      asyncRecipes: asyncRecipes,
+                      crossAxisCount: crossAxisCount,
                     ),
                   ],
                 ),
@@ -150,14 +165,13 @@ class _ResultsArea extends ConsumerWidget {
         Row(
           children: [
             Text(
-              'Rezepte',
+              'Rezeptewelt durchsuchen',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
             ),
             const Spacer(),
 
-            // Sort Dropdown
             DropdownButton<RecipeSort>(
               value: filters.sort,
               onChanged: (v) {
@@ -181,51 +195,78 @@ class _ResultsArea extends ConsumerWidget {
         Divider(color: Colors.grey.shade300),
         const SizedBox(height: 14),
 
-        Expanded(
-          child: asyncRecipes.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text('Fehler: $e')),
-            data: (recipes) {
-              if (recipes.isEmpty) {
-                return const Center(
-                  child: Text('Keine Rezepte für diese Filter gefunden.'),
-                );
-              }
-
-              return GridView.builder(
-                itemCount: recipes.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: crossAxisCount,
-                  crossAxisSpacing: 22,
-                  mainAxisSpacing: 22,
-                  mainAxisExtent: 280,
-                ),
-                itemBuilder: (context, index) {
-                  final r = recipes[index];
-                  return home.RecipeCard(
-                    recipe: r,
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        '/recipe-detail',
-                        arguments: r.id,
-                      );
-                    },
-                  );
-                },
-              );
-            },
+        // ✅ KEIN Expanded mehr -> Grid wächst mit und Page scrollt
+        asyncRecipes.when(
+          loading: () => const Padding(
+            padding: EdgeInsets.only(top: 40),
+            child: Center(child: CircularProgressIndicator()),
           ),
+          error: (e, _) => Padding(
+            padding: const EdgeInsets.only(top: 40),
+            child: Center(child: Text('Fehler: $e')),
+          ),
+          data: (recipes) {
+            if (recipes.isEmpty) {
+              return const Padding(
+                padding: EdgeInsets.only(top: 40),
+                child: Center(child: Text('Keine Rezepte für diese Filter gefunden.')),
+              );
+            }
+
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: recipes.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                crossAxisSpacing: 22,
+                mainAxisSpacing: 22,
+                childAspectRatio: 0.85, // stabiler als 0.9
+              ),
+              itemBuilder: (context, index) {
+                final r = recipes[index];
+                return home.RecipeCard(
+                  recipe: r,
+                  onTap: () {
+                    Navigator.pushNamed(
+                      context,
+                      '/recipe-detail',
+                      arguments: r.id,
+                    );
+                  },
+                );
+              },
+            );
+          },
         ),
 
         const SizedBox(height: 14),
 
-        // Pagination: erstmal simple (prev/next + aktuelle Seite)
-        RecipePagination(
-          page: filters.page,
-          onPrev: () => ref.read(recipeFilterProvider.notifier).setPage(filters.page - 1),
-          onNext: () => ref.read(recipeFilterProvider.notifier).setPage(filters.page + 1),
+        Builder(
+          builder: (context) {
+            final pageSize = filters.pageSize;
+            final recipes = asyncRecipes.maybeWhen(
+              data: (r) => r,
+              orElse: () => const <Recipe>[],
+            );
+
+
+            final canPrev = filters.page > 1;
+            final canNext = recipes.length == pageSize;
+
+            return RecipePagination(
+              page: filters.page,
+              canNext: canNext,
+              onPrev: canPrev
+                  ? () => ref.read(recipeFilterProvider.notifier).setPage(filters.page - 1)
+                  : null,
+              onNext: canNext
+                  ? () => ref.read(recipeFilterProvider.notifier).setPage(filters.page + 1)
+                  : null,
+            );
+          },
         ),
+
       ],
     );
   }
