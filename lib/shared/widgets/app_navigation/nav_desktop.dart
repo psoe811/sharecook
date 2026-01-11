@@ -100,7 +100,7 @@ class _MenuItem extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             color: ModalRoute.of(context)?.settings.name == route
-                ? Colors.blue
+                ? primaryOrange
                 : Colors.black87,
             fontWeight: ModalRoute.of(context)?.settings.name == route
                 ? FontWeight.w600

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
+import '../utils/shopping_list_share.dart';
 
 import '../../../shared/widgets/app_navigation/responsive_nav.dart';
 import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
@@ -108,12 +110,45 @@ class _ShoppingListContent extends ConsumerWidget {
             ref.read(shoppingListProvider.notifier).clearAll();
           },
           onShare: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Teilen kommt bald'),
-              ),
+            final state = ref.read(shoppingListProvider);
+
+            state.when(
+              data: (items) {
+                if (items.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Die Einkaufsliste ist leer'),
+                    ),
+                  );
+                  return;
+                }
+
+                final text = buildShoppingListShareText(items);
+
+                SharePlus.instance.share(
+                  ShareParams(
+                    text: text,
+                    subject: 'Meine Einkaufsliste 🛒',
+                  ),
+                );
+              },
+              loading: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Einkaufsliste wird geladen…'),
+                  ),
+                );
+              },
+              error: (_, _) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Fehler beim Teilen der Einkaufsliste'),
+                  ),
+                );
+              },
             );
           },
+
         ),
 
         const SizedBox(height: 24),

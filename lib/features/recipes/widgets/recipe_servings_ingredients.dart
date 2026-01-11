@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/recipe.dart';
 import '../../shopping_list/providers/shopping_list_provider.dart';
+import '../../../providers/auth_provider.dart';
+
 
 class RecipeServingsIngredients extends ConsumerStatefulWidget {
   final Recipe recipe;
@@ -31,6 +33,20 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
   double scaledAmount(double amount) {
     return amount * servings / widget.recipe.serves;
   }
+
+  bool _ensureLoggedIn() {
+    final userId = ref.read(authProvider).value?.userId;
+
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Bitte einloggen')),
+      );
+      return false;
+    }
+
+    return true;
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -202,6 +218,7 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
               style: TextStyle(fontSize: 16),
             ),
             onPressed: () {
+              if (!_ensureLoggedIn()) return;
               final notifier = ref.read(shoppingListProvider.notifier);
 
               for (int i = 0; i < checked.length; i++) {
@@ -216,11 +233,11 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
                 }
               }
 
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text("Zur Einkaufsliste hinzugefügt"),
-    ),
-  );
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text("Zur Einkaufsliste hinzugefügt"),
+                ),
+              );
             },
           ),
         ),
