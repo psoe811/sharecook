@@ -5,9 +5,11 @@ import 'package:flutter/foundation.dart';
 import '../../../models/recipe.dart';
 import '../../../models/ingredient.dart';
 import '../../../models/nutrition.dart';
-import '../../../shared/enums/category_type.dart' as my;
 import '../../../shared/enums/challenge_level.dart';
 import '../../../features/recipes/services/nutrition_service.dart';
+import '../../../shared/enums/category_type.dart' as my;
+import '../../../shared/enums/challenge_level.dart';
+import '../../recipes/state/recipe_filter_state.dart';
 
 class RecipeService {
   final supabase = Supabase.instance.client;
@@ -235,5 +237,91 @@ Future<List<Recipe>> getRecipesByCategory({
     return [];
   }
 }
+
+
+Future<List<Recipe>> getRecipesFiltered({
+  required Set<my.Category> categories,
+  required TimeBucket timeBucket,
+  ChallengeLevel? difficulty,
+  required RecipeSort sort,
+  required int limit,
+  required int offset,
+}) async {
+  try {
+    // OR-Teile nur sammeln (damit wir .or(...) nur anwenden, wenn nötig)
+    final orParts = <String>[];
+
+    if (categories.isNotEmpty) {
+      orParts.addAll(categories.map((c) => 'categories.cs.{${c.name}}'));
+    }
+
+    orParts.addAll(_timeTermsForBucket(timeBucket));
+
+    // Start: select() nur einmal
+    final base = supabase.from('recipes').select();
+
+    // Schwierigkeit (AND) => wir hängen sie als eq an,
+    // aber ohne variable-reassign typ chaos:
+    final withDifficulty = difficulty == null
+        ? base
+        : base.eq('challenge', difficulty.name);
+
+    // Optional OR (nur wenn aktiv)
+    final withOr = orParts.isEmpty
+        ? withDifficulty
+        : withDifficulty.or(orParts.join(','));
+
+    // Sortierung
+    final withSort = switch (sort) {
+      RecipeSort.newest => withOr.order('created_at', ascending: false),
+      RecipeSort.fastest => withOr
+          .order('cook_hours', ascending: true)
+          .order('cook_minutes', ascending: true),
+    };
+
+    // Pagination
+    final res = await withSort.range(offset, offset + limit - 1);
+
+    return (res as List)
+        .map((e) => Recipe.fromJson(e as Map<String, dynamic>))
+        .toList();
+  } catch (e) {
+    debugPrint('Error fetching filtered recipes: $e');
+    return [];
+  }
+}
+
+
+List<String> _timeTermsForBucket(TimeBucket bucket) {
+  switch (bucket) {
+    case TimeBucket.any:
+      return const [];
+
+    case TimeBucket.le15:
+      return const [
+        'and(cook_hours.eq.0,cook_minutes.lte.15)',
+      ];
+
+    case TimeBucket.le30:
+      return const [
+        'and(cook_hours.eq.0,cook_minutes.lte.30)',
+      ];
+
+    case TimeBucket.le60:
+      return const [
+        'cook_hours.eq.0',
+        'and(cook_hours.eq.1,cook_minutes.eq.0)',
+      ];
+
+    case TimeBucket.gt60:
+      return const [
+        'cook_hours.gt.1',
+        'and(cook_hours.eq.1,cook_minutes.gt.0)',
+      ];
+  }
+}
+
+
+
 
 }
