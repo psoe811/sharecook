@@ -31,7 +31,7 @@ class RecipeFilterState {
     this.timeBucket = TimeBucket.any,
     this.sort = RecipeSort.newest,
     this.page = 1,
-    this.pageSize = 12,
+    this.pageSize = 12, // ✅ pro Seite
   });
 
   RecipeFilterState copyWith({
@@ -58,6 +58,7 @@ class RecipeFilterNotifier extends Notifier<RecipeFilterState> {
   @override
   RecipeFilterState build() => const RecipeFilterState();
 
+  // ✅ immer wenn Filter geändert -> Seite 1
   void toggleCategory(my.Category c) {
     final next = {...state.categories};
     if (next.contains(c)) {
@@ -65,33 +66,51 @@ class RecipeFilterNotifier extends Notifier<RecipeFilterState> {
     } else {
       next.add(c);
     }
-    // Wenn Filter geändert: zurück auf Seite 1
-    state = state.copyWith(categories: next, page: 1);
+
+    state = state.copyWith(
+      categories: next,
+      page: 1,
+    );
   }
 
   void setDifficulty(ChallengeLevel? value) {
-    state = state.copyWith(difficulty: value, page: 1);
+    state = state.copyWith(
+      difficulty: value,
+      page: 1,
+    );
   }
 
   void clearDifficulty() {
-    state = state.copyWith(clearDifficulty: true, page: 1);
+    state = state.copyWith(
+      clearDifficulty: true,
+      page: 1,
+    );
   }
 
   void setTimeBucket(TimeBucket bucket) {
-    state = state.copyWith(timeBucket: bucket, page: 1);
+    state = state.copyWith(
+      timeBucket: bucket,
+      page: 1,
+    );
   }
 
   void setSort(RecipeSort sort) {
-    state = state.copyWith(sort: sort, page: 1);
+    state = state.copyWith(
+      sort: sort,
+      page: 1,
+    );
   }
 
+  // ✅ Page ändern nur wenn sinnvoll
   void setPage(int page) {
     if (page < 1) return;
+    if (page == state.page) return; // verhindert unnötiges neu laden
     state = state.copyWith(page: page);
   }
 
+  // ✅ Reset -> garantiert Seite 1
   void resetAll() {
-    state = const RecipeFilterState();
+    state = const RecipeFilterState(page: 1);
   }
 }
 

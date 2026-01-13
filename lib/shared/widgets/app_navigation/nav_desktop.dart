@@ -6,7 +6,6 @@ import 'nav_search_dialog.dart';
 class DesktopNav extends StatelessWidget {
   final String? logoUrl;
   final String? avatarUrl;
-  
 
   const DesktopNav({
     super.key,
@@ -50,19 +49,23 @@ class DesktopNav extends StatelessWidget {
 
           const SizedBox(width: 40),
 
-          // main menu
+          // ✅ main menu (verhindert Overflow bei kleineren Breiten)
           Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: const [
-                _MenuItem("Homepage", route: '/home'),
-                _MenuItem("Rezepte", route: '/recipes'),
-                _MenuItem("Kategorien", route: '/categories'),
-                _MenuItem("Merkliste", route: '/favorites'),
-                _MenuItem("Wochenplaner", route: '/meal-planner'),
-                _MenuItem("Einkaufsliste", route: '/shopping-list'),
-                _MenuItem("Meine Rezepte", route: '/my-recipes'),
-              ],
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: const [
+                  _MenuItem("Homepage", route: '/home'),
+                  _MenuItem("Rezepte entdecken", route: '/recipes'),
+                  _MenuItem("Kategorien", route: '/categories'),
+                  _MenuItem("Merkliste", route: '/favorites'),
+                  _MenuItem("Wochenplaner", route: '/meal-planner'),
+                  _MenuItem("Einkaufsliste", route: '/shopping-list'),
+                  _MenuItem("Meine Rezepte", route: '/my-recipes'),
+                ],
+              ),
             ),
           ),
 
@@ -72,7 +75,7 @@ class DesktopNav extends StatelessWidget {
             onPressed: () async {
               final query = await openNavSearchDialog(
                 context,
-                topOffset: 110, 
+                topOffset: 110,
                 width: 650,
               );
 

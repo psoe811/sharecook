@@ -1,5 +1,6 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../models/recipe.dart';
@@ -8,7 +9,6 @@ import '../../../models/nutrition.dart';
 import '../../../shared/enums/challenge_level.dart';
 import '../../../features/recipes/services/nutrition_service.dart';
 import '../../../shared/enums/category_type.dart' as my;
-import '../../../shared/enums/challenge_level.dart';
 import '../../recipes/state/recipe_filter_state.dart';
 
 class RecipeService {
@@ -296,113 +296,174 @@ class RecipeService {
   }
 
 
-Future<List<Recipe>> getRecipesFiltered({
-  required Set<my.Category> categories,
-  required TimeBucket timeBucket,
-  ChallengeLevel? difficulty,
-  required RecipeSort sort,
-  required int limit,
-  required int offset,
-}) async {
-  try {
-    // OR-Teile nur sammeln (damit wir .or(...) nur anwenden, wenn nötig)
-    final orParts = <String>[];
+  Future<List<Recipe>> getRecipesFiltered({
+    required Set<my.Category> categories,
+    required TimeBucket timeBucket,
+    ChallengeLevel? difficulty,
+    required RecipeSort sort,
+    required int limit,
+    required int offset,
+  }) async {
+    try {
+      // OR-Teile nur sammeln (damit wir .or(...) nur anwenden, wenn nötig)
+      final orParts = <String>[];
 
-    if (categories.isNotEmpty) {
-      orParts.addAll(categories.map((c) => 'categories.cs.{${c.name}}'));
+      if (categories.isNotEmpty) {
+        orParts.addAll(categories.map((c) => 'categories.cs.{${c.name}}'));
+      }
+
+      orParts.addAll(_timeTermsForBucket(timeBucket));
+
+      // Start: select() nur einmal
+      final base = supabase.from('recipes').select();
+
+      // Schwierigkeit (AND) => wir hängen sie als eq an,
+      // aber ohne variable-reassign typ chaos:
+      final withDifficulty = difficulty == null
+          ? base
+          : base.eq('challenge', difficulty.name);
+
+      // Optional OR (nur wenn aktiv)
+      final withOr = orParts.isEmpty
+          ? withDifficulty
+          : withDifficulty.or(orParts.join(','));
+
+      // Sortierung
+      final withSort = switch (sort) {
+        RecipeSort.newest => withOr.order('created_at', ascending: false),
+        RecipeSort.fastest => withOr
+            .order('cook_hours', ascending: true)
+            .order('cook_minutes', ascending: true),
+      };
+
+      // Pagination
+      final res = await withSort.range(offset, offset + limit - 1);
+
+      return (res as List)
+          .map((e) => Recipe.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      debugPrint('Error fetching filtered recipes: $e');
+      return [];
     }
 
-    orParts.addAll(_timeTermsForBucket(timeBucket));
-
-    // Start: select() nur einmal
-    final base = supabase.from('recipes').select();
-
-    // Schwierigkeit (AND) => wir hängen sie als eq an,
-    // aber ohne variable-reassign typ chaos:
-    final withDifficulty = difficulty == null
-        ? base
-        : base.eq('challenge', difficulty.name);
-
-    // Optional OR (nur wenn aktiv)
-    final withOr = orParts.isEmpty
-        ? withDifficulty
-        : withDifficulty.or(orParts.join(','));
-
-    // Sortierung
-    final withSort = switch (sort) {
-      RecipeSort.newest => withOr.order('created_at', ascending: false),
-      RecipeSort.fastest => withOr
-          .order('cook_hours', ascending: true)
-          .order('cook_minutes', ascending: true),
-    };
-
-    // Pagination
-    final res = await withSort.range(offset, offset + limit - 1);
-
-    return (res as List)
-        .map((e) => Recipe.fromJson(e as Map<String, dynamic>))
-        .toList();
-  } catch (e) {
-    debugPrint('Error fetching filtered recipes: $e');
-    return [];
   }
-}
 
 
-List<String> _timeTermsForBucket(TimeBucket bucket) {
-  switch (bucket) {
-    case TimeBucket.any:
-      return const [];
+  List<String> _timeTermsForBucket(TimeBucket bucket) {
+    switch (bucket) {
+      case TimeBucket.any:
+        return const [];
 
-    case TimeBucket.le15:
-      return const [
-        'and(cook_hours.eq.0,cook_minutes.lte.15)',
-      ];
+      case TimeBucket.le15:
+        return const [
+          'and(cook_hours.eq.0,cook_minutes.lte.15)',
+        ];
 
-    case TimeBucket.le30:
-      return const [
-        'and(cook_hours.eq.0,cook_minutes.lte.30)',
-      ];
+      case TimeBucket.le30:
+        return const [
+          'and(cook_hours.eq.0,cook_minutes.lte.30)',
+        ];
 
-    case TimeBucket.le60:
-      return const [
-        'cook_hours.eq.0',
-        'and(cook_hours.eq.1,cook_minutes.eq.0)',
-      ];
+      case TimeBucket.le60:
+        return const [
+          'cook_hours.eq.0',
+          'and(cook_hours.eq.1,cook_minutes.eq.0)',
+        ];
 
-    case TimeBucket.gt60:
-      return const [
-        'cook_hours.gt.1',
-        'and(cook_hours.eq.1,cook_minutes.gt.0)',
-      ];
+      case TimeBucket.gt60:
+        return const [
+          'cook_hours.gt.1',
+          'and(cook_hours.eq.1,cook_minutes.gt.0)',
+        ];
+    }
   }
+
+  Future<bool> hasNextRecipesFiltered({
+    required Set<my.Category> categories,
+    required TimeBucket timeBucket,
+    required ChallengeLevel? difficulty,
+    required RecipeSort sort,
+    required int limit,
+    required int offset,
+  }) async {
+    // Wir fragen exakt 1 Element hinter der aktuellen Page an.
+    final nextOffset = offset + limit;
+
+    final res = await getRecipesFiltered(
+      categories: categories,
+      timeBucket: timeBucket,
+      difficulty: difficulty,
+      sort: sort,
+      limit: 1,
+      offset: nextOffset,
+    );
+
+    return res.isNotEmpty;
+  }
+  Future<int> countRecipesFiltered({
+    required Set<my.Category> categories,
+    required TimeBucket timeBucket,
+    ChallengeLevel? difficulty,
+  }) async {
+    try {
+      final orParts = <String>[];
+
+      if (categories.isNotEmpty) {
+        orParts.addAll(categories.map((c) => 'categories.cs.{${c.name}}'));
+      }
+
+      orParts.addAll(_timeTermsForBucket(timeBucket));
+
+      var q = supabase
+          .from('recipes')
+          .select('id'); // 👈 nur ID, minimal payload
+
+      if (difficulty != null) {
+        q = q.eq('challenge', difficulty.name);
+      }
+
+      if (orParts.isNotEmpty) {
+        q = q.or(orParts.join(','));
+      }
+
+      // 🔑 Trick:
+      // wir holen NUR das letzte Element
+      const probeSize = 1000;
+
+      final res = await q.range(0, probeSize - 1);
+
+      if ((res as List).length < probeSize) {
+        // weniger als probeSize => das ist die echte Anzahl
+        return res.length;
+      }
+
+      // sonst: wir iterieren blockweise weiter
+      var offset = probeSize;
+      var total = probeSize;
+
+      while (true) {
+        final next = await q.range(offset, offset + probeSize - 1);
+        final count = (next as List).length;
+
+        total += count;
+        if (count < probeSize) break;
+
+        offset += probeSize;
+      }
+
+      return total;
+    } catch (e) {
+      debugPrint('Error counting filtered recipes: $e');
+      return 0;
+    }
+  }
+
+
+
+
+
+
 }
 
-Future<bool> hasNextRecipesFiltered({
-  required Set<my.Category> categories,
-  required TimeBucket timeBucket,
-  required ChallengeLevel? difficulty,
-  required RecipeSort sort,
-  required int limit,
-  required int offset,
-}) async {
-  // Wir fragen exakt 1 Element hinter der aktuellen Page an.
-  final nextOffset = offset + limit;
 
-  final res = await getRecipesFiltered(
-    categories: categories,
-    timeBucket: timeBucket,
-    difficulty: difficulty,
-    sort: sort,
-    limit: 1,
-    offset: nextOffset,
-  );
-
-  return res.isNotEmpty;
-}
-
-
-
-
-
-}

@@ -28,8 +28,9 @@ class RecipeFilters extends ConsumerWidget {
           ? []
           : [
               BoxShadow(
-                blurRadius: 20,
-                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+                color: Colors.black.withValues(alpha: 0.03),
               )
             ],
     );
@@ -85,12 +86,14 @@ class RecipeFilters extends ConsumerWidget {
         ),
         const SizedBox(height: 14),
 
-        _SectionTitle('Schnell'),
+        _SectionTitle('Extras'),
         _CategoryList(
-          categories: my.Category.quickCategories,
+          categories: my.Category.extraCategories,
           selected: state.categories,
           onToggle: notifier.toggleCategory,
         ),
+const SizedBox(height: 18),
+
         const SizedBox(height: 18),
 
         _SectionTitle('Schwierigkeit'),
