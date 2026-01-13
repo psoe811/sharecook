@@ -59,15 +59,23 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
     });
   }
 
-    Future<void> _toggleFavorite() async {
+  bool _ensureLoggedIn() {
     final userId = ref.read(authProvider).value?.userId;
 
     if (userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Bitte einloggen')),
       );
-      return;
+      return false;
     }
+
+    return true;
+  }
+
+  Future<void> _toggleFavorite() async {
+    if (!_ensureLoggedIn()) return;
+    
+    final userId = ref.read(authProvider).value!.userId!;
 
     setState(() => loadingFavorite = true);
 
@@ -95,7 +103,6 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
       if (mounted) setState(() => loadingFavorite = false);
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +152,8 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                   IconButton(
                     icon: const Icon(Icons.calendar_month),
                     onPressed: () async {
+                      if (!_ensureLoggedIn()) return;
+                      
                       final selectedDate = await showDialog<DateTime>(
                         context: context,
                         builder: (_) => const AddToMealPlannerDialog(),

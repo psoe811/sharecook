@@ -40,23 +40,63 @@ class AppRoot extends ConsumerWidget {
           debugShowCheckedModeBanner: false,
           title: "ShareCook",
           theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(
-            seedColor: primaryOrange,
-            brightness: Brightness.light,
+            colorScheme: ColorScheme.light(
+            primary: primaryOrange,
+            onPrimary: Colors.white, 
+            secondary: Colors.blue, 
+            onSecondary: Colors.white,
+            surface: Colors.white,
+            onSurface: Colors.black,
+            error: primaryOrange,
+            onError: Colors.white,
+            outline: Colors.grey[300]!,
+            outlineVariant: Colors.grey[200]!,
+            surfaceContainerHighest: Colors.white,
+            surfaceTint: Colors.transparent, 
           ).copyWith(
             surface: Colors.white, 
             surfaceContainerHighest: Colors.white, 
           ),
-            scaffoldBackgroundColor: Colors.white,
-            checkboxTheme: CheckboxThemeData(
-            fillColor: WidgetStateProperty.all(Colors.white), 
-            checkColor: WidgetStateProperty.resolveWith((states) {
-              if (states.contains(WidgetState.selected)) {
-                return primaryOrange; 
-              }
-              return Colors.transparent;
-            }),
-            side: const BorderSide(width: 0),
+          textButtonTheme: TextButtonThemeData(
+            style: TextButton.styleFrom(
+              foregroundColor: primaryOrange, 
+            ),
+          ),
+          
+          elevatedButtonTheme: ElevatedButtonThemeData(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: primaryOrange, 
+              foregroundColor: Colors.white,
+            ),
+          ),
+          
+          outlinedButtonTheme: OutlinedButtonThemeData(
+            style: OutlinedButton.styleFrom(
+              foregroundColor:  Colors.black, 
+              side: BorderSide(color: primaryOrange), 
+            ),
+          ),
+          inputDecorationTheme: InputDecorationTheme(
+            border: const OutlineInputBorder(
+              borderSide: BorderSide(color: Colors.grey),
+            ),
+            enabledBorder: const OutlineInputBorder(
+              borderSide: BorderSide(color: Colors.grey),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: primaryOrange),
+            ),
+          ),
+          scaffoldBackgroundColor: Colors.white,
+          checkboxTheme: CheckboxThemeData(
+          fillColor: WidgetStateProperty.all(Colors.white), 
+          checkColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return primaryOrange; 
+            }
+            return Colors.transparent;
+          }),
+          side: const BorderSide(width: 0),
           ),
           ),
           
