@@ -1,0 +1,462 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../models/recipe.dart';
+import '../services/recipe_service.dart';
+
+import '../../../shared/widgets/app_navigation/responsive_nav.dart';
+import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
+
+import '../state/recipe_filter_state.dart';
+import '../widgets/recipe_filters.dart';
+import '../widgets/recipe_pagination.dart';
+
+import '../../homepage/widgets/recipe_card.dart' as home;
+
+final _recipeServiceProvider = Provider<RecipeService>((ref) => RecipeService());
+
+// lädt eine "Seite" anhand Filterstate (server-side)
+final recipesPageProvider = FutureProvider.autoDispose<List<Recipe>>((ref) async {
+  final filters = ref.watch(recipeFilterProvider);
+  final service = ref.watch(_recipeServiceProvider);
+
+  final offset = (filters.page - 1) * filters.pageSize;
+
+  return service.getRecipesFiltered(
+    categories: filters.categories,
+    timeBucket: filters.timeBucket,
+    difficulty: filters.difficulty,
+    sort: filters.sort,
+    limit: filters.pageSize,
+    offset: offset,
+  );
+});
+
+final hasNextProvider = FutureProvider.autoDispose<bool>((ref) async {
+  final filters = ref.watch(recipeFilterProvider);
+  final service = ref.watch(_recipeServiceProvider);
+
+  final offset = (filters.page - 1) * filters.pageSize;
+
+  return service.hasNextRecipesFiltered(
+    categories: filters.categories,
+    timeBucket: filters.timeBucket,
+    difficulty: filters.difficulty,
+    sort: filters.sort,
+    limit: filters.pageSize,
+    offset: offset,
+  );
+});
+
+final recipesCountProvider = FutureProvider.autoDispose<int>((ref) async {
+  final filters = ref.watch(recipeFilterProvider);
+  final service = ref.watch(_recipeServiceProvider);
+
+  return service.countRecipesFiltered(
+    categories: filters.categories,
+    timeBucket: filters.timeBucket,
+    difficulty: filters.difficulty,
+  );
+});
+
+final recipeScrollControllerProvider =
+    Provider.autoDispose<ScrollController>((ref) {
+  final c = ScrollController();
+  ref.onDispose(c.dispose);
+  return c;
+});
+
+
+
+class RecipePage extends ConsumerWidget {
+  const RecipePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final nav = ResponsiveNav.build(
+      context,
+      ref,
+      "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
+      null,
+    );
+
+  
+    final body = const _RecipePageBody();
+
+    if (nav.isDesktop) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: Column(
+          children: [
+            nav.widget,
+            Expanded(child: body),
+          ],
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: nav.widget as PreferredSizeWidget,
+      drawer: const MobileDrawer(),
+      body: body,
+    );
+  }
+}
+
+class _RecipePageBody extends ConsumerWidget {
+  const _RecipePageBody();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scrollController = ref.watch(recipeScrollControllerProvider);
+    final filters = ref.watch(recipeFilterProvider);
+
+    // ✅ Listener: wenn Filter/Page/Sort geändert -> nach oben scrollen
+    ref.listen<RecipeFilterState>(recipeFilterProvider, (prev, next) {
+      if (prev == null) return;
+
+      final changed =
+          prev.categories != next.categories ||
+          prev.timeBucket != next.timeBucket ||
+          prev.difficulty != next.difficulty ||
+          prev.sort != next.sort ||
+          prev.page != next.page;
+
+      if (!changed) return;
+      if (!scrollController.hasClients) return;
+
+      scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
+
+    final asyncRecipes = ref.watch(recipesPageProvider);
+
+    final width = MediaQuery.of(context).size.width;
+    final isDesktop = width >= 900;
+    final crossAxisCount = width >= 1100 ? 3 : width >= 700 ? 2 : 1;
+
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1400),
+        child: SingleChildScrollView(
+          controller: scrollController,
+          padding: const EdgeInsets.fromLTRB(32, 24, 32, 24),
+          child: isDesktop
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 320,
+                      child: RecipeFilters(scrollable: false),
+                    ),
+                    const SizedBox(width: 28),
+                    Expanded(
+                      child: _ResultsArea(
+                        filters: filters,
+                        asyncRecipes: asyncRecipes,
+                        crossAxisCount: crossAxisCount,
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const RecipeFilters(isMobile: true, scrollable: true),
+                    const SizedBox(height: 16),
+                    _ResultsArea(
+                      filters: filters,
+                      asyncRecipes: asyncRecipes,
+                      crossAxisCount: crossAxisCount,
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ResultsArea extends ConsumerWidget {
+  final RecipeFilterState filters;
+  final AsyncValue<List<Recipe>> asyncRecipes;
+  final int crossAxisCount;
+
+  const _ResultsArea({
+    required this.filters,
+    required this.asyncRecipes,
+    required this.crossAxisCount,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final countAsync = ref.watch(recipesCountProvider);
+
+    // 🔧 Feinjustierung: Titel/Treffer etwas weiter rechts
+    const leftPad = 18.0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // =========================
+        // HEADER
+        // =========================
+        Padding(
+          padding: const EdgeInsets.only(left: leftPad),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  // Titel
+                  Text(
+                    'Rezeptewelt durchsuchen',
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.w900,
+                        ),
+                  ),
+                  const Spacer(),
+
+                  // Sortierung rechts
+                  DropdownButton<RecipeSort>(
+                    value: filters.sort,
+                    onChanged: (v) {
+                      if (v == null) return;
+                      ref.read(recipeFilterProvider.notifier).setSort(v);
+                    },
+                    items: const [
+                      DropdownMenuItem(
+                        value: RecipeSort.newest,
+                        child: Text('Neueste'),
+                      ),
+                      DropdownMenuItem(
+                        value: RecipeSort.fastest,
+                        child: Text('Schnellste'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 6),
+
+              // Treffer-Anzeige unter dem Titel
+              countAsync.when(
+                loading: () => Text(
+                  '… Treffer',
+                  style: TextStyle(
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                error: (_, __) => const SizedBox.shrink(),
+                data: (count) => Text(
+                  count == 1 ? '1 Treffer' : '$count Treffer',
+                  style: TextStyle(
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 12),
+        Divider(color: Colors.grey.shade300),
+        const SizedBox(height: 14),
+
+        // =========================
+        // CONTENT
+        // =========================
+        asyncRecipes.when(
+          loading: () {
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: filters.pageSize,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                crossAxisSpacing: 26,
+                mainAxisSpacing: 26,
+                childAspectRatio: 0.85,
+              ),
+              itemBuilder: (context, index) => const _RecipeSkeletonCard(),
+            );
+          },
+          error: (e, _) => Padding(
+            padding: const EdgeInsets.only(top: 40),
+            child: Center(child: Text('Fehler: $e')),
+          ),
+          data: (recipes) {
+            if (recipes.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.only(top: 40),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Column(
+                      children: [
+                        Icon(Icons.search_off,
+                            size: 64, color: Colors.grey.shade500),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Keine Rezepte gefunden',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Versuch andere Filter oder setze alles zurück.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.grey.shade700),
+                        ),
+                        const SizedBox(height: 16),
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            ref.read(recipeFilterProvider.notifier).resetAll();
+                          },
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Filter zurücksetzen'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
+
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: recipes.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                crossAxisSpacing: 26,
+                mainAxisSpacing: 26,
+                childAspectRatio: 0.85,
+              ),
+              itemBuilder: (context, index) {
+                final r = recipes[index];
+                return home.RecipeCard(
+                  recipe: r,
+                  onTap: () {
+                    Navigator.pushNamed(
+                      context,
+                      '/recipe-detail',
+                      arguments: r.id,
+                    );
+                  },
+                );
+              },
+            );
+          },
+        ),
+
+        const SizedBox(height: 18),
+
+        // =========================
+        // PAGINATION
+        // =========================
+        Builder(
+          builder: (context) {
+            final pageSize = filters.pageSize;
+
+            final recipes = asyncRecipes.maybeWhen(
+              data: (r) => r,
+              orElse: () => const <Recipe>[],
+            );
+
+            final canPrev = filters.page > 1;
+            final canNext = recipes.length == pageSize;
+
+            return RecipePagination(
+              page: filters.page,
+              canNext: canNext,
+              onPrev: canPrev
+                  ? () => ref
+                      .read(recipeFilterProvider.notifier)
+                      .setPage(filters.page - 1)
+                  : null,
+              onNext: canNext
+                  ? () => ref
+                      .read(recipeFilterProvider.notifier)
+                      .setPage(filters.page + 1)
+                  : null,
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _RecipeSkeletonCard extends StatelessWidget {
+  const _RecipeSkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Bild-Platzhalter
+        ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: AspectRatio(
+            aspectRatio: 16 / 10,
+            child: Container(
+              color: Colors.grey.shade300,
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+
+        // Sterne-Platzhalter
+        Row(
+          children: List.generate(
+            5,
+            (_) => Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+
+        // Titel-Platzhalter
+        Container(
+          height: 14,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.grey.shade300,
+            borderRadius: BorderRadius.circular(6),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Container(
+          height: 14,
+          width: 160,
+          decoration: BoxDecoration(
+            color: Colors.grey.shade300,
+            borderRadius: BorderRadius.circular(6),
+          ),
+        ),
+      ],
+    );
+  }
+}
+

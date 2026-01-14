@@ -114,34 +114,67 @@ enum Category {
     );
   }
 
-  /// Getters by type
-  static const _dietTypes = {vegan, vegetarian};
+    /// Getters by type
+
+  // =========================
+  // Ernährung
+  // =========================
+  static const _dietTypes = {
+    vegan,
+    vegetarian,
+    meat,
+  };
   bool get isDietType => _dietTypes.contains(this);
 
-  static const _mealTypes = {breakfast, smoothies, salad, soups, desserts};
+  // =========================
+  // Mahlzeit
+  // =========================
+  static const _mealTypes = {
+    breakfast,
+    soups,
+    salad,
+    smoothies,
+    pancakes,
+  };
   bool get isMealType => _mealTypes.contains(this);
 
+  // =========================
+  // Hauptgerichte
+  // =========================
   static const _mainDishes = {
     pasta,
     pizza,
     burgers,
     ramen,
-    meat,
     chicken,
-    seafood
+    seafood,
+    sandwiches,
   };
   bool get isMainDish => _mainDishes.contains(this);
 
-  static const _quickCategories = {quickRecipes, sandwiches, smoothies, salad};
-  bool get isQuick => _quickCategories.contains(this);
-
-  static const _desserts = {cakes, pastries, desserts, waffles};
+  // =========================
+  // Süßes
+  // =========================
+  static const _desserts = {
+    cakes,
+    pastries,
+    desserts,
+    waffles,
+  };
   bool get isDessert => _desserts.contains(this);
 
-  static const _breakfast = {breakfast, pancakes, smoothies};
-  bool get isBreakfast => _breakfast.contains(this);
+  // =========================
+  // Extras / Sonstiges
+  // =========================
+  static const _extras = {
+    quickRecipes,
+    dips,
+  };
+  bool get isExtra => _extras.contains(this);
 
-  // Filters for UI
+  // =========================
+  // Listen für UI / Filter
+  // =========================
   static List<Category> get dietCategories =>
       Category.values.where((c) => c.isDietType).toList();
 
@@ -151,17 +184,14 @@ enum Category {
   static List<Category> get mainDishCategories =>
       Category.values.where((c) => c.isMainDish).toList();
 
-  static List<Category> get quickCategories =>
-      Category.values.where((c) => c.isQuick).toList();
-
-  static List<Category> get allCategories => Category.values;
-
   static List<Category> get dessertCategories =>
       Category.values.where((c) => c.isDessert).toList();
 
-  static List<Category> get breakfastCategories =>
-      Category.values.where((c) => c.isBreakfast).toList();
+  static List<Category> get extraCategories =>
+      Category.values.where((c) => c.isExtra).toList();
 
-  @override
-  String toString() => displayName;
+  // =========================
+  // ALLE Kategorien (für CategoriesPage)
+  // =========================
+  static List<Category> get allCategories => Category.values;
 }

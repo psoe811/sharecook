@@ -19,7 +19,7 @@ class MobileDrawer extends StatelessWidget {
           ),
 
           _DrawerItem("Homepage", route: '/home'),
-          _DrawerItem("Rezepte", route: '/recipes'),
+          _DrawerItem("Rezepte entdecken", route: '/recipes'),
           _DrawerItem("Kategorien", route: '/categories'),
           _DrawerItem("Merkliste", route: '/favorites'),
           _DrawerItem("Wochenplaner", route: '/meal-planner'),

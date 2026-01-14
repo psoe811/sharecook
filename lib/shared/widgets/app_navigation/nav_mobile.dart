@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../widgets/app_navigation/profile_menu.dart';
+import 'nav_search_dialog.dart';
 
 class MobileNav extends StatelessWidget implements PreferredSizeWidget {
   final String logoUrl;
@@ -40,10 +41,24 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
           // search
           IconButton(
             icon: const Icon(Icons.search, color: Colors.black),
-            onPressed: () {
-              // TODO: search
+            onPressed: () async {
+              final query = await openNavSearchDialog(
+                context,
+                topOffset: 70, // AppBar ist ~60 hoch, bisschen Abstand
+                width: 420,
+              );
+
+              final q = (query ?? '').trim();
+              if (q.isEmpty) return;
+
+              Navigator.pushNamed(
+                context,
+                '/recipes/search',
+                arguments: q,
+              );
             },
           ),
+
 
           // avatar (öffnet Login)
           const ProfileMenu(),

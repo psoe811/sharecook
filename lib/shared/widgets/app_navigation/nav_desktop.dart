@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../constants.dart';
 import '../../widgets/app_navigation/profile_menu.dart';
+import 'nav_search_dialog.dart';
 
 class DesktopNav extends StatelessWidget {
   final String? logoUrl;
@@ -48,29 +49,47 @@ class DesktopNav extends StatelessWidget {
 
           const SizedBox(width: 40),
 
-          // main menu
+          // ✅ main menu (verhindert Overflow bei kleineren Breiten)
           Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: const [
-                _MenuItem("Homepage", route: '/home'),
-                _MenuItem("Rezepte entdecken", route: '/recipes'),
-                _MenuItem("Kategorien", route: '/categories'),
-                _MenuItem("Merkliste", route: '/favorites'),
-                _MenuItem("Wochenplaner", route: '/meal-planner'),
-                _MenuItem("Einkaufsliste", route: '/shopping-list'),
-                _MenuItem("Meine Rezepte", route: '/my-recipes'),
-              ],
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: const [
+                  _MenuItem("Homepage", route: '/home'),
+                  _MenuItem("Rezepte entdecken", route: '/recipes'),
+                  _MenuItem("Kategorien", route: '/categories'),
+                  _MenuItem("Merkliste", route: '/favorites'),
+                  _MenuItem("Wochenplaner", route: '/meal-planner'),
+                  _MenuItem("Einkaufsliste", route: '/shopping-list'),
+                  _MenuItem("Meine Rezepte", route: '/my-recipes'),
+                ],
+              ),
             ),
           ),
 
           // search icon
           IconButton(
             icon: const Icon(Icons.search, size: 28),
-            onPressed: () {
-              // TODO: search
+            onPressed: () async {
+              final query = await openNavSearchDialog(
+                context,
+                topOffset: 110,
+                width: 650,
+              );
+
+              final q = (query ?? '').trim();
+              if (q.isEmpty) return;
+
+              Navigator.pushNamed(
+                context,
+                '/recipes/search',
+                arguments: q,
+              );
             },
           ),
+
           const SizedBox(width: 16),
 
           // user avatar
