@@ -30,8 +30,10 @@ class RecipeCreateState {
   final String? ingredientsError;
   final String? stepsError;
   final String? categoriesError;
+  final Recipe? originalRecipe;
 
   RecipeCreateState({
+    this.originalRecipe,
     this.isLoading = false,
     this.title = "",
     this.serves = 4,
@@ -52,6 +54,7 @@ class RecipeCreateState {
   });
 
   RecipeCreateState copyWith({
+    Recipe? originalRecipe,
     bool? isLoading,
     String? title,
     int? serves,
@@ -71,6 +74,7 @@ class RecipeCreateState {
     String? categoriesError,
   }) {
     return RecipeCreateState(
+      originalRecipe: originalRecipe ?? this.originalRecipe,
       isLoading: isLoading ?? this.isLoading,
       title: title ?? this.title,
       serves: serves ?? this.serves,
@@ -189,10 +193,17 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
   void setLocalImages(List<XFile> files) =>
       state = state.copyWith(localImages: files);
 
+  bool get ingredientsChanged {
+    final original = state.originalRecipe;
+    if (original == null) return true;
+
+    return !listEquals(original.ingredients, state.ingredients);
+  }
 
   // Loads an existing recipe into a state for editing
   void loadRecipeForEditing(Recipe recipe) {
     state = state.copyWith(
+      originalRecipe: recipe,
       isLoading: false,
       title: recipe.name,
       serves: recipe.serves,
@@ -211,6 +222,24 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
       categoriesError: null,
     );
   }
+
+  bool get hasChanges {
+    final original = state.originalRecipe;
+    if (original == null) return true; // create mode
+
+    return original.name != state.title ||
+        original.serves != state.serves ||
+        original.challenge != state.difficulty ||
+        original.cookHours != state.hours ||
+        original.cookMinutes != state.minutes ||
+        !listEquals(original.ingredients, state.ingredients) ||
+        !listEquals(original.steps, state.steps) ||
+        !listEquals(original.imageUrls, state.imageUrls) ||
+        !listEquals(original.categories, state.categories) ||
+        (original.authorComment ?? '') != (state.authorComment ?? '') ||
+        state.localImages.isNotEmpty;
+  }
+
 
   Future<bool> saveRecipe(String authorId, RecipeService api) async {
     state = state.copyWith(isLoading: true, isSaving: true);
@@ -260,6 +289,10 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
     String authorId,
     RecipeService api,
   ) async {
+    if (!hasChanges) {
+      debugPrint('No changes detected, skipping update');
+      return true;
+    }
     state = state.copyWith(isLoading: true, isSaving: true);
 
     try {
@@ -289,7 +322,9 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
         imageUrls: finalImageUrls,
         authorComment: state.authorComment,
         categories: state.categories,
-        
+        nutrition: ingredientsChanged
+        ? null 
+        : existingRecipe.nutrition,
       );
 
       // Save the updated recipe
@@ -316,8 +351,6 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
       return await saveRecipe(authorId, api);
     }
   }
-
-  
 
   // Checks if there are unsaved changes
   bool get hasUnsavedChanges {

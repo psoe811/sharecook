@@ -8,11 +8,15 @@ class RecipeNutritionTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final n = recipe.nutrition;
+
+    if (n == null) {
+      return const SizedBox.shrink(); 
+    }
     const Color greyBackground = Color(0xFFF4F4F4);
     const Color dividerColor = Color(0xFFE0E0E0);
 
-    final n = recipe.nutrition;
-    final portion = recipe.serves.toDouble();
+    final portion = recipe.serves > 0 ? recipe.serves.toDouble() : 1.0;
 
     // conversion to per serving
     final energy = n.energy / portion;

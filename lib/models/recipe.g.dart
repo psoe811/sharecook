@@ -21,7 +21,9 @@ Recipe _$RecipeFromJson(Map<String, dynamic> json) => Recipe(
   imageUrls: (json['image_urls'] as List<dynamic>)
       .map((e) => e as String)
       .toList(),
-  nutrition: Nutrition.fromJson(json['nutrition'] as Map<String, dynamic>),
+  nutrition: json['nutrition'] == null
+      ? null
+      : Nutrition.fromJson(json['nutrition'] as Map<String, dynamic>),
   authorComment: json['author_comment'] as String?,
   categories: Recipe._categoriesFromJson(json['categories'] as List),
   rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
