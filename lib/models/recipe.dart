@@ -33,7 +33,7 @@ class Recipe {
   final List<String> steps;
   @JsonKey(name: 'image_urls')
   final List<String> imageUrls;
-  final Nutrition nutrition;
+  final Nutrition? nutrition;
   @JsonKey(name: 'author_comment')
   final String? authorComment;
   @JsonKey(fromJson: _categoriesFromJson, toJson: _categoriesToJson)
@@ -61,7 +61,7 @@ class Recipe {
     required this.ingredients,
     required this.steps,
     required this.imageUrls,
-    required this.nutrition,
+    this.nutrition,
     this.authorComment,
     required this.categories,
     required this.rating,

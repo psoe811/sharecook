@@ -59,8 +59,8 @@ class RecipeService {
   // update Recipe 
   Future<void> updateRecipe(Recipe recipe) async {
     try {
-      final Nutrition updatedNutrition =
-          await nutritionService.calculateTotalNutrition(recipe.ingredients);
+      final Nutrition nutrition = recipe.nutrition ??
+        await nutritionService.calculateTotalNutrition(recipe.ingredients);
 
       await supabase.from('recipes').update({
         'name': recipe.name,
@@ -74,18 +74,15 @@ class RecipeService {
         'image_urls': recipe.imageUrls,
         'author_comment': recipe.authorComment,
         'categories': recipe.categories.map((c) => c.toJson()).toList(),
-        'nutrition': updatedNutrition.toJson(),
+        'nutrition': nutrition.toJson(),
         'updated_at': DateTime.now().toIso8601String(),
       }).eq('id', recipe.id);
 
-      debugPrint('Updated recipe: ${recipe.id}');
-      
     } catch (e) {
       debugPrint('Error updating recipe: $e');
       rethrow;
     }
   }
-
   
   // Get single recipe 
   Future<Recipe?> getRecipeById(String id) async {
@@ -98,7 +95,6 @@ class RecipeService {
       return null;
     }
   }
-
  
   // get recipe of user 
   Future<List<Recipe>> getRecipesByUser({
@@ -123,9 +119,7 @@ class RecipeService {
     }
   }
 
-  // -------------------------
-  // DELETE RECIPE
-  // -------------------------
+  // Delete recipe
   Future<void> deleteRecipe(String id) async {
     try {
       await supabase.from('recipes').delete().eq('id', id);
@@ -152,7 +146,6 @@ class RecipeService {
       );
 
       final url = bucket.getPublicUrl(fileName);
-      debugPrint('Uploaded image: $url');
       
       return url;
     } catch (e) {

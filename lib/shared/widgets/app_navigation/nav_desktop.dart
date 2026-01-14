@@ -54,7 +54,7 @@ class DesktopNav extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.start,
               children: const [
                 _MenuItem("Homepage", route: '/home'),
-                _MenuItem("Rezepte", route: '/recipes'),
+                _MenuItem("Rezepte entdecken", route: '/recipes'),
                 _MenuItem("Kategorien", route: '/categories'),
                 _MenuItem("Merkliste", route: '/favorites'),
                 _MenuItem("Wochenplaner", route: '/meal-planner'),
@@ -90,7 +90,7 @@ class _MenuItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       child: TextButton(
         onPressed: () {
           Navigator.pushReplacementNamed(context, route);
