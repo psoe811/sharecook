@@ -214,6 +214,49 @@ class RecipeService {
     return list.map((e) => Recipe.fromJson(e as Map<String, dynamic>)).toList();
   }
 
+  // Top-Rezepte (nach Rating)
+Future<List<Recipe>> getTopRatedRecipes({int limit = 10}) async {
+  try {
+    final res = await supabase
+        .from('recipes')
+        .select()
+        .order('rating', ascending: false)
+        .order('created_at', ascending: false)
+        .limit(limit);
+
+    return (res as List)
+        .map((e) => Recipe.fromJson(e as Map<String, dynamic>))
+        .toList();
+  } catch (e) {
+    debugPrint('Error fetching top rated recipes: $e');
+    return [];
+  }
+}
+
+// Schnell & einfach: <= 30 min und easy+medium
+Future<List<Recipe>> getQuickAndEasyRecipes({int limit = 4}) async {
+  try {
+    // PostgREST filter: cook_hours == 0 AND cook_minutes <= 30
+    // + challenge IN (easy, medium)
+    final res = await supabase
+        .from('recipes')
+        .select()
+        .eq('cook_hours', 0)
+        .lte('cook_minutes', 30)
+        .inFilter('challenge', ['easy', 'medium'])
+        .order('created_at', ascending: false)
+        .limit(limit);
+
+    return (res as List)
+        .map((e) => Recipe.fromJson(e as Map<String, dynamic>))
+        .toList();
+  } catch (e) {
+    debugPrint('Error fetching quick & easy recipes: $e');
+    return [];
+  }
+}
+
+
   // get recipes by category
   Future<List<Recipe>> getRecipesByCategory({
     required my.Category category,

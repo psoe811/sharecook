@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sharecook/models/recipe.dart';
 
-
-
 class RecipeCard extends StatelessWidget {
   final Recipe recipe;
   final VoidCallback? onTap;
@@ -15,54 +13,66 @@ class RecipeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = recipe.name.trim().isEmpty ? 'Unbenanntes Rezept' : recipe.name.trim();
-    final imageUrl = recipe.imageUrls.isNotEmpty ? recipe.imageUrls.first.trim() : null;
+    final title =
+        recipe.name.trim().isEmpty ? 'Unbenanntes Rezept' : recipe.name.trim();
+    final imageUrl =
+        recipe.imageUrls.isNotEmpty ? recipe.imageUrls.first.trim() : null;
     final rating = recipe.rating.isNaN ? 0.0 : recipe.rating.clamp(0.0, 5.0);
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: AspectRatio(
-              aspectRatio: 16 / 10,
-              child: imageUrl == null || imageUrl.isEmpty
-                  ? Container(
+    // ✅ nur das soll klickbar sein:
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: AspectRatio(
+            aspectRatio: 16 / 10,
+            child: imageUrl == null || imageUrl.isEmpty
+                ? Container(
+                    color: Colors.grey.shade300,
+                    child: const Center(child: Icon(Icons.image, size: 32)),
+                  )
+                : Image.network(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
                       color: Colors.grey.shade300,
-                      child: const Center(child: Icon(Icons.image, size: 32)),
-                    )
-                  : Image.network(
-                      imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: Colors.grey.shade300,
-                        child: const Center(child: Icon(Icons.broken_image)),
-                      ),
+                      child: const Center(child: Icon(Icons.broken_image)),
                     ),
-            ),
+                  ),
           ),
-          const SizedBox(height: 10),
-          _RatingStars(rating: rating),
-          const SizedBox(height: 6),
-          Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-          ),
-        ],
+        ),
+        const SizedBox(height: 10),
+        _RatingStars(rating: rating),
+        const SizedBox(height: 6),
+        Text(
+          title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+        ),
+      ],
+    );
+
+    return Align(
+      alignment: Alignment.topLeft, // ✅ verhindert „auf volle Zellenhöhe strecken“
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: content,
+        ),
       ),
     );
   }
 }
 
 class _RatingStars extends StatelessWidget {
-  final double rating; // 0..5
+  final double rating;
   const _RatingStars({required this.rating});
 
   @override

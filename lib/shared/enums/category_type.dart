@@ -98,6 +98,17 @@ enum Category {
     return descriptions[this] ?? 'Entdecken Sie unsere köstliche Auswahl an Rezepten dieser Kategorie.';
   }
 
+    /// Bild für runde Kategorie-Icons (Homepage / Categories)
+  String get imageUrl {
+    return 'https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/category-icons/$name.png';
+  }
+
+  /// Header-Bild (du nutzt das schon in CategoryRecipesPage)
+  String get headerImageUrl {
+    return 'https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/category-headers/$name.png';
+  }
+
+
   /// JSON serialization
   String toJson() => name;
 
