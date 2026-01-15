@@ -109,7 +109,7 @@ class _MenuItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
       child: TextButton(
         onPressed: () {
           Navigator.pushReplacementNamed(context, route);

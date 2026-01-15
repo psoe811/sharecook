@@ -83,22 +83,12 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
         // Fill in the form with recipe data
         _titleController.text = recipe.name;
         _commentController.text = recipe.authorComment ?? '';
+
+        final notifier = ref.read(recipeCreateProvider.notifier);
         
         // Update the status of the provider with the recipe data
-        final notifier = ref.read(recipeCreateProvider.notifier);
         notifier.reset(); // Reset the current state
-        
-        // We set the values   from the recipe
-        notifier.setTitle(recipe.name);
-        notifier.setServes(recipe.serves);
-        notifier.setDifficulty(recipe.challenge);
-        notifier.setHours(recipe.cookHours);
-        notifier.setMinutes(recipe.cookMinutes);
-        notifier.setIngredients(recipe.ingredients);
-        notifier.setSteps(recipe.steps);
-        notifier.setCategories(recipe.categories);
-        notifier.setImages(recipe.imageUrls);
-        notifier.setAuthorComment(recipe.authorComment ?? '');
+        notifier.loadRecipeForEditing(recipe);
         }
     } catch (e) {
       debugPrint('Error loading recipe for edit: $e');
@@ -130,7 +120,15 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
 
   Future<void> _saveOrUpdateRecipe() async {
     _titleFocusNode.unfocus();
-    
+
+    final notifier = ref.read(recipeCreateProvider.notifier);
+    final state = ref.read(recipeCreateProvider);
+    final auth = ref.read(authProvider).value;
+
+    if (_isEditMode && state.originalRecipe != null && !notifier.hasChanges) {
+      Navigator.pop(context);
+      return;
+    }
     if (!_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -139,10 +137,6 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
       );
       return;
     }
-
-    final notifier = ref.read(recipeCreateProvider.notifier);
-    final state = ref.read(recipeCreateProvider);
-    final auth = ref.read(authProvider).value;
 
     // Updating title and comment from controllers
     notifier.setTitle(_titleController.text);
@@ -181,7 +175,7 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
     }
 
     if (!context.mounted) return;
-
+    
     if (ok == true) {
       notifier.reset();
 

@@ -103,7 +103,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
                         value: u,
                         child: Text(
                           u.abbreviation,
-                          style: const TextStyle(fontSize: 14),
+                          style: const TextStyle(fontSize: 14, color: Colors.black),
                         ),
                       ))
                   .toList(),
@@ -239,7 +239,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
                         icon: const Icon(Icons.delete, size: 20),
                         onPressed: () => _deleteIngredient(i),
                       ),
-                      const Icon(Icons.drag_handle, size: 20),
+                      const Icon(Icons.drag_handle),
                     ],
                   ),
                 ),
