@@ -10,6 +10,7 @@ import 'package:sharecook/shared/widgets/app_navigation/mobile_drawer.dart';
 import 'package:sharecook/shared/enums/category_type.dart' as my;
 import 'package:sharecook/features/categories/pages/category_recipes_page.dart';
 import 'package:sharecook/features/categories/pages/categories_page.dart';
+import 'dart:math' as math;
 
 import 'package:sharecook/features/recipes/pages/recipe_detail_page.dart';
 
@@ -105,10 +106,12 @@ class _HomePageContent extends StatelessWidget {
                 // ✅ TOP (rating desc)
                 Text(
                   'Top-Rezepte diese Woche',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
+                  ),
                 ),
+
                 const SizedBox(height: 16),
                 _TopRecipesSection(isDesktop: isDesktop),
 
@@ -116,10 +119,11 @@ class _HomePageContent extends StatelessWidget {
 
                 // ✅ QUICK & EASY (≤30 min, easy+medium)
                 Text(
-                  'Schnell & einfach (≤ 30 min)',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  'Schnell & einfach (≤ 30min)',
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 const _QuickAndEasyGrid(),
@@ -129,22 +133,24 @@ class _HomePageContent extends StatelessWidget {
                 // ✅ Kategorien (kannst du später noch hübscher machen)
                 Text(
                   'Beliebte Kategorien',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 const _PopularCategoriesSection(),
 
 
-                const SizedBox(height: 32),
+                const SizedBox(height: 80),
 
                 // ✅ FRISCHE + Mehr laden (Variante A)
                 Text(
-                  'Frische Rezepte',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  'Neueste Rezepte',
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.5,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 const _FreshRecipesSection(),
@@ -308,7 +314,15 @@ class _FreshRecipesSection extends StatefulWidget {
 
 class _FreshRecipesSectionState extends State<_FreshRecipesSection> {
   late Future<List<Recipe>> _futurePool;
-  int _shown = 4;
+
+  static const int _collapsedCount = 4;   // normal
+  static const int _expandedCount = 12;   // nach "Mehr laden"
+
+  int _shown = _collapsedCount;
+
+  // Keys, damit wir sauber im äußeren ScrollView scrollen können
+  final GlobalKey _sectionTopKey = GlobalKey();
+  final GlobalKey _bottomButtonKey = GlobalKey();
 
   @override
   void initState() {
@@ -316,9 +330,39 @@ class _FreshRecipesSectionState extends State<_FreshRecipesSection> {
     _futurePool = RecipeService().getAllRecipes(limit: 20, offset: 0);
   }
 
-  void _loadMore(int max) {
-    setState(() {
-      _shown = (_shown + 4).clamp(0, max);
+  Future<void> _expand(int max) async {
+    final target = math.min(_expandedCount, max);
+
+    setState(() => _shown = target);
+
+    // nach dem Rebuild zum Button / unteren Rand scrollen
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final ctx = _bottomButtonKey.currentContext;
+      if (ctx == null) return;
+
+      await Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 1100),
+        curve: Curves.easeOutCubic,
+        alignment: 0.15, // Button etwas "über" dem unteren Rand
+      );
+    });
+  }
+
+  Future<void> _collapse() async {
+    setState(() => _shown = _collapsedCount);
+
+    // optional: zurück zum Anfang der Section scrollen (wirkt sauberer)
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final ctx = _sectionTopKey.currentContext;
+      if (ctx == null) return;
+
+      await Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 550),
+        curve: Curves.easeOutCubic,
+        alignment: 0.0,
+      );
     });
   }
 
@@ -330,6 +374,8 @@ class _FreshRecipesSectionState extends State<_FreshRecipesSection> {
         : width >= 800
             ? 3
             : 2;
+
+    const cardHeight = 360.0;
 
     return FutureBuilder<List<Recipe>>(
       future: _futurePool,
@@ -356,12 +402,15 @@ class _FreshRecipesSectionState extends State<_FreshRecipesSection> {
           );
         }
 
-        final visible = pool.take(_shown).toList();
-        final canLoadMore = _shown < pool.length;
+        final max = pool.length;
+        final shownSafe = _shown.clamp(0, max);
+        final visible = pool.take(shownSafe).toList();
 
-        const cardHeight = 360.0;
+        final canExpand = shownSafe < math.min(_expandedCount, max);
+        final isExpanded = shownSafe >= math.min(_expandedCount, max);
 
         return Column(
+          key: _sectionTopKey, // Anchor für "hochscrollen"
           children: [
             GridView.builder(
               shrinkWrap: true,
@@ -387,12 +436,25 @@ class _FreshRecipesSectionState extends State<_FreshRecipesSection> {
                 );
               },
             ),
+
             const SizedBox(height: 20),
-            if (canLoadMore)
-              OutlinedButton(
-                onPressed: () => _loadMore(pool.length),
-                child: const Text('Mehr laden'),
-              ),
+
+            // Anchor für "nach unten scrollen"
+            Align(
+              key: _bottomButtonKey,
+              alignment: Alignment.center,
+              child: canExpand
+                  ? OutlinedButton(
+                      onPressed: () => _expand(max),
+                      child: const Text('Mehr laden'),
+                    )
+                  : (isExpanded
+                      ? OutlinedButton(
+                          onPressed: _collapse,
+                          child: const Text('Weniger anzeigen'),
+                        )
+                      : const SizedBox.shrink()),
+            ),
           ],
         );
       },
@@ -533,7 +595,7 @@ class _HeroSection extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(flex: 3, child: heroImage),
+            Expanded(flex: 5, child: heroImage),
             Expanded(flex: 2, child: infoCard),
           ],
         ),
@@ -681,23 +743,53 @@ class _RecipeGrid extends StatelessWidget {
 }
 
 class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({required this.label});
+  final my.Category category;
+  final bool isDesktop;
 
-  final String label;
+  const _CategoryChip({
+    required this.category,
+    required this.isDesktop,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CircleAvatar(
-          radius: 32,
-          backgroundColor: Colors.grey.shade300,
-          child: const Icon(Icons.fastfood),
-        ),
-        const SizedBox(height: 4),
-        Text(label),
-      ],
+    final double size = isDesktop ? 64 : 56; // klein wie Homepage
+    final url = category.headerImageUrl; // ✅ exakt wie Category Page (bucket existiert)
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => CategoryRecipesPage(category: category),
+          ),
+        );
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: size,
+            height: size,
+            child: ClipOval(
+              child: Image.network(
+                url,
+                fit: BoxFit.cover,
+                alignment: Alignment.center,
+                errorBuilder: (_, __, ___) => Container(
+                  color: Colors.grey.shade300,
+                  child: const Icon(Icons.image_not_supported),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            category.displayName,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -777,6 +869,7 @@ class _PopularCategoriesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -785,17 +878,19 @@ class _PopularCategoriesSection extends StatelessWidget {
           runSpacing: 24,
           children: _popular.map((cat) {
             return _CategoryCircle(
-              label: cat.displayName,
-              imageUrl: cat.imageUrl, // ✅ aus Enum
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => CategoryRecipesPage(category: cat), // ✅ richtig
-                  ),
-                );
-              },
-            );
+  label: cat.displayName,
+  imageUrl: cat.iconImageUrl, // oder cat.imageUrl, ist bei dir gleich
+  onTap: () {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => CategoryRecipesPage(category: cat),
+      ),
+    );
+  },
+);
+
           }).toList(),
+
         ),
 
         const SizedBox(height: 12),
@@ -826,21 +921,30 @@ class _CategoryCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const size = 84.0;
+    final url = imageUrl;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 84,
-            height: 84,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.grey.shade200,
-              image: DecorationImage(
-                image: NetworkImage(imageUrl),
+          SizedBox(
+            width: size,
+            height: size,
+            child: ClipOval(
+              child: Image.network(
+                url,
                 fit: BoxFit.cover,
+                errorBuilder: (_, error, __) {
+                  debugPrint('✗ Category image failed: $url');
+                  debugPrint('  error: $error');
+                  return Container(
+                    color: Colors.grey.shade200,
+                    child: const Icon(Icons.image_not_supported),
+                  );
+                },
               ),
             ),
           ),

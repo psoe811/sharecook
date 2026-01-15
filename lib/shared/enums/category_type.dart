@@ -99,9 +99,9 @@ enum Category {
   }
 
     /// Bild für runde Kategorie-Icons (Homepage / Categories)
-  String get imageUrl {
-    return 'https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/category-icons/$name.png';
-  }
+  String get iconImageUrl {
+  return 'https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/categories/$name.png';
+}
 
   /// Header-Bild (du nutzt das schon in CategoryRecipesPage)
   String get headerImageUrl {

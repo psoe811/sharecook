@@ -103,14 +103,19 @@ class _RecipeCarouselState extends State<RecipeCarousel> {
                 SizedBox(
                   width: arrowSpace,
                   child: showButtons
-                      ? Align(
-                          alignment: Alignment.centerLeft,
+                    ? Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          // 👇 Pfeil nach oben schieben, damit er auf Bildmitte sitzt
+                          padding: EdgeInsets.only(bottom: widget.height * 0.20),
                           child: _ArrowButton(
                             icon: Icons.chevron_left,
                             onTap: _currentPage == 0 ? null : _prevPage,
                           ),
-                        )
-                      : const SizedBox.shrink(),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+
                 ),
 
                 // CONTENT (PageView)
@@ -160,14 +165,18 @@ class _RecipeCarouselState extends State<RecipeCarousel> {
                 SizedBox(
                   width: arrowSpace,
                   child: showButtons
-                      ? Align(
-                          alignment: Alignment.centerRight,
+                    ? Align(
+                        alignment: Alignment.centerRight,
+                        child: Padding(
+                          padding: EdgeInsets.only(bottom: widget.height * 0.20),
                           child: _ArrowButton(
                             icon: Icons.chevron_right,
                             onTap: _currentPage >= _pageCount - 1 ? null : _nextPage,
                           ),
-                        )
-                      : const SizedBox.shrink(),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+
                 ),
               ],
             );
