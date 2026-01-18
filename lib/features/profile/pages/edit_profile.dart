@@ -10,6 +10,7 @@ import 'package:sharecook/shared/widgets/app_navigation/mobile_drawer.dart';
 import 'package:sharecook/shared/widgets/app_navigation/responsive_nav.dart';
 import '../../my_recipes_page/widgets/image_uploader.dart';
 
+/// Page for editing user information.
 class EditUser extends ConsumerStatefulWidget {
   const EditUser({super.key});
 
@@ -171,13 +172,13 @@ class _EditUserState extends ConsumerState<EditUser> {
                       controller: _usernameController,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
-                        labelText: 'Edit Username',
-                        hintText: 'Enter a new Username',
+                        labelText: 'Nutzernamen bearbeiten',
+                        hintText: 'Geben Sie einen neuen Nutzernamen ein',
                         hintStyle: TextStyle(color: Colors.grey),
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Please enter a Username';
+                          return 'Bitte gib einen Nutzernamen ein';
                         }
                         return null;
                       },
@@ -195,19 +196,30 @@ class _EditUserState extends ConsumerState<EditUser> {
                     ),
                     SizedBox(height: 30),
                     auth.when(
-                      data: (_) => FilledButton(
-                        onPressed: () async {
-                          if (_formKey.currentState!.validate()) {
-                            if (_usernameController.text != user?.username) {
-                              await ref.read(authProvider.notifier).setUsername(_usernameController.text);
-                            }
-                            if (_pictureEdited) {
-                              await ref.read(authProvider.notifier).setProfilePicture(File(image!.path), image!.name);
-                            }
-                          }
-                          Navigator.of(context).maybePop();
-                        },
-                        child: const Text('Save Changes'),
+                      data: (_) => Row(
+                        children: [
+                          FilledButton(
+                            onPressed: () async {
+                              if (_formKey.currentState!.validate()) {
+                                if (_usernameController.text != user?.username) {
+                                  await ref.read(authProvider.notifier).setUsername(_usernameController.text);
+                                }
+                                if (_pictureEdited) {
+                                  await ref.read(authProvider.notifier).setProfilePicture(File(image!.path), image!.name);
+                                }
+                              }
+                              Navigator.of(context).maybePop();
+                            },
+                            child: const Text('Änderungen speichern'),
+                          ),
+                          SizedBox(width: 15),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).maybePop();
+                            },
+                            child: const Text("Abbrechen"),
+                          ),
+                        ],
                       ),
                       loading: () => const CircularProgressIndicator(),
                       error: (err, stack) => Center(child: Text('Error: $err')),
@@ -247,13 +259,13 @@ class _EditUserState extends ConsumerState<EditUser> {
                       controller: _usernameController,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
-                        labelText: 'Edit Username',
-                        hintText: 'Enter a new Username',
+                        labelText: 'Nutzernamen bearbeiten',
+                        hintText: 'Geben sie einen neuen Nutzernamen ein',
                         hintStyle: TextStyle(color: Colors.grey),
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Please enter a Username';
+                          return 'Bitte gib einen Nutzernamen ein';
                         }
                         return null;
                       },
@@ -271,19 +283,30 @@ class _EditUserState extends ConsumerState<EditUser> {
                     ),
                     SizedBox(height: 20),
                     auth.when(
-                      data: (_) => FilledButton(
-                        onPressed: () async {
-                          if (_formKey.currentState!.validate()) {
-                            if (_usernameController.text != user?.username) {
-                              await ref.read(authProvider.notifier).setUsername(_usernameController.text);
-                            }
-                            if (_pictureEdited) {
-                              await ref.read(authProvider.notifier).setProfilePicture(File(image!.path), image!.name);
-                            }
-                          }
-                          Navigator.of(context).maybePop();
-                        },
-                        child: const Text('Save Changes'),
+                      data: (_) => Row(
+                        children: [
+                          FilledButton(
+                            onPressed: () async {
+                              if (_formKey.currentState!.validate()) {
+                                if (_usernameController.text != user?.username) {
+                                  await ref.read(authProvider.notifier).setUsername(_usernameController.text);
+                                }
+                                if (_pictureEdited) {
+                                  await ref.read(authProvider.notifier).setProfilePicture(File(image!.path), image!.name);
+                                }
+                              }
+                              Navigator.of(context).maybePop();
+                            },
+                            child: const Text('Änderungen speichern'),
+                          ),
+                          SizedBox(width: 10),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).maybePop();
+                            },
+                            child: const Text("Abbrechen"),
+                          ),
+                        ],
                       ),
                       loading: () => const CircularProgressIndicator(),
                       error: (err, stack) => Center(child: Text('Error: $err')),
@@ -327,7 +350,7 @@ class _EditUserState extends ConsumerState<EditUser> {
 
   Widget? _getUploadedAvatar() {
   if (image == null) return null;
-  _pictureEdited = true;
+  _pictureEdited = true;Navigator.of(context).maybePop();
 
   return Image.file(
     File(image!.path),

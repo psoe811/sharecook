@@ -5,6 +5,7 @@ import '../../../shared/widgets/app_navigation/responsive_nav.dart';
 import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
 import '../../../providers/auth_provider.dart';
 
+/// User information display page.
 class UserProfile extends ConsumerWidget {
   const UserProfile({super.key});
 
@@ -57,7 +58,7 @@ class UserProfile extends ConsumerWidget {
                   children: [
                     Icon(Icons.edit),
                     SizedBox(width: 5),
-                    Text('Edit Profile')
+                    Text('Profil bearbeiten')
                   ],
                 ),
               ),
@@ -104,7 +105,7 @@ class UserProfile extends ConsumerWidget {
                 children: [
                   Icon(Icons.edit),
                   SizedBox(width: 5),
-                  Text('Edit Profile')
+                  Text('Profil bearbeiten')
                 ],
               ),
             ),
@@ -114,6 +115,7 @@ class UserProfile extends ConsumerWidget {
     );
   }
 
+  /// Creates a new Row starting with an icon and provided text.
   Widget _infoRow(IconData icon, String text) {
     return Row(
       children: [
