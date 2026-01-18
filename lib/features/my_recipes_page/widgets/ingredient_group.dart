@@ -282,7 +282,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
                             alignment: Alignment.centerLeft,
                             child: Text(
                               u.abbreviation,
-                              style: const TextStyle(fontSize: 14),
+                              style: const TextStyle(fontSize: 14, color: Colors.black),
                             ),
                           ),
                         ))
