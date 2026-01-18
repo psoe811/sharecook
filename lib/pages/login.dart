@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
 
+/// Login page to authenticate users.
 class LoginPage extends ConsumerWidget {
-  const LoginPage({super.key, required this.title});
-  final String title;
+  const LoginPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text('Login')),
       body: const _LoginForm(),
     );
   }
@@ -25,6 +25,8 @@ class _LoginForm extends ConsumerStatefulWidget {
 class _LoginFormState extends ConsumerState<_LoginForm> {
   late TextEditingController _emailController;
   late TextEditingController _passwordController;
+
+  bool _showPassword = false;
 
   final _formKey = GlobalKey<FormState>();
 
@@ -80,6 +82,13 @@ class _LoginFormState extends ConsumerState<_LoginForm> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                SizedBox(
+                  height: hSpacing*15,
+                  child: Image(
+                    image: NetworkImage("https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png"),
+                    fit: BoxFit.fitHeight,
+                  ),
+                ),
                 Form(
                   key: _formKey,
                   child: Column(
@@ -90,16 +99,16 @@ class _LoginFormState extends ConsumerState<_LoginForm> {
                         decoration: const InputDecoration(
                           border: OutlineInputBorder(),
                           labelText: 'E-Mail',
-                          hintText: 'Enter your E-Mail',
+                          hintText: 'Geben Sie Ihre E-Mail ein',
                           hintStyle: TextStyle(color: Colors.grey),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your E-Mail address.';
+                            return 'Bitte gib eine E-Mail ein';
                           }
                           final exp = RegExp(r'.*@.*\..*');
                           if (!exp.hasMatch(value)) {
-                            return 'Please enter a valid E-Mail address.';
+                            return 'Bitte gib eine gültige E-Mail ein';
                           }
                           return null;
                         },
@@ -118,18 +127,26 @@ class _LoginFormState extends ConsumerState<_LoginForm> {
                       // ---------------- PASSWORD ----------------
                       TextFormField(
                         controller: _passwordController,
-                        obscureText: true,
+                        obscureText: !_showPassword,
                         enableSuggestions: false,
                         autocorrect: false,
-                        decoration: const InputDecoration(
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          border: const OutlineInputBorder(),
                           labelText: 'Password',
-                          hintText: 'Enter your Password',
-                          hintStyle: TextStyle(color: Colors.grey),
+                          hintText: 'Geben Sie Ihr Passwort ein',
+                          hintStyle: const TextStyle(color: Colors.grey),
+                          suffixIcon: IconButton(
+                            onPressed: () {
+                              setState(() {
+                                _showPassword = !_showPassword;
+                              });
+                            },
+                            icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
+                          )
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter a Password.';
+                            return 'Bitte gib ein Passwort ein';
                           }
                           return null;
                         },

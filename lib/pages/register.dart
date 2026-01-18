@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
 
+/// Registration page for creating new user accounts.
 class RegisterPage extends ConsumerWidget {
-  const RegisterPage({super.key, required this.title});
-  final String title;
+  const RegisterPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,7 +35,7 @@ class RegisterPage extends ConsumerWidget {
     });
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text('Registrierung')),
       // [variable].when(...) is a listener to changes in the provider.
       // It automatically calls for the page to be rebuilt if changes occur.
       body: auth.when(
@@ -65,6 +65,9 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
   late TextEditingController _emailController;
   late TextEditingController _passwordController;
   late TextEditingController _repeatPasswordController;
+
+  bool _showPassword = false;
+  bool _showRepeatPassword = false;
 
   final _formKey = GlobalKey<FormState>();
 
@@ -108,6 +111,13 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                SizedBox(
+                  height: hSpacing*15,
+                  child: Image(
+                    image: NetworkImage("https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png"),
+                    fit: BoxFit.fitHeight,
+                  ),
+                ),
                 Form(
                   key: _formKey,
                   child: Column(
@@ -118,13 +128,13 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                         decoration: const InputDecoration(
                           border: OutlineInputBorder(),
                           labelText: 'Username',
-                          hintText: 'Enter your Username',
+                          hintText: 'Geben Sie Ihren Nutzernamen ein',
                           hintStyle: TextStyle(color: Colors.grey),
                         ),
                         validator: (value) {
                           // TODO check if username is unique
                           if (value == null || value.isEmpty) {
-                            return 'Please enter a Username.';
+                            return 'Bitte gib einen Nutzernamen ein';
                           }
                           return null;
                         },
@@ -147,15 +157,15 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                         decoration: const InputDecoration(
                           border: OutlineInputBorder(),
                           labelText: 'E-Mail',
-                          hintText: 'Enter your E-Mail',
+                          hintText: 'Geben Sie Ihre E-Mail ein',
                           hintStyle: TextStyle(color: Colors.grey),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter an E-Mail address.';
+                            return 'Bitte gib eine E-Mail ein';
                           }
                           if (!RegExp(r'.*@.*\..*').hasMatch(value)) {
-                            return 'Please enter a valid E-Mail address.';
+                            return 'Bitte gib eine gültige E-Mail ein';
                           }
                           return null;
                         },
@@ -175,33 +185,41 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                       // ---------------- PASSWORD ----------------
                       TextFormField(
                         controller: _passwordController,
-                        obscureText: true,
+                        obscureText: !_showPassword,
                         enableSuggestions: false,
                         autocorrect: false,
-                        decoration: const InputDecoration(
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          border: const OutlineInputBorder(),
                           labelText: 'Password',
-                          hintText: 'Enter a secure Password',
-                          hintStyle: TextStyle(color: Colors.grey),
+                          hintText: 'Geben Sie ein sicheres Passwort ein',
+                          hintStyle: const TextStyle(color: Colors.grey),
+                          suffixIcon: IconButton(
+                            onPressed: () {
+                              setState(() {
+                                _showPassword = !_showPassword;
+                              });
+                            },
+                            icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
+                          )
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter a Password.';
+                            return 'Bitte gib ein Passwort ein';
                           }
                           if (value.length < 6) {
-                            return 'Password must be at least 6 characters long.';
+                            return 'Das Passwort muss mindestens 6 Zeichen lang sein';
                           }
                           if (!RegExp(r'.*[a-z].*').hasMatch(value)) {
-                            return 'Password must contain at least one lower case letter.';
+                            return 'Das Passwort muss mindestens einen kleinen Buchstaben enthalten';
                           }
                           if (!RegExp(r'.*[A-Z].*').hasMatch(value)) {
-                            return 'Password must contain at least one upper case letter.';
+                            return 'Das Passwort muss mindestens einen großen Buchstaben enthalten';
                           }
                           if (!RegExp(r'.*[0-9].*').hasMatch(value)) {
-                            return 'Password must contain at least one digit.';
+                            return 'Das Passwort muss mindestens eine Zahl enthalten';
                           }
                           if (!RegExp(r'.*[^a-zA-Z0-9].*').hasMatch(value)) {
-                            return 'Password must contain at least one special character.';
+                            return 'Das Passwort muss mindestens ein Sonderzeichen enthalten';
                           }
                           return null;
                         },
@@ -221,22 +239,30 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                       // ---------------- REPEAT PASSWORD ----------------
                       TextFormField(
                         controller: _repeatPasswordController,
-                        obscureText: true,
+                        obscureText: !_showRepeatPassword,
                         enableSuggestions: false,
                         autocorrect: false,
-                        decoration: const InputDecoration(
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          border: const OutlineInputBorder(),
                           labelText: 'Repeat Password',
-                          hintText: 'Re-enter your Password',
-                          hintStyle: TextStyle(color: Colors.grey),
+                          hintText: 'Wiederholen Sie das Passwort',
+                          hintStyle: const TextStyle(color: Colors.grey),
+                          suffixIcon: IconButton(
+                            onPressed: () {
+                              setState(() {
+                                _showRepeatPassword = !_showRepeatPassword;
+                              });
+                            },
+                            icon: Icon(_showRepeatPassword ? Icons.visibility_off : Icons.visibility),
+                          )
                         ),
                         validator: (value) {
                           if (_passwordController.text.isNotEmpty) {
                             if (value == null || value.isEmpty) {
-                              return 'Please repeat the Password.';
+                              return 'Bitte wiederhole das Passwort';
                             }
                             if (value != _passwordController.text) {
-                              return 'Passwords don\'t match.';
+                              return 'Passwörter stimmen nicht überein';
                             }
                           }
                           return null;
@@ -313,9 +339,9 @@ class _ConfirmationScreenState extends ConsumerState<_ConfirmationScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'A confirmation mail was sent.\n'
-                  'Please check your inbox.\n'
-                  'You will be automatically logged in.',
+                  'Eine Bestätigungs-Mail wurde gesendet.\n'
+                  'Bitte überprüfen sie ihren Posteingang.\n'
+                  'Sie werden automatisch angemeldet.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 18),
                 ),
