@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../../models/meal_planner_entry.dart';
 import '../../../shared/widgets/time_formatter.dart';
+import '../../../core/theme/app_gradients.dart';
 
 class RecipeCard extends StatelessWidget {
   final MealPlannerEntry entry;
@@ -21,9 +23,10 @@ class RecipeCard extends StatelessWidget {
       entry.cookHours,
       entry.cookMinutes,
     );
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
     return Material(
-      color: Colors.white,
+      //olor: Colors.white,
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
         onTap: onTap,
@@ -33,14 +36,7 @@ class RecipeCard extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border.all(color: Colors.grey.shade300),
             borderRadius: BorderRadius.circular(8),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                 const Color.fromARGB(255, 250, 238, 127).withValues(alpha: 0.2),
-                 const Color(0xFFffffff).withValues(alpha: 0.9),
-              ]
-            ),
+            gradient: AppGradients.cardPlaner(context),
             // Impression effect
             boxShadow: [
               BoxShadow(
@@ -70,6 +66,7 @@ class RecipeCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
+                        color: AppPalette.grey950
                       ),
                       
                       softWrap: true,
@@ -79,14 +76,13 @@ class RecipeCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.schedule, size: 12, color: Colors.grey),
+                         Icon(Icons.schedule, size: 12, color: isDarkTheme ? AppPalette.grey700 : AppPalette.grey400),
                         const SizedBox(width: 4),
                         Text(
                           timeText,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10,
-                            color: Color.fromARGB(255, 110, 108, 108),
-                          ),
+                            color: isDarkTheme ? AppPalette.grey700 : AppPalette.grey400),
                         ),
                       ],
                     ),

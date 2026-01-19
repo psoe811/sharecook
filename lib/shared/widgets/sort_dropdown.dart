@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 class SortDropdown extends StatelessWidget {
   final String? value;
@@ -14,6 +15,7 @@ class SortDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark; 
     return DropdownButton<String>(
       value: value,
       hint: Padding(
@@ -24,12 +26,12 @@ class SortDropdown extends StatelessWidget {
           'Sortieren',
           style: TextStyle(
             fontSize: isDesktop ? 16 : 14,
-            color: Colors.grey.shade600,
+            color: isDarkTheme ? AppPalette.grey50: AppPalette.grey600,
           ),
         ),
       ),
       onChanged: onChanged,
-      dropdownColor: const Color.fromARGB(255, 248, 243, 243),
+      dropdownColor: isDarkTheme ? AppPalette.grey870: const Color.fromARGB(255, 248, 243, 243),
       borderRadius: BorderRadius.circular(12),
       elevation: 8,
       menuMaxHeight: 300,
@@ -38,7 +40,7 @@ class SortDropdown extends StatelessWidget {
       ),
       style: TextStyle(
         fontSize: isDesktop ? 16 : 14,
-        color: Colors.black,
+        color: isDarkTheme? AppPalette.grey25: AppPalette.black,
       ),
       items: const [
         DropdownMenuItem(value: 'newest', child: Text('Neueste')),

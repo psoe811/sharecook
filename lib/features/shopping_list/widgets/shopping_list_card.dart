@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../providers/shopping_list_provider.dart';
 import 'shopping_list_item_row.dart';
 
@@ -9,13 +10,14 @@ class ShoppingListCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(shoppingListProvider);
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       constraints: const BoxConstraints(maxWidth: 700),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        border: Border.all(color: Colors.grey.shade300),
+        color: isDarkTheme? AppPalette.grey800 : AppPalette.grey25,
+        border: Border.all(color: AppPalette.grey500),
         borderRadius: BorderRadius.circular(12),
       ),
       child: state.when(

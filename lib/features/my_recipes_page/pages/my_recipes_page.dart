@@ -143,7 +143,14 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final nav = ResponsiveNav.build(context, ref, "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png", null);
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final nav = ResponsiveNav.build(
+      context, 
+      ref, 
+      isDarkTheme
+      ? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark.png"
+      : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
+      null);
 
     // auth state (to decide whether show create / list)
     final authAsync = ref.watch(authProvider);
@@ -219,7 +226,7 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
             LayoutBuilder(
               builder: (context, constraints) {
                 final crossAxisCount = isDesktop ? 4 : 2;
-                final childAspectRatio = isDesktop ? 0.96 : 0.85;
+                final childAspectRatio = isDesktop ? 0.98 : 0.85;
                 
                 return Column(
                   children: [
@@ -277,42 +284,37 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
     // scaffold with responsive nav
     if (isDesktop) {
       return Scaffold(
-        body: Container(
-          color: Colors.white,
-          child: Column(
-            children: [
-              nav.widget,
-              Expanded(
-                child: authAsync.value?.isAuthenticated == true
-                    ? SingleChildScrollView(
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                              left: 100,
-                              right: 100,
-                              bottom: 100,
-                            ),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 1920),
-                              child: content,
-                            ),
+        body: Column(
+          children: [
+            nav.widget,
+            Expanded(
+              child: authAsync.value?.isAuthenticated == true
+                  ? SingleChildScrollView(
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                            left: 100,
+                            right: 100,
+                            bottom: 100,
+                          ),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1920),
+                            child: content,
                           ),
                         ),
-                      )
-                    : AuthPageWrapper(
-                        child: content, 
                       ),
-              ),
-
-            ],
-          ),
+                    )
+                  : AuthPageWrapper(
+                      child: content, 
+                    ),
+            ),
+          ],
         ),
       );
     }
 
     // mobile
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
        body: content is AuthRequired

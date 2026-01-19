@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import 'package:sharecook/shared/constants.dart';
 
 import 'core/device/device_provider.dart';
@@ -20,8 +21,7 @@ import 'features/categories/pages/category_recipes_page.dart';
 import 'shared/enums/category_type.dart' as my;
 import 'features/recipes/pages/search_results_page.dart';
 import 'features/recipes/pages/recipe_page.dart';
-
-
+import 'core/theme/app_color_scheme.dart';
 
 
 class AppRoot extends ConsumerWidget {
@@ -40,63 +40,70 @@ class AppRoot extends ConsumerWidget {
           debugShowCheckedModeBanner: false,
           title: "ShareCook",
           theme: ThemeData(
-            colorScheme: ColorScheme.light(
-            primary: primaryOrange,
-            onPrimary: Colors.white, 
-            secondary: Colors.blue, 
-            onSecondary: Colors.white,
-            surface: Colors.white,
-            onSurface: Colors.black,
-            error: primaryOrange,
-            onError: Colors.white,
-            outline: Colors.grey[300]!,
-            outlineVariant: Colors.grey[200]!,
-            surfaceContainerHighest: Colors.white,
-            surfaceTint: Colors.transparent, 
-          ).copyWith(
-            surface: Colors.white, 
-            surfaceContainerHighest: Colors.white, 
-          ),
-          textButtonTheme: TextButtonThemeData(
-            style: TextButton.styleFrom(
-              foregroundColor: primaryOrange, 
+            useMaterial3: true,
+            colorScheme: AppColorScheme.lightColorScheme,
+            scaffoldBackgroundColor: Colors.white,
+            
+            checkboxTheme: CheckboxThemeData(
+            fillColor: WidgetStateProperty.all(Colors.white), 
+            checkColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.selected)) {
+                return primaryOrange; 
+              }
+              return Colors.transparent;
+            }),
+            side: const BorderSide(width: 0),
+            ),
+            inputDecorationTheme: InputDecorationTheme(
+              fillColor: AppPalette.grey25, 
+              filled: true,
+              border: const OutlineInputBorder(
+                borderSide: BorderSide(color: AppPalette.grey400),
+              ),
+              enabledBorder: const OutlineInputBorder(
+                borderSide: BorderSide(color: AppPalette.grey400),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppPalette.primaryLight),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(
+                  color: AppPalette.primary,
+                  width: 2.0,
+                ),
+              ),
             ),
           ),
-          
-          elevatedButtonTheme: ElevatedButtonThemeData(
+
+          darkTheme: ThemeData(
+            useMaterial3: true,
+            colorScheme: AppColorScheme.darkColorScheme,
+            inputDecorationTheme: InputDecorationTheme(
+              fillColor: AppPalette.grey800, 
+              filled: true,
+              border: const OutlineInputBorder(
+                borderSide: BorderSide(color: AppPalette.grey400),
+              ),
+              enabledBorder: const OutlineInputBorder(
+                borderSide: BorderSide(color: AppPalette.grey400),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppPalette.primaryLight),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(6),
+                borderSide: const BorderSide(
+                  color: AppPalette.primaryLight,
+                  width: 2.0,
+                ),
+              ),
+            ),
+            elevatedButtonTheme: ElevatedButtonThemeData(
             style: ElevatedButton.styleFrom(
-              backgroundColor: primaryOrange, 
+              backgroundColor: AppPalette.grey700, 
               foregroundColor: Colors.white,
             ),
-          ),
-          
-          outlinedButtonTheme: OutlinedButtonThemeData(
-            style: OutlinedButton.styleFrom(
-              foregroundColor:  Colors.black, 
-              side: BorderSide(color: primaryOrange), 
-            ),
-          ),
-          inputDecorationTheme: InputDecorationTheme(
-            border: const OutlineInputBorder(
-              borderSide: BorderSide(color: Colors.grey),
-            ),
-            enabledBorder: const OutlineInputBorder(
-              borderSide: BorderSide(color: Colors.grey),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: primaryOrange),
-            ),
-          ),
-          scaffoldBackgroundColor: Colors.white,
-          checkboxTheme: CheckboxThemeData(
-          fillColor: WidgetStateProperty.all(Colors.white), 
-          checkColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) {
-              return primaryOrange; 
-            }
-            return Colors.transparent;
-          }),
-          side: const BorderSide(width: 0),
           ),
           ),
           

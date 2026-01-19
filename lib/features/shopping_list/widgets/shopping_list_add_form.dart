@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/shopping_list_provider.dart';
 import '../../../shared/enums/unit.dart';
-import '../../../shared/constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 class ShoppingListAddForm extends ConsumerStatefulWidget {
   const ShoppingListAddForm({super.key});
@@ -47,10 +47,11 @@ class _ShoppingListAddFormState
   }
 
   InputDecoration _decoration(String label) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     return InputDecoration(
       labelText: label,
       filled: true,
-      fillColor: const Color(0xFFFFF9F2),
+      fillColor: isDarkTheme? AppPalette.grey800 : AppPalette.lightSand,
       border: const OutlineInputBorder(),
       contentPadding:
           const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -59,6 +60,7 @@ class _ShoppingListAddFormState
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     return Form(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,13 +95,25 @@ class _ShoppingListAddFormState
                 width: 120,
                 child: DropdownButtonFormField<Unit>(
                   isExpanded: true,
-                  value: selectedUnit,
+                  initialValue: selectedUnit,
                   decoration: _decoration('Einheit'),
+                  style: const TextStyle(fontSize: 14),
+                  itemHeight: 48, 
+                  menuMaxHeight: 200,
+                  dropdownColor: isDarkTheme ? AppPalette.grey850 : AppPalette.white,
+                  borderRadius: BorderRadius.circular(6),
                   items: Unit.values
                       .map(
                         (u) => DropdownMenuItem<Unit>(
                           value: u,
-                          child: Text(u.abbreviation),
+                           child: Container(
+                            height: 20, 
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              u.abbreviation,
+                              style:  TextStyle(fontSize: 14, color: isDarkTheme ? AppPalette.grey25 : AppPalette.grey900),
+                            ),
+                          ),
                         ),
                       )
                       .toList(),
@@ -127,9 +141,9 @@ class _ShoppingListAddFormState
 
               // Add button
               IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.add_circle,
-                  color: primaryOrange,
+                  color: Theme.of(context).colorScheme.primary,
                   size: 30,
                 ),
                 onPressed: _submit,

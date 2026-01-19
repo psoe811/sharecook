@@ -14,7 +14,7 @@ DisplayAmount toDisplayAmount({
 }) {
   // WEIGHT
   if (preferredUnit.category == UnitCategory.weight) {
-    // amountBase в граммах
+    // amountBase
     if (amountBase >= 1000) {
       return DisplayAmount(
         round1(amountBase / 1000),
@@ -30,7 +30,7 @@ DisplayAmount toDisplayAmount({
 
   // VOLUME
   if (preferredUnit.category == UnitCategory.volume) {
-    // amountBase в миллилитрах
+    // amountBase
     if (amountBase >= 1000) {
       return DisplayAmount(
         round1(amountBase / 1000),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../../shared/constants.dart'; 
 
 class AuthRequired extends StatelessWidget {
@@ -17,7 +18,7 @@ class AuthRequired extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: Card(
-          color: Color.fromARGB(255, 249, 247, 247),
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
           elevation: 4,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -34,13 +35,13 @@ class AuthRequired extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: primaryOrange.withValues(alpha: 0.1),
+                    color: AppPalette.primaryWithAlpha01,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.lock_outline,
                     size: 32,
-                    color: primaryOrange,
+                    color: AppPalette.primary,
                   ),
                 ),
 

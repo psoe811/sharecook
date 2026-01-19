@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../../models/recipe.dart';
 
 class RecipeNutritionTable extends StatelessWidget {
@@ -13,7 +14,8 @@ class RecipeNutritionTable extends StatelessWidget {
     if (n == null) {
       return const SizedBox.shrink(); 
     }
-    const Color greyBackground = Color(0xFFF4F4F4);
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    Color greyBackground = isDarkTheme ? AppPalette.grey870 : AppPalette.grey50;
     const Color dividerColor = Color(0xFFE0E0E0);
 
     final portion = recipe.serves > 0 ? recipe.serves.toDouble() : 1.0;

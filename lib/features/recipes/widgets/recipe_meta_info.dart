@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../../models/recipe.dart';
 import '../../../shared/enums/challenge_level.dart';
 import '../../../shared/widgets/time_formatter.dart';
@@ -7,8 +8,6 @@ class RecipeMetaInfo extends StatelessWidget {
   final Recipe recipe;
 
   const RecipeMetaInfo({super.key, required this.recipe});
-
-  
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +89,7 @@ class _MetaItem extends StatelessWidget {
                 width: 20,
                 height: 15,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
+                  color: AppPalette.grey200,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.broken_image, size: 18),
@@ -103,7 +102,6 @@ class _MetaItem extends StatelessWidget {
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.normal,
-              color: Colors.black87,
             ),
             textAlign: TextAlign.center,
             maxLines: 1,
@@ -141,7 +139,7 @@ class _MetaItemNoIcon extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: Colors.grey,
+                color: AppPalette.grey400,
               ),
             ),
           ),
@@ -151,7 +149,6 @@ class _MetaItemNoIcon extends StatelessWidget {
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.normal,
-              color: Colors.black87,
             ),
             textAlign: TextAlign.center,
             maxLines: 1,

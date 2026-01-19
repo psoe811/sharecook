@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 
 class RecipeCategoryCard extends StatelessWidget {
@@ -37,7 +38,7 @@ class RecipeCategoryCard extends StatelessWidget {
                 errorBuilder: (_, _, _) => Container(
                   width: imageSize,
                   height: imageSize,
-                  color: Colors.grey.shade200,
+                  color: AppPalette.grey200,
                   child: const Icon(Icons.image_not_supported),
                 ),
               ),

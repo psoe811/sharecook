@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../models/recipe.dart';
 import '../enums/challenge_level.dart';
 import 'time_formatter.dart';
+import '../../core/theme/app_gradients.dart';
 
 class RecipeCard extends StatelessWidget {
   final Recipe recipe;
@@ -32,7 +34,7 @@ class RecipeCard extends StatelessWidget {
     final image = recipe.imageUrls.isNotEmpty
         ? recipe.imageUrls.first
         : 'https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/placeholder_recipe.jpg';
-
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     return Stack(
       children: [
         Card(
@@ -41,40 +43,43 @@ class RecipeCard extends StatelessWidget {
           child: InkWell(
             onTap: onOpen,
             borderRadius: BorderRadius.circular(12),
+            hoverColor: isDarkTheme 
+                ? AppPalette.white.withValues(alpha: 0.1) 
+                : AppPalette.grey100,
+            splashColor: AppPalette.primaryWithAlpha12,
+            highlightColor: AppPalette.primaryWithAlpha16, 
             child: Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.only(bottom: 12), 
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    const Color(0xFFECE9E6).withValues(alpha: 0.3),
-                    const Color(0xFFffffff).withValues(alpha: 0.9),
-                  ],
-                ),
+                gradient: AppGradients.cardShared(context),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildImage(image),
-                      const SizedBox(height: 12),
-                      _buildTitle(context),
-                      SizedBox(height: 4),
-                    ],
+                  _buildImage(image),
+                  const SizedBox(height: 10),
+                  
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12), 
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween, 
+                        children: [
+                          _buildTitle(context),
+                          _buildMeta(),
+                        ],
+                      ),
+                    ),
                   ),
-                  _buildMeta(),
                 ],
               ),
             ),
           ),
         ),
 
-        // Checkbox (только если selectable)
+        // Checkbox (only wenn selectable)
         if (selectable)
           Positioned(
             top: 8,
@@ -92,19 +97,22 @@ class RecipeCard extends StatelessWidget {
     return Stack(
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(8),
+            topRight: Radius.circular(8)
+            ),
           child: AspectRatio(
             aspectRatio: 14 / 9,
             child: Image.network(
               image,
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => Container(
-                color: Colors.grey[200],
+                color: AppPalette.grey200,
                 child: const Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.restaurant, size: 40, color: Colors.grey),
+                      Icon(Icons.restaurant, size: 40),
                       SizedBox(height: 4),
                       Text('Kein Bild', style: TextStyle(fontSize: 12)),
                     ],
@@ -134,13 +142,17 @@ class RecipeCard extends StatelessWidget {
       width: 28, 
       height: 28,
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.9),
+        color: AppPalette.whiteOpacity90,
         shape: BoxShape.circle,
+        border: Border.all(
+          color: AppPalette.black, 
+          width: 0.3,
+        ),
       ),
       child: PopupMenuButton<String>(
         padding: EdgeInsets.zero,
         iconSize: 20,
-        icon: const Icon(Icons.more_vert),
+        icon: const Icon(Icons.more_vert, color: AppPalette.black),
         onSelected: (v) {
           if (v == 'edit') onEdit?.call();
           if (v == 'delete') onDelete?.call();
@@ -163,7 +175,7 @@ class RecipeCard extends StatelessWidget {
 
   Widget _buildTitle(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final fontSize = width > 460 ? 16.0 : 12.0;
+    final fontSize = width > 460 ? 15.0 : 12.0;
     
     return SizedBox(
       child: Text(
@@ -172,9 +184,9 @@ class RecipeCard extends StatelessWidget {
         style: TextStyle(
           fontWeight: FontWeight.w600,
           fontSize: fontSize,
-          height: 1.3,
+          height: 1.2,
         ),
-        maxLines: 3,
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
     );
@@ -183,19 +195,19 @@ class RecipeCard extends StatelessWidget {
   Widget _buildMeta() {
     return Row(
       children: [
-        Icon(Icons.schedule, size: 14, color: Colors.grey[700]),
+        Icon(Icons.schedule, size: 14),
         const SizedBox(width: 4),
         Expanded(
           child: Text(
             TimeFormatter.formatCookingTime(recipe.cookHours, recipe.cookMinutes),
-            style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+            style: TextStyle(fontSize: 12),
           ),
         ),
-        Icon(Icons.people, size: 14, color: Colors.grey[700]),
+        Icon(Icons.people, size: 14),
         const SizedBox(width: 4),
         Text(
           '${recipe.serves}',
-          style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+          style: TextStyle(fontSize: 12),
         ),
         const SizedBox(width: 8),
         Image.network(
@@ -206,12 +218,11 @@ class RecipeCard extends StatelessWidget {
           errorBuilder: (_, _, _) => Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: Colors.grey,
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
               _getShortDifficulty(recipe.challenge),
-              style: const TextStyle(fontSize: 10, color: Colors.white),
+              style: TextStyle(fontSize: 10),
             ),
           ),
         ),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../../models/shopping_list_item.dart';
 import '../providers/shopping_list_provider.dart';
-
 
 class ShoppingListItemRow extends ConsumerWidget {
   final ShoppingListItem item;
@@ -11,11 +11,16 @@ class ShoppingListItemRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     final textStyle = TextStyle(
       fontSize: 16,
       decoration:
           item.isChecked ? TextDecoration.lineThrough : TextDecoration.none,
-      color: item.isChecked ? Colors.grey : Colors.black,
+      color: item.isChecked ? 
+        AppPalette.grey400 
+        : isDarkTheme ?
+         AppPalette.grey25 :
+         AppPalette.black, 
     );
 
     return Row(

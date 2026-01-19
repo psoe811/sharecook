@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../../models/recipe.dart';
 import '../../shopping_list/providers/shopping_list_provider.dart';
 import '../../../providers/auth_provider.dart';
@@ -20,7 +21,7 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
   late int servings;
   late List<bool> checked;
 
-  final Color orange = const Color(0xFFFF7A00);
+  final Color orange = AppPalette.primary;
 
   @override
   void initState() {
@@ -81,7 +82,7 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
                     onPressed: servings > 1
                         ? () => setState(() => servings--)
                         : null,
-                    icon: const Icon(Icons.remove, color: Colors.white, size: 18),
+                    icon: const Icon(Icons.remove, color: AppPalette.white, size: 18),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
@@ -99,7 +100,7 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.normal,
-                            color: Colors.white,
+                            color: AppPalette.white,
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -108,7 +109,7 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.normal,
-                            color: Colors.white,
+                            color: AppPalette.white,
                           ),
                         ),
                       ],
@@ -120,7 +121,7 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
                     onPressed: servings < 20
                         ? () => setState(() => servings++)
                         : null,
-                    icon: const Icon(Icons.add, color: Colors.white, size: 18),
+                    icon: const Icon(Icons.add, color: AppPalette.white, size: 18),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
@@ -144,6 +145,8 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
                 amount % 1 == 0 ? amount.toInt().toString() : amount.toStringAsFixed(1);
 
             final bool isChecked = checked[index];
+
+            final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
@@ -171,7 +174,7 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
                                 height: 10,
                                 decoration: const BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Colors.white,
+                                  color: AppPalette.white,
                                 ),
                               ),
                             )
@@ -187,7 +190,10 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
                       "$amountStr ${ingredient.unit.displayName} ${ingredient.name}",
                       style: TextStyle(
                         fontSize: 16,
-                        color: isChecked ? Colors.grey : Colors.black,
+                        color: isChecked ?AppPalette.grey400 
+                        : isDarkTheme ?
+                        AppPalette.grey25 :
+                        AppPalette.black, 
                         decoration: isChecked
                             ? TextDecoration.lineThrough
                             : TextDecoration.none,
@@ -206,7 +212,7 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
           child: ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: orange,
-              foregroundColor: Colors.white,
+              foregroundColor: AppPalette.white,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),

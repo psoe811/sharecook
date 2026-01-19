@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 class SaveButtonsRow extends StatelessWidget {
   final VoidCallback onCancel;
@@ -19,12 +20,12 @@ class SaveButtonsRow extends StatelessWidget {
         TextButton(
           onPressed: onCancel,
           style: TextButton.styleFrom(
-            foregroundColor: Colors.grey[700],
+            foregroundColor: AppPalette.grey700,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           ),
-          child: const Text(
+          child: Text(
             'Abbrechen',
-            style: TextStyle(fontSize: 16),
+            style: TextStyle(fontSize: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ),
 
@@ -34,12 +35,12 @@ class SaveButtonsRow extends StatelessWidget {
         ElevatedButton(
           onPressed: onSave,
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.orange,
+            backgroundColor: Theme.of(context).colorScheme.primary,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           ),
-          child: const Text(
+          child: Text(
             'Speichern',
-            style: TextStyle(fontSize: 16, color: Colors.white),
+            style: TextStyle(fontSize: 16, color: Theme.of(context).colorScheme.onPrimary),
           ),
         ),
       ],

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sharecook/shared/constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 import '../../../shared/date_formatters.dart';
 import '../../../models/meal_planner_entry.dart';
@@ -68,6 +68,7 @@ class DayColumn extends ConsumerWidget {
         onMove?.call(details.data.entryId, date);
       },
       builder: (context, candidateData, rejectedData) {
+        final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
         final isHovering = candidateData.isNotEmpty;
 
         final isWeekend =
@@ -80,22 +81,26 @@ class DayColumn extends ConsumerWidget {
             date.month == now.month &&
             date.day == now.day;
         final headerTextColor = isWeekend
-            ? primaryOrange
-            : Colors.black;
+            ? isDarkTheme ?
+            AppPalette.primaryDark : AppPalette.primary
+            : Theme.of(context).colorScheme.onSurface;
 
-        final headerSubTextColor = const Color.fromARGB(255, 135, 135, 135);
+        final headerSubTextColor = isDarkTheme ? 
+        AppPalette.grey800 :
+        Theme.of(context).colorScheme.secondary;
+        
 
         return Container(
           width: 153, 
           decoration: BoxDecoration(
             color: isToday
-                ? Colors.blue.shade50
-                : (isHovering ? Colors.blue.shade50 : Colors.white),
+                ? (isDarkTheme ? AppPalette.hoverBlueSoftDark : AppPalette.hoverBlueLight)
+                : (isHovering ? AppPalette.blueLightDark : Theme.of(context).colorScheme.surfaceContainer),
             border: Border.all(
               color: isToday
-                  ? Colors.blue.shade400
-                  : Colors.grey.shade300,
-              width: isToday ? 2 : 1,
+                  ? AppPalette.hoverBlueOutline
+                  : Theme.of(context).colorScheme.outline,
+              width: isToday ? 2 : 0.5,
             ),
           ),
           child: Column(
@@ -106,10 +111,10 @@ class DayColumn extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   color: isToday
-                    ? Colors.blue.shade100
-                    : Colors.blue.shade50,
+                    ? (isDarkTheme ? AppPalette.blueLightDark : AppPalette.hoverBlueSoftDark)
+                    : (isDarkTheme ? AppPalette.blueDark : AppPalette.hoverBlueLight),
                   border: Border(
-                    bottom: BorderSide(color: Colors.grey.shade300),
+                    bottom: BorderSide(color: Theme.of(context).colorScheme.outline,),
                   ),
                 ),
                 child: Column(
@@ -138,10 +143,10 @@ class DayColumn extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
                   child: dayEntries.isEmpty
-                      ? const Center(
+                      ?  Center(
                           child: Text(
                             'Keine Rezepte',
-                            style: TextStyle(color: Colors.grey),
+                            style: TextStyle(color: AppPalette.grey400),
                           ),
                         )
                       : Column(
@@ -199,17 +204,16 @@ class DayColumn extends ConsumerWidget {
 
               // add button
               Padding(
-                padding: const EdgeInsets.all(6),
-                child: OutlinedButton(
+                padding: const EdgeInsets.all(12),
+                child: ElevatedButton(
                   onPressed: () {
-                    // TODO: add recipe to this date
+                    Navigator.pushNamed(context, '/recipes');
                   },
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(32),
-                    padding: const EdgeInsets.symmetric(vertical: 6),
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
                   ),
                   child: const Text(
-                    '+ Rezept hinzufügen',
+                    '+ Rezept',
                     style: TextStyle(fontSize: 12),
                   ),
                 ),

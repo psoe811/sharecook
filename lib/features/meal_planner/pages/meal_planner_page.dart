@@ -14,10 +14,13 @@ class MealPlannerPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     final navResult = ResponsiveNav.build(
       context,
       ref,
-      "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
+      isDarkTheme
+      ? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark.png"
+      : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
       null,
     );
 
@@ -56,7 +59,6 @@ class MealPlannerPage extends ConsumerWidget {
     // Desktop
     if (navResult.isDesktop) {
       return Scaffold(
-        backgroundColor: Colors.white,
         body: Column(
           children: [
             navResult.widget,
@@ -88,7 +90,6 @@ class MealPlannerPage extends ConsumerWidget {
     return Scaffold(
       appBar: navResult.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
-      backgroundColor: Colors.white,
       body: content is AuthRequired
           ? Padding(
               padding: const EdgeInsets.symmetric(horizontal: 30),

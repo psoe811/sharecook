@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sharecook/shared/constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 import '../../../core/device/device_provider.dart';
 import '../../../core/device/device_type.dart';
@@ -19,6 +19,7 @@ class ShoppingListActions extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
         title: const Text('Einkaufsliste löschen'),
         content: const Text(
           'Möchtest du deine Einkaufsliste wirklich löschen?',
@@ -26,7 +27,7 @@ class ShoppingListActions extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Abbrechen'),
+            child:  Text('Abbrechen', style: TextStyle (color: AppPalette.grey400)),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
@@ -45,6 +46,7 @@ class ShoppingListActions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final deviceType = ref.watch(deviceProvider);
     final isMobile = deviceType == DeviceType.mobile;
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
     return Row(
       children: [
@@ -52,8 +54,8 @@ class ShoppingListActions extends ConsumerWidget {
         ElevatedButton(
           onPressed: () => _confirmClear(context),
           style: ElevatedButton.styleFrom(
-            backgroundColor: primaryOrange,
-            foregroundColor: Colors.white,
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            foregroundColor: AppPalette.grey25,
             padding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 12,
@@ -84,7 +86,9 @@ class ShoppingListActions extends ConsumerWidget {
         OutlinedButton(
           onPressed: onShare,
           style: OutlinedButton.styleFrom(
-            side: const BorderSide(color: primaryOrange, width: 1.5),
+            backgroundColor: isDarkTheme ?
+            AppPalette.grey800 : AppPalette.grey25,
+            side:  BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
@@ -96,10 +100,14 @@ class ShoppingListActions extends ConsumerWidget {
             overlayColor: WidgetStateProperty.resolveWith<Color?>(
               (states) {
                 if (states.contains(WidgetState.hovered)) {
-                  return primaryOrange.withValues(alpha: 0.08);
+                  return isDarkTheme ? 
+                  AppPalette.grey200 : 
+                  AppPalette.primaryWithAlpha01;
                 }
                 if (states.contains(WidgetState.pressed)) {
-                  return primaryOrange.withValues(alpha: 0.1);
+                  return isDarkTheme ? 
+                  AppPalette.grey100 : 
+                  AppPalette.primaryWithAlpha01;
                 }
                 return null;
               },
@@ -108,16 +116,16 @@ class ShoppingListActions extends ConsumerWidget {
               (states) {
                 if (states.contains(WidgetState.hovered) ||
                     states.contains(WidgetState.pressed)) {
-                  return const BorderSide(color: primaryOrange, width: 2.0);
+                  return const BorderSide(color: AppPalette.primary, width: 2.0);
                 }
-                return const BorderSide(color: primaryOrange, width: 1.5);
+                return const BorderSide(color: AppPalette.primary, width: 1.5);
               },
             ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.share, color: primaryOrange),
+              Icon(Icons.share, color: Theme.of(context).colorScheme.primary),
               const SizedBox(width: 16),
               Text(
                 isMobile
@@ -125,8 +133,8 @@ class ShoppingListActions extends ConsumerWidget {
                     : 'Einkaufsliste teilen',
                 textAlign: TextAlign.left,
                 maxLines: 2,
-                style: const TextStyle(
-                  color: primaryOrange,
+                style:  TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
             ],

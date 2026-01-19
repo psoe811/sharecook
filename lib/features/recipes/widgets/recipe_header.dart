@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import 'package:sharecook/providers/auth_provider.dart';
-import 'package:sharecook/shared/constants.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../models/recipe.dart';
 import '../../../shared/widgets/rating_stars.dart';
@@ -126,7 +126,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                   child: Icon(
                     Icons.keyboard_backspace,
                     size: isDesktop ? 32 : 28,
-                    color: Colors.grey.shade500,
+                    color: AppPalette.grey400,
                   ),
                 ),
               ),
@@ -138,7 +138,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                 child: Text(
                   widget.recipe.name,
                   style:  TextStyle(
-                    fontSize: isDesktop ? 28 : 22,
+                    fontSize: isDesktop ? 28 : 20,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -200,7 +200,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                     onPressed: loadingFavorite ? null : _toggleFavorite,
                     icon: Icon(
                       isFavorite ? Icons.bookmark : Icons.bookmark_border,
-                      color: isFavorite ? primaryOrange : null,
+                      color: isFavorite ? AppPalette.primary : null,
                     ),
                   ),
                 ],
@@ -239,7 +239,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.calendar_today, size: 16, color: Colors.grey[600]),
+                    Icon(Icons.calendar_today, size: 16),
                     SizedBox(width: 6),
                     Text(
                       DateFormat('dd.MM.yyyy').format(widget.recipe.createdAt),
@@ -253,7 +253,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
               // Comments
               Row(
                 children: [
-                  Icon(Icons.comment, size: 16, color: Colors.grey[600]),
+                  Icon(Icons.comment, size: 16),
                   const SizedBox(width: 6),
                   Text(
                     widget.commentsCount.toString(),
