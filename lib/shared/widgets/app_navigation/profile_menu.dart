@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sharecook/providers/auth_provider.dart';
 
+/// The menu that pops out of the profile picture when pressed.
 class ProfileMenu extends ConsumerWidget {
   const ProfileMenu({super.key});
 
@@ -43,7 +44,7 @@ class ProfileMenu extends ConsumerWidget {
           const Divider(),
           MenuItemButton(
             leadingIcon: const Icon(Icons.edit),
-            child: const Text('Profile'),
+            child: const Text('Profil'),
             onPressed: () {
               Navigator.of(context).pushNamed('/profile');
             },
@@ -63,7 +64,7 @@ class ProfileMenu extends ConsumerWidget {
         : [
           MenuItemButton(
             leadingIcon: const Icon(Icons.app_registration_rounded),
-            child: const Text('Register'),
+            child: const Text('Registrieren'),
             onPressed: () {
               Navigator.of(context).pushNamed('/register');
             },

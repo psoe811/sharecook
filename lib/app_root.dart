@@ -110,8 +110,8 @@ class AppRoot extends ConsumerWidget {
           initialRoute: '/',
           routes: {
             '/': (_) => const AuthGate(),       
-            '/login': (_) => const LoginPage(title: 'Login Page'),
-            '/register': (_) => const RegisterPage(title: 'Register Page'),
+            '/login': (_) => const LoginPage(),
+            '/register': (_) => const RegisterPage(),
 
             '/home': (_) => const HomePage(),
 

@@ -217,7 +217,7 @@ class _ResultsArea extends ConsumerWidget {
                   Text(
                     'Rezeptewelt durchsuchen',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                         ),
                   ),
                   const Spacer(),

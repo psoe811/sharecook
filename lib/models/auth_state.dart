@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// Keeps track of user information during runtime.
 class AuthState {
   final bool isAuthenticated;
   final String? userId;
