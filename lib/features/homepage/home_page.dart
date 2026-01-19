@@ -11,7 +11,7 @@ import 'package:sharecook/shared/enums/category_type.dart' as my;
 import 'package:sharecook/features/categories/pages/category_recipes_page.dart';
 import 'package:sharecook/features/categories/pages/categories_page.dart';
 import 'dart:math' as math;
-
+import '../../../shared/widgets/footer/responsive_footer.dart';
 import 'package:sharecook/features/recipes/pages/recipe_detail_page.dart';
 
 
@@ -64,108 +64,129 @@ class _HomePageContent extends StatelessWidget {
 
     const maxContentWidth = 1320.0;
     final horizontal = w >= 1320 ? 32.0 : w >= 700 ? 24.0 : 16.0;
-
     final isDesktop = w >= 900;
 
     return SingleChildScrollView(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: maxContentWidth),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(horizontal, 24, horizontal, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // ✅ HERO
-                FutureBuilder<List<Recipe>>(
-                  future: RecipeService().getRecipes(limit: 3),
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 24),
-                        child: Center(child: CircularProgressIndicator()),
-                      );
-                    }
+      child: Column(
+        children: [
+          // =========================
+          // 🔹 CONTENT (zentriert)
+          // =========================
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: maxContentWidth),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(horizontal, 24, horizontal, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // ✅ HERO
+                    FutureBuilder<List<Recipe>>(
+                      future: RecipeService().getRecipes(limit: 3),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 24),
+                            child: Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          );
+                        }
 
-                    if (snapshot.hasError) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Text('Fehler beim Laden: ${snapshot.error}'),
-                      );
-                    }
+                        if (snapshot.hasError) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Text(
+                              'Fehler beim Laden: ${snapshot.error}',
+                            ),
+                          );
+                        }
 
-                    final recipes = snapshot.data ?? [];
-                    if (recipes.isEmpty) return const SizedBox.shrink();
+                        final recipes = snapshot.data ?? [];
+                        if (recipes.isEmpty) {
+                          return const SizedBox.shrink();
+                        }
 
-                    return _HeroSection(recipes: recipes);
-                  },
+                        return _HeroSection(recipes: recipes);
+                      },
+                    ),
+
+                    const SizedBox(height: 72),
+
+                    // ✅ TOP-REZEPTE
+                    Text(
+                      'Top-Rezepte diese Woche',
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineMedium
+                          ?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.5,
+                          ),
+                    ),
+                    const SizedBox(height: 16),
+                    _TopRecipesSection(isDesktop: isDesktop),
+
+                    const SizedBox(height: 32),
+
+                    // ✅ QUICK & EASY
+                    Text(
+                      'Schnell & einfach (≤ 30min)',
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineMedium
+                          ?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.5,
+                          ),
+                    ),
+                    const SizedBox(height: 16),
+                    const _QuickAndEasyGrid(),
+
+                    const SizedBox(height: 32),
+
+                    // ✅ KATEGORIEN
+                    Text(
+                      'Beliebte Kategorien',
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineMedium
+                          ?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.5,
+                          ),
+                    ),
+                    const SizedBox(height: 16),
+                    const _PopularCategoriesSection(),
+
+                    const SizedBox(height: 80),
+
+                    // ✅ NEUESTE REZEPTE
+                    Text(
+                      'Neueste Rezepte',
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineMedium
+                          ?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.5,
+                          ),
+                    ),
+                    const SizedBox(height: 16),
+                    const _FreshRecipesSection(),
+                  ],
                 ),
-
-                const SizedBox(height: 72),
-
-                // ✅ TOP (rating desc)
-                Text(
-                  'Top-Rezepte diese Woche',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-                _TopRecipesSection(isDesktop: isDesktop),
-
-                const SizedBox(height: 32),
-
-                // ✅ QUICK & EASY (≤30 min, easy+medium)
-                Text(
-                  'Schnell & einfach (≤ 30min)',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const _QuickAndEasyGrid(),
-
-                const SizedBox(height: 32),
-
-                // ✅ Kategorien (kannst du später noch hübscher machen)
-                Text(
-                  'Beliebte Kategorien',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const _PopularCategoriesSection(),
-
-
-                const SizedBox(height: 80),
-
-                // ✅ FRISCHE + Mehr laden (Variante A)
-                Text(
-                  'Neueste Rezepte',
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const _FreshRecipesSection(),
-
-                const SizedBox(height: 48),
-                Divider(color: Colors.grey.shade400),
-                const SizedBox(height: 16),
-                Text(
-                  '© 2025 ShareCook – All rights reserved',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
+              ),
             ),
           ),
-        ),
+
+          // =========================
+          // 🔹 FOOTER (volle Breite)
+          // =========================
+          const SizedBox(height: 48),
+          ResponsiveFooter(),
+        ],
       ),
     );
   }
@@ -304,7 +325,6 @@ class _QuickAndEasyGrid extends StatelessWidget {
   }
 }
 
-/// Frische Rezepte + Mehr laden (Variante A: 20 einmal laden, dann mehr anzeigen)
 class _FreshRecipesSection extends StatefulWidget {
   const _FreshRecipesSection();
 
@@ -313,57 +333,78 @@ class _FreshRecipesSection extends StatefulWidget {
 }
 
 class _FreshRecipesSectionState extends State<_FreshRecipesSection> {
-  late Future<List<Recipe>> _futurePool;
+  static const int _initialLoad = 20;
+  static const int _pageSize = 12;
 
-  static const int _collapsedCount = 4;   // normal
-  static const int _expandedCount = 12;   // nach "Mehr laden"
+  final List<Recipe> _recipes = [];
+  bool _loading = false;
+  bool _hasMore = true;
+  String? _error;
 
-  int _shown = _collapsedCount;
-
-  // Keys, damit wir sauber im äußeren ScrollView scrollen können
-  final GlobalKey _sectionTopKey = GlobalKey();
   final GlobalKey _bottomButtonKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
-    _futurePool = RecipeService().getAllRecipes(limit: 20, offset: 0);
+    _loadInitial();
   }
 
-  Future<void> _expand(int max) async {
-    final target = math.min(_expandedCount, max);
-
-    setState(() => _shown = target);
-
-    // nach dem Rebuild zum Button / unteren Rand scrollen
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final ctx = _bottomButtonKey.currentContext;
-      if (ctx == null) return;
-
-      await Scrollable.ensureVisible(
-        ctx,
-        duration: const Duration(milliseconds: 1100),
-        curve: Curves.easeOutCubic,
-        alignment: 0.15, // Button etwas "über" dem unteren Rand
-      );
+  Future<void> _loadInitial() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+      _recipes.clear();
+      _hasMore = true;
     });
+
+    try {
+      final first = await RecipeService().getAllRecipes(limit: _initialLoad, offset: 0);
+      setState(() {
+        _recipes.addAll(first);
+        _hasMore = first.length == _initialLoad; // wenn weniger zurückkommt: nix mehr da
+      });
+    } catch (e) {
+      setState(() => _error = '$e');
+    } finally {
+      setState(() => _loading = false);
+    }
   }
 
-  Future<void> _collapse() async {
-    setState(() => _shown = _collapsedCount);
+  Future<void> _loadMore() async {
+    if (_loading || !_hasMore) return;
 
-    // optional: zurück zum Anfang der Section scrollen (wirkt sauberer)
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final ctx = _sectionTopKey.currentContext;
-      if (ctx == null) return;
-
-      await Scrollable.ensureVisible(
-        ctx,
-        duration: const Duration(milliseconds: 550),
-        curve: Curves.easeOutCubic,
-        alignment: 0.0,
-      );
+    setState(() {
+      _loading = true;
+      _error = null;
     });
+
+    try {
+      final next = await RecipeService().getAllRecipes(
+        limit: _pageSize,
+        offset: _recipes.length, // ✅ wichtig: offset = bereits geladene
+      );
+
+      setState(() {
+        _recipes.addAll(next);
+        _hasMore = next.length == _pageSize;
+      });
+
+      // optional smooth scroll zum Button
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final ctx = _bottomButtonKey.currentContext;
+        if (ctx == null) return;
+        await Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.easeOutCubic,
+          alignment: 0.15,
+        );
+      });
+    } catch (e) {
+      setState(() => _error = '$e');
+    } finally {
+      setState(() => _loading = false);
+    }
   }
 
   @override
@@ -377,90 +418,75 @@ class _FreshRecipesSectionState extends State<_FreshRecipesSection> {
 
     const cardHeight = 360.0;
 
-    return FutureBuilder<List<Recipe>>(
-      future: _futurePool,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
+    if (_loading && _recipes.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
 
-        if (snapshot.hasError) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Text('Fehler beim Laden: ${snapshot.error}'),
-          );
-        }
+    if (_error != null && _recipes.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Text('Fehler beim Laden: $_error'),
+      );
+    }
 
-        final pool = snapshot.data ?? [];
-        if (pool.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Text('Keine Rezepte gefunden.'),
-          );
-        }
+    if (_recipes.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 16),
+        child: Text('Keine Rezepte gefunden.'),
+      );
+    }
 
-        final max = pool.length;
-        final shownSafe = _shown.clamp(0, max);
-        final visible = pool.take(shownSafe).toList();
-
-        final canExpand = shownSafe < math.min(_expandedCount, max);
-        final isExpanded = shownSafe >= math.min(_expandedCount, max);
-
-        return Column(
-          key: _sectionTopKey, // Anchor für "hochscrollen"
-          children: [
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: visible.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: crossAxisCount,
-                mainAxisExtent: cardHeight,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-              ),
-              itemBuilder: (context, index) {
-                final recipe = visible[index];
-                return RecipeCard(
-                  recipe: recipe,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => RecipeDetailPage(recipeId: recipe.id),
-                      ),
-                    );
-                  },
+    return Column(
+      children: [
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: _recipes.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            mainAxisExtent: cardHeight,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
+          ),
+          itemBuilder: (context, index) {
+            final recipe = _recipes[index];
+            return RecipeCard(
+              recipe: recipe,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => RecipeDetailPage(recipeId: recipe.id),
+                  ),
                 );
               },
-            ),
+            );
+          },
+        ),
+        const SizedBox(height: 20),
 
-            const SizedBox(height: 20),
+        Align(
+          key: _bottomButtonKey,
+          alignment: Alignment.center,
+          child: _hasMore
+              ? OutlinedButton(
+                  onPressed: _loading ? null : _loadMore,
+                  child: Text(_loading ? 'Lade…' : 'Mehr anzeigen (+12)'),
+                )
+              : const Text('Keine weiteren Rezepte.'),
+        ),
 
-            // Anchor für "nach unten scrollen"
-            Align(
-              key: _bottomButtonKey,
-              alignment: Alignment.center,
-              child: canExpand
-                  ? OutlinedButton(
-                      onPressed: () => _expand(max),
-                      child: const Text('Mehr laden'),
-                    )
-                  : (isExpanded
-                      ? OutlinedButton(
-                          onPressed: _collapse,
-                          child: const Text('Weniger anzeigen'),
-                        )
-                      : const SizedBox.shrink()),
-            ),
-          ],
-        );
-      },
+        if (_error != null && _recipes.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text('Fehler: $_error', style: const TextStyle(color: Colors.red)),
+        ],
+      ],
     );
   }
 }
+
 
 class _HeroSection extends StatelessWidget {
   final List<Recipe> recipes;
@@ -873,25 +899,25 @@ class _PopularCategoriesSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: 28,
-          runSpacing: 24,
-          children: _popular.map((cat) {
-            return _CategoryCircle(
-  label: cat.displayName,
-  imageUrl: cat.iconImageUrl, // oder cat.imageUrl, ist bei dir gleich
-  onTap: () {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => CategoryRecipesPage(category: cat),
+        Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: _popular.map((cat) {
+          return Expanded(
+            child: _CategoryCircle(
+              label: cat.displayName,
+              imageUrl: cat.iconImageUrl,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CategoryRecipesPage(category: cat),
+                  ),
+                );
+              },
+            ),
+          );
+        }).toList(),
       ),
-    );
-  },
-);
 
-          }).toList(),
-
-        ),
 
         const SizedBox(height: 12),
 
@@ -921,7 +947,7 @@ class _CategoryCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const size = 84.0;
+    const size = 120.0; 
     final url = imageUrl;
 
     return InkWell(
