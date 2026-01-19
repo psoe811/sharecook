@@ -21,7 +21,7 @@ class DaysKanbanRow extends ConsumerWidget {
       error: (err, _) => Center(
         child: Text(
           'Fehler: $err',
-          style: const TextStyle(color: Colors.red),
+          style:  TextStyle(color: Theme.of(context).colorScheme.error),
         ),
       ),
       data: (entries) {
@@ -37,21 +37,20 @@ class DaysKanbanRow extends ConsumerWidget {
           }
         }
 
-        const int minRows = 2;
+        const int minRows = 1;
 
         final effectiveRows = maxEntriesPerDay < minRows
             ? minRows
             : maxEntriesPerDay;
 
-        const double headerHeight = 70;
-        const double cardHeight = 100; 
-        const double verticalPadding = 16;
+        const double headerHeight = 160;
+        const double cardHeight = 90; 
+        const double verticalPadding = 30;
 
         final double tableHeight =
           headerHeight +
           (effectiveRows * cardHeight) +
           verticalPadding;
-
 
         return SizedBox(
           height: tableHeight,
@@ -60,7 +59,7 @@ class DaysKanbanRow extends ConsumerWidget {
             itemCount: days.length,
             itemBuilder: (context, index) {
               return Padding(
-                padding: const EdgeInsets.only(bottom: 50),
+                padding: const EdgeInsets.only(bottom: 30),
                 child: DayColumn(
                   date: days[index],
                   entries: entries,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../constants.dart';
 
 class MobileDrawer extends StatelessWidget {
@@ -11,7 +12,7 @@ class MobileDrawer extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: const [
           DrawerHeader(
-            decoration: BoxDecoration(color: primaryOrange),
+            decoration: BoxDecoration(color: AppPalette.primary),
             child: Text(
               'Menü',
               style: TextStyle(fontSize: 20, color: white),

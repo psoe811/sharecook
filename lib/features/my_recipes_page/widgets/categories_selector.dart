@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sharecook/shared/constants.dart';
 import '../../../shared/enums/category_type.dart';
 
 class CategorySelector extends StatefulWidget {
@@ -60,7 +59,7 @@ class _CategorySelectorState extends State<CategorySelector> {
               widget.errorText ?? "Bitte wählen Sie mindestens eine Kategorie",
               style: TextStyle(
                 fontSize: 14,
-                color: primaryOrange,
+                color: Theme.of(context).colorScheme.error,
               ),
             ),
           ),
@@ -69,7 +68,7 @@ class _CategorySelectorState extends State<CategorySelector> {
           constraints: const BoxConstraints(
             minWidth: double.infinity,
           ),
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
@@ -97,19 +96,18 @@ class _CategorySelectorState extends State<CategorySelector> {
                 label: Text(
                   c.displayName,
                   style: TextStyle(
-                    color: isSel ? Colors.white : Colors.black,
                     fontSize: 13,
                   ),
                 ),
                 selected: isSel,
                 onSelected: (_) => toggle(c),
-                selectedColor: primaryOrange,
+                selectedColor: Theme.of(context).colorScheme.primary,
                 backgroundColor: Colors.transparent,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: BorderSide(
                     color: _hasError && !isSel
-                        ? primaryOrange
+                        ? Theme.of(context).colorScheme.error
                         : Colors.transparent,
                     width: 0.5,
                   ),

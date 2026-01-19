@@ -12,19 +12,20 @@ class CategoriesPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     final nav = ResponsiveNav.build(
       context,
       ref,
-      "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
+      isDarkTheme
+      ? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark.png"
+      : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
       null,
     );
 
     final categories = Category.allCategories;
-    
 
     if (nav.isDesktop) {
       return Scaffold(
-        backgroundColor: Colors.white,
         body: Column(
           children: [
             nav.widget,
@@ -61,7 +62,6 @@ class CategoriesPage extends ConsumerWidget {
     return Scaffold(
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
-      backgroundColor: Colors.white,
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(

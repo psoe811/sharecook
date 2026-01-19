@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 import '../../../shared/widgets/app_navigation/responsive_nav.dart';
 import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
@@ -63,16 +64,18 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     final nav = ResponsiveNav.build(
       context,
       ref,
-      "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
+      isDarkTheme
+      ? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark.png"
+      : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
       null,
     );
 
     if (nav.isDesktop) {
       return Scaffold(
-        backgroundColor: Colors.white,
         body: Column(
           children: [
             nav.widget,
@@ -85,7 +88,6 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
     return Scaffold(
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
-      backgroundColor: Colors.white,
       body: _buildContent(context, false),
     );
   }
@@ -149,7 +151,7 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
         _categoryHeaderImage(widget.category),
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) => Container(
-          color: Colors.grey.shade200,
+          color: AppPalette.grey200,
           child: const Icon(Icons.image_not_supported, size: 50),
         ),
       ),
@@ -165,6 +167,8 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
     final double fontSizeTitle = isDesktop ? 32 : 24;
     final double iconSize = isDesktop ? 32 : 24;
     final double horizontalSpacing = isDesktop ? 16 : 8;
+
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,7 +189,7 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
                     child: Icon(
                       Icons.keyboard_backspace,
                       size: iconSize,
-                      color: Colors.grey.shade500,
+                      color: AppPalette.grey400,
                     ),
                   ),
                 ),
@@ -208,7 +212,7 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w400,
-                        color: Colors.grey,
+                        color: AppPalette.grey400,
                       ),
                     ),
                   ],
@@ -226,7 +230,8 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
             style: TextStyle(
               fontSize: 16,
               height: 1.5,
-              color: Colors.grey.shade700,
+              color: isDarkTheme ? AppPalette.grey300 :
+              AppPalette.grey700,
             ),
           ),
         ),

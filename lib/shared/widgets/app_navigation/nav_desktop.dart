@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../widgets/app_navigation/profile_menu.dart';
 import 'nav_search_dialog.dart';
 
@@ -18,9 +18,9 @@ class DesktopNav extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 5),
       decoration: BoxDecoration(
-        color: white,
+        color: Theme.of(context).brightness == Brightness.light ? AppPalette.white : AppPalette.grey850,
         border: Border(
-          bottom: BorderSide(color: Colors.grey.shade300),
+          bottom: BorderSide(color:Theme.of(context).brightness == Brightness.light ? AppPalette.grey300 : AppPalette.grey700,),
         ),
       ),
       child: Row(
@@ -108,6 +108,7 @@ class _MenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: TextButton(
@@ -119,8 +120,10 @@ class _MenuItem extends StatelessWidget {
           style: TextStyle(
             fontSize: 16,
             color: ModalRoute.of(context)?.settings.name == route
-                ? primaryOrange
-                : Colors.black87,
+                ? AppPalette.primary
+                : isDarkTheme 
+                    ? AppPalette.grey50  
+                    : AppPalette.grey950, 
             fontWeight: ModalRoute.of(context)?.settings.name == route
                 ? FontWeight.w600
                 : FontWeight.normal,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:sharecook/shared/constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 class StepsEditor extends StatefulWidget {
   final List<String> initialSteps;
@@ -93,6 +93,7 @@ class _StepsEditorState extends State<StepsEditor> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -100,6 +101,8 @@ class _StepsEditorState extends State<StepsEditor> {
         Row(
           children: [
             SvgPicture.network(
+              isDarkTheme ?
+              "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/fryingPanDark.svg" :
               "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/frying-pan-svgrepo-com.svg", 
               width: 24, 
               height: 24,
@@ -121,7 +124,7 @@ class _StepsEditorState extends State<StepsEditor> {
               widget.errorText ?? "Bitte fügen Sie mindestens einen Schritt hinzu",
               style: TextStyle(
                 fontSize: 14,
-                color: primaryOrange,
+                color: Theme.of(context).colorScheme.error, 
               ),
             ),
           ),
@@ -148,7 +151,7 @@ class _StepsEditorState extends State<StepsEditor> {
                 decoration: BoxDecoration(
                   border: _hasError 
                     ? Border(
-                        bottom: BorderSide(color: primaryOrange, width: 2),
+                        bottom: BorderSide( color: Theme.of(context).colorScheme.error, width: 2),
                       )
                     : null,
                 ),
@@ -171,7 +174,6 @@ class _StepsEditorState extends State<StepsEditor> {
                             _steps[i],
                             style: const TextStyle(
                               fontSize: 15,
-                              color: Colors.black87,
                             ),
                           ),
                         ],
@@ -198,9 +200,6 @@ class _StepsEditorState extends State<StepsEditor> {
         /// INPUT
         Text(
           "Schritt ${_steps.length + 1}",
-          style: TextStyle(
-            color: _hasError ? primaryOrange : Colors.black,
-          ),
         ),
         const SizedBox(height: 6),
 
@@ -212,22 +211,10 @@ class _StepsEditorState extends State<StepsEditor> {
                 decoration: InputDecoration(
                   hintText: "Was passiert in diesem Schritt?",
                   filled: true,
-                  fillColor: const Color(0xFFFFF9F2),
-                  border: OutlineInputBorder(
-                    borderSide: BorderSide(
-                      color: _hasError ? primaryOrange : Colors.grey,
-                      width: _hasError ? 1.5 : 1,
-                    ),
-                  ),
+                  fillColor: isDarkTheme ? AppPalette.grey800 : AppPalette.lightSand,
                   enabledBorder: OutlineInputBorder(
                     borderSide: BorderSide(
-                      color: _hasError ? primaryOrange : Colors.grey,
-                      width: _hasError ? 1.5 : 1,
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(
-                      color: _hasError ? Colors.red : Colors.blue,
+                      color: _hasError ? Theme.of(context).colorScheme.error : Colors.grey,
                       width: _hasError ? 1.5 : 1,
                     ),
                   ),
@@ -239,7 +226,7 @@ class _StepsEditorState extends State<StepsEditor> {
             IconButton(
               icon: Icon(
                 Icons.add_circle, 
-                color: primaryOrange ,
+                color: Theme.of(context).colorScheme.primary ,
                 size: 28,
               ),
               onPressed: _addStep,

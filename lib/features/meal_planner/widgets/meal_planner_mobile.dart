@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sharecook/shared/constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 import '../state/meal_planner_provider.dart';
 import '../state/meal_planner_recipes_provider.dart';
@@ -11,6 +11,7 @@ import '../../../shared/enums/meal_planner_dialog_mode.dart';
 import '../../../models/meal_planner_entry.dart';
 import 'add_to_meal_planner_dialog.dart';
 import '../../../shared/widgets/time_formatter.dart';
+import '../../../core/theme/app_gradients.dart';
 
 
 class MealPlannerMobile extends ConsumerWidget { 
@@ -50,7 +51,7 @@ class MealPlannerMobile extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             child: Text(
               'Fehler beim Laden: ${entriesAsync.error}',
-              style: const TextStyle(color: Colors.red),
+              style:  TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           )
         else
@@ -102,19 +103,20 @@ class _DayAccordionState
         widget.date.month == now.month &&
         widget.date.day == now.day;
 
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Container(
         decoration: BoxDecoration(
-          color: isToday
-              ? Color.fromARGB(255, 239, 248, 255)
-              : (_expanded
-                  ? Colors.white
-                  : Colors.grey.shade50),
+          color: isToday ? (isDarkTheme ? AppPalette.blueDark : AppPalette.blueLightDark)
+                : (_expanded ? Theme.of(context).colorScheme.surfaceContainer :
+                (isDarkTheme? AppPalette.hoverBlueSoftDark :AppPalette.hoverBlueLight )
+                ),
           border: Border.all(
             color: isToday
-                ? Colors.blue.shade400
-                : Colors.grey.shade300,
+                ? AppPalette.hoverBlueOutline
+                : AppPalette.lightGray2,
             width: isToday ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(0),
@@ -138,16 +140,19 @@ class _DayAccordionState
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: isWeekend
-                      ? primaryOrange
-                      : Colors.black,
+                      ? AppPalette.primary
+                      : (_expanded ? (isDarkTheme? AppPalette.grey25 : AppPalette.grey870) :
+                      (isDarkTheme? AppPalette.grey800 :AppPalette.grey700 )
+                      ),
                 ),
               ),
               Text(
                 formatDayDate(widget.date),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color:
-                      Color.fromARGB(255, 135, 135, 135),
+                  color: (_expanded ? (isDarkTheme? AppPalette.grey25 : AppPalette.grey870) :
+                      (isDarkTheme? AppPalette.grey800 :AppPalette.grey800 )
+                      ),
                 ),
               ),
             ],
@@ -159,7 +164,7 @@ class _DayAccordionState
                 padding: EdgeInsets.all(16),
                 child: Text(
                   'Keine Rezepte',
-                  style: TextStyle(color: Colors.grey),
+                  style: TextStyle(color: AppPalette.grey600),
                 ),
               )
             else
@@ -175,6 +180,23 @@ class _DayAccordionState
                         ),
                       )
                       .toList(),
+                ),
+              ),
+
+              // Add button 
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pushNamed(context, '/recipes');
+                  },
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                  ),
+                  child: const Text(
+                    '+ Rezept',
+                    style: TextStyle(fontSize: 12),
+                  ),
                 ),
               ),
           ],
@@ -196,14 +218,7 @@ class _DayAccordionState
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            const Color.fromARGB(255, 250, 229, 127).withValues(alpha: 0.3),
-            const Color.fromARGB(255, 254, 214, 192).withValues(alpha: 0.3),
-          ],
-        ),
+        gradient: AppGradients.cardPlaner(context),
         borderRadius: BorderRadius.circular(12),
 
         // Depressed effect
@@ -230,20 +245,20 @@ class _DayAccordionState
               arguments: entry.recipeId, 
             );
           },
-          title: Text(entry.title),
+          title: Text(entry.title, style: TextStyle(color: AppPalette.grey870)),
           subtitle: Row(
             children: [
               const Icon(
                 Icons.schedule,
                 size: 12,
-                color: Colors.grey,
+                color: AppPalette.grey500,
               ),
               const SizedBox(width: 4),
               Text(
                 timeText,
                 style: const TextStyle(
                   fontSize: 12,
-                  color: Color.fromARGB(255, 110, 108, 108),
+                  color:  AppPalette.grey500,
                 ),
               ),
             ],
@@ -253,7 +268,7 @@ class _DayAccordionState
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                icon: const Icon(Icons.edit_calendar),
+                icon: const Icon(Icons.edit_calendar, color: AppPalette.grey870,),
                 onPressed: () async {
                   final selectedDate =
                       await showDialog<DateTime>(
@@ -290,7 +305,7 @@ class _DayAccordionState
               ),
               // delete
               IconButton(
-                icon: const Icon(Icons.close),
+                icon: const Icon(Icons.close, color: AppPalette.grey870),
                 onPressed: () async {
                   final confirm =
                       await showDialog<bool>(

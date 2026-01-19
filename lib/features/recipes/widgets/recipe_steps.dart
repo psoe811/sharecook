@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../../models/recipe.dart';
-import '../../../shared/constants.dart';
 
 class RecipeSteps extends StatelessWidget {
   final Recipe recipe;
@@ -41,14 +41,14 @@ class RecipeSteps extends StatelessWidget {
                   height: 28,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    color: primaryOrange,
+                    color: AppPalette.primary,
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     "$stepNumber",
                     style: const TextStyle(
-                      color: Colors.white,
                       fontWeight: FontWeight.bold,
+                      color: AppPalette.white
                     ),
                   ),
                 ),

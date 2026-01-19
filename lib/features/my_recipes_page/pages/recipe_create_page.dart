@@ -122,9 +122,14 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
     _titleFocusNode.unfocus();
 
     final notifier = ref.read(recipeCreateProvider.notifier);
-    final state = ref.read(recipeCreateProvider);
     final auth = ref.read(authProvider).value;
 
+    // Updating title and comment from controllers
+    notifier.setTitle(_titleController.text);
+    notifier.setAuthorComment(_commentController.text);
+
+    final state = ref.read(recipeCreateProvider);
+    
     if (_isEditMode && state.originalRecipe != null && !notifier.hasChanges) {
       Navigator.pop(context);
       return;
@@ -137,10 +142,6 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
       );
       return;
     }
-
-    // Updating title and comment from controllers
-    notifier.setTitle(_titleController.text);
-    notifier.setAuthorComment(_commentController.text);
 
     // Ingredient validation
     if (state.ingredients.isEmpty) {
@@ -215,11 +216,13 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
         ),
       );
     }
-
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     final nav = ResponsiveNav.build(
       context,
       ref,
-      "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
+      isDarkTheme
+      ? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark.png"
+      : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
       null,
     );
 
@@ -317,8 +320,14 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
               const SizedBox(height: 30),
 
               // Ingredients
-              IngredientGroup(
-                initial: state.ingredients,
+              IngredientFormField(
+                initialValue: state.ingredients,
+                validator: (ingredients) {
+                  if (ingredients == null || ingredients.isEmpty) {
+                    return "Bitte fügen Sie mindestens eine Zutat hinzu";
+                  }
+                  return null;
+                },
                 onChanged: notifier.setIngredients,
               ),
               const SizedBox(height: 30),
@@ -393,7 +402,6 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
 
     if (isDesktop) {
       return Scaffold(
-        backgroundColor: Colors.white,
         body: Column(
           children: [
             nav.widget,
@@ -422,7 +430,6 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
       body: ScrollConfiguration(

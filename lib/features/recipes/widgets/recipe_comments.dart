@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import 'package:sharecook/shared/constants.dart';
 import '../../../models/comment.dart';
 import '../../../models/user.dart';
@@ -60,7 +61,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Ein Fehler ist aufgetreten.'),
-              backgroundColor: Colors.red,
+              backgroundColor: AppPalette.error,
             ),
           );
         }
@@ -246,7 +247,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Bewertung erfolgreich gespeichert!'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppPalette.success,
         ),
       );
 
@@ -255,7 +256,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Ein Fehler ist aufgetreten.'),
-              backgroundColor: Colors.red,
+              backgroundColor: AppPalette.error,
             ),
           );
         }
@@ -264,6 +265,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -281,7 +283,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
         const SizedBox(height: 20),
 
         // Orange line
-        Container(height: 6, color: primaryOrange),
+        Container(height: 6, color: AppPalette.primary),
 
         const SizedBox(height: 20),
 
@@ -296,7 +298,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
 
         const SizedBox(height: 10),
 
-        Container(height: 1, color: Colors.grey.shade300),
+        Container(height: 1, color: AppPalette.grey300),
 
         const SizedBox(height: 20),
 
@@ -335,7 +337,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
           decoration: InputDecoration(
             hintText: "Kommentar…",
             filled: true,
-            fillColor: Colors.grey.shade200,
+            fillColor: isDarkTheme? AppPalette.grey800 : AppPalette.grey50,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide.none,

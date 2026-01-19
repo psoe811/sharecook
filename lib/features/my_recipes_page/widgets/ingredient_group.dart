@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:sharecook/shared/constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import 'package:uuid/uuid.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -10,11 +10,15 @@ import '../../../models/ingredient.dart';
 class IngredientGroup extends StatefulWidget {
   final void Function(List<Ingredient>) onChanged;
   final List<Ingredient>? initial;
+  final bool validate;
+  final String? errorText;
 
   const IngredientGroup({
     super.key,
     required this.onChanged,
     this.initial,
+    this.validate = false,
+    this.errorText,
   });
 
   @override
@@ -27,6 +31,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
   final amountController = TextEditingController();
   Unit? selectedUnit;
   final nameController = TextEditingController();
+   bool get _hasError => widget.validate && _list.isEmpty;
 
   final uuid = const Uuid();
 
@@ -68,6 +73,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
 
   void _editIngredient(int index) {
     final ing = _list[index];
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark; 
 
     final amountCtrl = TextEditingController(text: ing.amount.toString());
     final nameCtrl = TextEditingController(text: ing.name);
@@ -103,7 +109,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
                         value: u,
                         child: Text(
                           u.abbreviation,
-                          style: const TextStyle(fontSize: 14, color: Colors.black),
+                          style:  TextStyle(fontSize: 14, color: isDarkTheme ? AppPalette.grey25 : AppPalette.grey900),
                         ),
                       ))
                   .toList(),
@@ -157,24 +163,15 @@ class _IngredientGroupState extends State<IngredientGroup> {
   }
 
   InputDecoration _inputDecoration(String labelText) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark; 
     return InputDecoration(
       labelText: labelText,
       filled: true,
-      fillColor: const Color(0xFFFFF9F2),
-      border: const OutlineInputBorder(
-        borderSide: BorderSide(color: Colors.grey, width: 1),
-      ),
-      enabledBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: Colors.grey, width: 1),
-      ),
-      focusedBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: Colors.blue, width: 1.5),
-      ),
-       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(
-          color: primaryOrange,
-          width: 2.0,
+      fillColor: isDarkTheme ? AppPalette.grey800 : AppPalette.lightSand,
+      enabledBorder: OutlineInputBorder(
+        borderSide: BorderSide(
+          color: _hasError ? Theme.of(context).colorScheme.error : Colors.grey,
+          width: _hasError ? 1.5 : 1,
         ),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -183,6 +180,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -191,6 +189,8 @@ class _IngredientGroupState extends State<IngredientGroup> {
         Row(
           children: [
             SvgPicture.network(
+              isDarkTheme ?
+              "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/carrotDark.svg" :
               "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/carrot-svgrepo-com.svg",
               width: 24,
               height: 24,
@@ -204,6 +204,18 @@ class _IngredientGroupState extends State<IngredientGroup> {
         ),
 
         const SizedBox(height: 12),
+
+        if (_hasError)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              widget.errorText ?? "Bitte fügen Sie mindestens eine Zutat hinzu",
+              style: TextStyle(
+                fontSize: 14,
+                color: Theme.of(context).colorScheme.error, 
+              ),
+            ),
+          ),
 
         /// LIST
         if (_list.isNotEmpty)
@@ -222,27 +234,41 @@ class _IngredientGroupState extends State<IngredientGroup> {
             },
             children: [
               for (int i = 0; i < _list.length; i++)
-                ListTile(
+                Container( 
                   key: ValueKey(_list[i].id),
-                  title: Text(
-                    "• ${_list[i].amount} ${_list[i].unit.abbreviation} ${_list[i].name}",
-                    style: const TextStyle(fontSize: 15),
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  decoration: BoxDecoration(
+                    border: _hasError 
+                      ? Border(
+                          bottom: BorderSide(
+                            color: Theme.of(context).colorScheme.error, 
+                            width: 1,
+                          ),
+                        )
+                      : null,
                   ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.edit, size: 20),
-                        onPressed: () => _editIngredient(i),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.delete, size: 20),
-                        onPressed: () => _deleteIngredient(i),
-                      ),
-                      const Icon(Icons.drag_handle),
-                    ],
+                  child: ListTile(
+                    key: ValueKey(_list[i].id),
+                    title: Text(
+                      "• ${_list[i].amount} ${_list[i].unit.abbreviation} ${_list[i].name}",
+                      style: const TextStyle(fontSize: 15),
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.edit, size: 20),
+                          onPressed: () => _editIngredient(i),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete, size: 20),
+                          onPressed: () => _deleteIngredient(i),
+                        ),
+                        const Icon(Icons.drag_handle),
+                      ],
+                    ),
                   ),
-                ),
+              ),
             ],
           ),
 
@@ -274,6 +300,8 @@ class _IngredientGroupState extends State<IngredientGroup> {
                 style: const TextStyle(fontSize: 14),
                 itemHeight: 48, 
                 menuMaxHeight: 200,
+                dropdownColor: isDarkTheme ? AppPalette.grey850 : AppPalette.white,
+                borderRadius: BorderRadius.circular(6),
                 items: Unit.values
                     .map((u) => DropdownMenuItem<Unit>(
                           value: u,
@@ -282,7 +310,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
                             alignment: Alignment.centerLeft,
                             child: Text(
                               u.abbreviation,
-                              style: const TextStyle(fontSize: 14),
+                              style:  TextStyle(fontSize: 14, color: isDarkTheme ? AppPalette.grey25 : AppPalette.grey900),
                             ),
                           ),
                         ))
@@ -311,7 +339,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
 
             /// ADD BUTTON
             IconButton(
-              icon: const Icon(Icons.add_circle, color: primaryOrange, size: 28),
+              icon: const Icon(Icons.add_circle, color: AppPalette.primary, size: 28),
               onPressed: _addIngredient,
             ),
           ],
@@ -321,4 +349,27 @@ class _IngredientGroupState extends State<IngredientGroup> {
       ],
     );
   }
+}
+
+class IngredientFormField extends FormField<List<Ingredient>> {
+  IngredientFormField({
+    super.key,
+    List<Ingredient> initialValue = const [],
+    required void Function(List<Ingredient>) onChanged,
+    super.validator,
+    super.autovalidateMode = AutovalidateMode.onUserInteraction,
+  }) : super(
+          initialValue: initialValue,
+          builder: (FormFieldState<List<Ingredient>> field) {
+            return IngredientGroup(
+              initial: field.value ?? [],
+              validate: field.hasError,
+              errorText: field.errorText,
+              onChanged: (ingredients) {
+                field.didChange(ingredients);
+                onChanged(ingredients);
+              },
+            );
+          },
+        );
 }

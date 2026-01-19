@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 class ServesSelector extends StatefulWidget {
   final int initialValue;
@@ -31,9 +32,12 @@ class _ServesSelectorState extends State<ServesSelector> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
         SvgPicture.network(
+          isDarkTheme? 
+          "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/plateDarkTheme.svg" :
           "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/plate-with-fork-and-knife-eating-set-tools-from-top-view-svgrepo-com.svg",
           width: 38,
           height: 32,
@@ -46,10 +50,10 @@ class _ServesSelectorState extends State<ServesSelector> {
             height: 50,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF9F2),
+              color: isDarkTheme ? AppPalette.grey800 : AppPalette.lightSand,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: Colors.grey, 
+                color: AppPalette.grey400, 
                 width: 1, 
               ),
             ),

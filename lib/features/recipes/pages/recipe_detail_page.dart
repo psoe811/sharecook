@@ -57,10 +57,13 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     final nav = ResponsiveNav.build(
       context,
       ref,
-      "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
+      isDarkTheme
+      ? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark.png"
+      : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
       null,
     );
 
@@ -103,7 +106,6 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
     // DESKTOP
     if (nav.isDesktop) {
       return Scaffold(
-        backgroundColor: Colors.white,
         body: SingleChildScrollView(
           child: Column(
             children: [
@@ -169,7 +171,6 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
     return Scaffold(
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
-      backgroundColor: Colors.white,
       body: SingleChildScrollView(
         child: Column(
           children: [

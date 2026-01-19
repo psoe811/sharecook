@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../widgets/app_navigation/profile_menu.dart';
 import 'nav_search_dialog.dart';
 
@@ -14,8 +15,9 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: isDarkTheme? AppPalette.grey870 : AppPalette.white,
       automaticallyImplyLeading: false,
       titleSpacing: 0,
       title: Row(
@@ -40,7 +42,9 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
 
           // search
           IconButton(
-            icon: const Icon(Icons.search, color: Colors.black),
+            icon: Icon(
+              Icons.search, 
+              color: isDarkTheme ? AppPalette.grey25 : AppPalette.black),
             onPressed: () async {
               final query = await openNavSearchDialog(
                 context,
@@ -59,7 +63,6 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
             },
           ),
 
-
           // avatar (öffnet Login)
           const ProfileMenu(),
 
@@ -68,7 +71,7 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
           // menu btn, open Drawer
           Builder(
             builder: (context) => IconButton(
-              icon: const Icon(Icons.menu, color: Colors.black),
+              icon: Icon(Icons.menu, color: isDarkTheme ? AppPalette.grey25 : AppPalette.black),
               onPressed: () => Scaffold.of(context).openDrawer(),
             ),
           ),

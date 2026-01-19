@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:sharecook/shared/constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 class DurationSelector extends StatefulWidget {
   final int initialHours;
@@ -62,13 +62,16 @@ class _DurationSelectorState extends State<DurationSelector> {
   @override
   Widget build(BuildContext context) {
     final hasError = widget.validate && _hours == 0 && _minutes == 0;
-    
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             SvgPicture.network(
+              isDarkTheme?
+              "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/timeDark.svg" :
               "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/time-svgrepo-com.svg", 
               width: 24, 
               height: 24
@@ -115,7 +118,7 @@ class _DurationSelectorState extends State<DurationSelector> {
               widget.errorText ?? "Bitte geben Sie die Dauer ein",
               style: TextStyle(
                 fontSize: 12,
-                color: const Color.fromARGB(255, 0, 0, 0),
+                color: Theme.of(context).colorScheme.error,
               ),
             ),
           ),
@@ -130,15 +133,16 @@ class _DurationSelectorState extends State<DurationSelector> {
     required VoidCallback onIncrement,
     required VoidCallback onDecrement,
   }) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: 160,
       height: 50,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF9F2),
-        borderRadius: BorderRadius.circular(8),
+        color: isDarkTheme ? AppPalette.grey800 : AppPalette.lightSand,
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: hasError ? primaryOrange : Colors.black,
+          color: hasError ? AppPalette.primaryLight : AppPalette.black,
           width: 1,
         ),
       ),
