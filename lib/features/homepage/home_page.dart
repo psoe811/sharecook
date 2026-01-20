@@ -12,6 +12,7 @@ import 'widgets/popular_categories_section.dart';
 import 'widgets/fresh_recipes_section.dart';
 
 
+
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
   
@@ -119,3 +120,4 @@ class _HomePageContent extends ConsumerWidget {
     );
   }
 }
+

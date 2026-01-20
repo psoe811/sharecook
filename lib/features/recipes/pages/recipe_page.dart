@@ -6,6 +6,8 @@ import '../services/recipe_service.dart';
 
 import '../../../shared/widgets/app_navigation/responsive_nav.dart';
 import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
+import '../../../shared/widgets/footer/responsive_footer.dart';
+
 
 import '../state/recipe_filter_state.dart';
 import '../widgets/recipe_filters.dart';
@@ -116,8 +118,7 @@ class _RecipePageBody extends ConsumerWidget {
     ref.listen<RecipeFilterState>(recipeFilterProvider, (prev, next) {
       if (prev == null) return;
 
-      final changed =
-          prev.categories != next.categories ||
+      final changed = prev.categories != next.categories ||
           prev.timeBucket != next.timeBucket ||
           prev.difficulty != next.difficulty ||
           prev.sort != next.sort ||
@@ -139,48 +140,67 @@ class _RecipePageBody extends ConsumerWidget {
     final isDesktop = width >= 900;
     final crossAxisCount = width >= 1100 ? 3 : width >= 700 ? 2 : 1;
 
+    final content = isDesktop
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 320,
+                child: RecipeFilters(scrollable: false),
+              ),
+              const SizedBox(width: 28),
+              Expanded(
+                child: _ResultsArea(
+                  filters: filters,
+                  asyncRecipes: asyncRecipes,
+                  crossAxisCount: crossAxisCount,
+                ),
+              ),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ✅ Mobile: Filter-Button statt Filter-Menü oben
+              _MobileFilterBar(filters: filters),
+              const SizedBox(height: 14),
+              _ResultsArea(
+                filters: filters,
+                asyncRecipes: asyncRecipes,
+                crossAxisCount: crossAxisCount,
+              ),
+            ],
+          );
+
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 1400),
         child: SingleChildScrollView(
           controller: scrollController,
-          padding: const EdgeInsets.fromLTRB(32, 24, 32, 24),
-          child: isDesktop
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 320,
-                      child: RecipeFilters(scrollable: false),
-                    ),
-                    const SizedBox(width: 28),
-                    Expanded(
-                      child: _ResultsArea(
-                        filters: filters,
-                        asyncRecipes: asyncRecipes,
-                        crossAxisCount: crossAxisCount,
-                      ),
-                    ),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const RecipeFilters(isMobile: true, scrollable: true),
-                    const SizedBox(height: 16),
-                    _ResultsArea(
-                      filters: filters,
-                      asyncRecipes: asyncRecipes,
-                      crossAxisCount: crossAxisCount,
-                    ),
-                  ],
-                ),
+          padding: EdgeInsets.fromLTRB(
+            isDesktop ? 32 : 16,
+            24,
+            isDesktop ? 32 : 16,
+            24,
+          ),
+          child: Column(
+            children: [
+              content,
+
+              // ✅ Abstand vor Footer
+              const SizedBox(height: 64),
+
+              // ✅ Footer
+              const ResponsiveFooter(),
+            ],
+          ),
         ),
       ),
     );
   }
 }
+
 
 class _ResultsArea extends ConsumerWidget {
   final RecipeFilterState filters;
@@ -211,37 +231,46 @@ class _ResultsArea extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  // Titel
-                  Text(
+              LayoutBuilder(
+                builder: (context, c) {
+                  final isMobile = MediaQuery.of(context).size.width < 700;
+
+                  if (!isMobile) {
+                    return Row(
+                      children: [
+                        Text(
+                          'Rezeptewelt durchsuchen',
+                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                        const Spacer(),
+                        DropdownButton<RecipeSort>(
+                          value: filters.sort,
+                          onChanged: (v) {
+                            if (v == null) return;
+                            ref.read(recipeFilterProvider.notifier).setSort(v);
+                          },
+                          items: const [
+                            DropdownMenuItem(value: RecipeSort.newest, child: Text('Neueste')),
+                            DropdownMenuItem(value: RecipeSort.fastest, child: Text('Schnellste')),
+                          ],
+                        ),
+                      ],
+                    );
+                  }
+
+                  // ✅ Mobile: untereinander + Dropdown rechts
+                  return Text(
                     'Rezeptewelt durchsuchen',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
-                  ),
-                  const Spacer(),
+                  );
 
-                  // Sortierung rechts
-                  DropdownButton<RecipeSort>(
-                    value: filters.sort,
-                    onChanged: (v) {
-                      if (v == null) return;
-                      ref.read(recipeFilterProvider.notifier).setSort(v);
-                    },
-                    items: const [
-                      DropdownMenuItem(
-                        value: RecipeSort.newest,
-                        child: Text('Neueste'),
-                      ),
-                      DropdownMenuItem(
-                        value: RecipeSort.fastest,
-                        child: Text('Schnellste'),
-                      ),
-                    ],
-                  ),
-                ],
+                },
               ),
+
 
               const SizedBox(height: 6),
 
@@ -339,22 +368,26 @@ class _ResultsArea extends ConsumerWidget {
               itemCount: recipes.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: crossAxisCount,
-                crossAxisSpacing: 26,
-                mainAxisSpacing: 26,
-                childAspectRatio: 0.85,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.95,
               ),
               itemBuilder: (context, index) {
                 final r = recipes[index];
-                return home.RecipeCard(
-                  recipe: r,
-                  onTap: () {
-                    Navigator.pushNamed(
-                      context,
-                      '/recipe-detail',
-                      arguments: r.id,
-                    );
-                  },
+                return Align(
+                  alignment: Alignment.topLeft, // ✅ nimmt nur echte Card-Höhe
+                  child: home.RecipeCard(
+                    recipe: r,
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        '/recipe-detail',
+                        arguments: r.id,
+                      );
+                    },
+                  ),
                 );
+
               },
             );
           },
@@ -459,4 +492,88 @@ class _RecipeSkeletonCard extends StatelessWidget {
     );
   }
 }
+
+class _MobileFilterBar extends ConsumerWidget {
+  final RecipeFilterState filters;
+
+  const _MobileFilterBar({required this.filters});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Row(
+      children: [
+        // ✅ Filter Button
+        OutlinedButton.icon(
+          onPressed: () {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              showDragHandle: true,
+              backgroundColor: Colors.white,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+              ),
+              builder: (_) {
+                return SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Scrollbarer Filterbereich
+                        Flexible(
+                          child: SingleChildScrollView(
+                            child: RecipeFilters(
+                              isMobile: true,
+                              scrollable: false, // wir scrollen außen
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        // ✅ "Ergebnisse anzeigen" = einfach Sheet schließen
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text('Ergebnisse anzeigen'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+          icon: const Icon(Icons.tune),
+          label: const Text('Filter'),
+        ),
+
+        const Spacer(),
+
+        // ✅ Sortierung rechts (wie vorher, nur jetzt auch auf Mobile sichtbar)
+        DropdownButton<RecipeSort>(
+          value: filters.sort,
+          onChanged: (v) {
+            if (v == null) return;
+            ref.read(recipeFilterProvider.notifier).setSort(v);
+          },
+          items: const [
+            DropdownMenuItem(
+              value: RecipeSort.newest,
+              child: Text('Neueste'),
+            ),
+            DropdownMenuItem(
+              value: RecipeSort.fastest,
+              child: Text('Schnellste'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 

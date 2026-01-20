@@ -21,7 +21,7 @@ import 'shared/enums/category_type.dart' as my;
 import 'features/recipes/pages/search_results_page.dart';
 import 'features/recipes/pages/recipe_page.dart';
 import 'core/theme/app_color_scheme.dart';
-
+import 'package:flutter/gestures.dart';
 
 class AppRoot extends ConsumerWidget {
   const AppRoot({super.key});
@@ -31,18 +31,28 @@ class AppRoot extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          ref.read(deviceProvider.notifier)
-            .updateFromWidth(constraints.maxWidth);
+          ref
+              .read(deviceProvider.notifier)
+              .updateFromWidth(constraints.maxWidth);
         });
 
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: "ShareCook",
+
+          // ✅ WICHTIG: Damit Swipe/Drag auch mit Maus/Trackpad (Web/Desktop) geht
+          scrollBehavior: const MaterialScrollBehavior().copyWith(
+            dragDevices: {
+              PointerDeviceKind.touch,
+              PointerDeviceKind.mouse,
+              PointerDeviceKind.trackpad,
+            },
+          ),
+
           theme: ThemeData(
             useMaterial3: true,
             colorScheme: AppColorScheme.lightColorScheme,
             scaffoldBackgroundColor: AppPalette.white,
-            
             checkboxTheme: CheckboxThemeData(
             fillColor: WidgetStateProperty.all(AppPalette.white), 
             checkColor: WidgetStateProperty.resolveWith((states) {
@@ -52,9 +62,10 @@ class AppRoot extends ConsumerWidget {
               return Colors.transparent;
             }),
             side: const BorderSide(width: 0),
+
             ),
             inputDecorationTheme: InputDecorationTheme(
-              fillColor: AppPalette.grey25, 
+              fillColor: AppPalette.grey25,
               filled: true,
               border: const OutlineInputBorder(
                 borderSide: BorderSide(color: AppPalette.grey400),
@@ -74,12 +85,11 @@ class AppRoot extends ConsumerWidget {
               ),
             ),
           ),
-
           darkTheme: ThemeData(
             useMaterial3: true,
             colorScheme: AppColorScheme.darkColorScheme,
             inputDecorationTheme: InputDecorationTheme(
-              fillColor: AppPalette.grey800, 
+              fillColor: AppPalette.grey800,
               filled: true,
               border: const OutlineInputBorder(
                 borderSide: BorderSide(color: AppPalette.grey400),
@@ -99,21 +109,18 @@ class AppRoot extends ConsumerWidget {
               ),
             ),
             elevatedButtonTheme: ElevatedButtonThemeData(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppPalette.grey700, 
-              foregroundColor: AppPalette.white,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppPalette.grey700, 
+                foregroundColor: AppPalette.white,
+              ),
             ),
           ),
-          ),
-          
           initialRoute: '/',
           routes: {
-            '/': (_) => const AuthGate(),       
+            '/': (_) => const AuthGate(),
             '/login': (_) => const LoginPage(),
             '/register': (_) => const RegisterPage(),
-
             '/home': (_) => const HomePage(),
-
             '/recipes': (_) => const RecipePage(),
             '/categories': (_) => const CategoriesPage(),
             '/favorites': (_) => const FavoritesPage(),
@@ -122,14 +129,11 @@ class AppRoot extends ConsumerWidget {
             '/my-recipes': (_) => const MyRecipesPage(),
             '/profile': (_) => const UserProfile(),
             '/profile/edit': (_) => const EditUser(),
-            '/recipes/search' : (_) => const SearchResultsPage(),
-            
-            
+            '/recipes/search': (_) => const SearchResultsPage(),
             '/recipe-form': (context) {
               final args = ModalRoute.of(context)?.settings.arguments;
               return RecipeFormPage(recipeId: args as String?);
             },
-      
           },
           onGenerateRoute: (settings) {
             if (settings.name == '/category-recipes') {
@@ -139,6 +143,7 @@ class AppRoot extends ConsumerWidget {
                 builder: (_) => CategoryRecipesPage(category: category),
               );
             }
+
             if (settings.name == '/recipe-detail') {
               final recipeId = settings.arguments as String;
 
@@ -146,11 +151,11 @@ class AppRoot extends ConsumerWidget {
                 builder: (_) => RecipeDetailPage(recipeId: recipeId),
               );
             }
+
             return null;
-          }
+          },
         );
       },
     );
   }
 }
-
