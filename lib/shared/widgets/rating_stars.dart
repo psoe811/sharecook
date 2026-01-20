@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import '../constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 class AppRating extends StatelessWidget {
   final double rating;
@@ -17,7 +17,7 @@ class AppRating extends StatelessWidget {
     this.readOnly = true,
     this.allowHalf = true,
     this.onChanged,
-    this.color = primaryOrange,
+    this.color = AppPalette.primary,
   });
 
   @override

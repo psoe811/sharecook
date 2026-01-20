@@ -107,7 +107,7 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
 
           Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: isDesktop ? 100 : 16,
+              horizontal: isDesktop ? 100 : 20,
               vertical: isDesktop ? 32 : 16,
             ),
             child: Column(
@@ -290,7 +290,7 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
             crossAxisCount: isDesktop ? 4 : 2,
             crossAxisSpacing: isDesktop ? 30 : 16,
             mainAxisSpacing: isDesktop ? 30 : 16,
-            childAspectRatio: isDesktop ? 0.96 : 0.85,
+            childAspectRatio: isDesktop ? 0.93 : 0.82,
           ),
           itemBuilder: (_, i) {
             final recipe = controller.items[i];

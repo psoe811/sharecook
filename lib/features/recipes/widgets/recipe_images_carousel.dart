@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../shared/constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 class RecipeImagesCarousel extends StatefulWidget {
   final List<String> images;
@@ -30,7 +30,7 @@ class _RecipeImagesCarouselState extends State<RecipeImagesCarousel> {
   Widget build(BuildContext context) {
     final images = widget.images.isEmpty
         ? [
-            "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/placeholder_recipe.jpg"
+            "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/defoultRecipePhoto.png"
           ]
         : widget.images;
 
@@ -122,8 +122,8 @@ class _RecipeImagesCarouselState extends State<RecipeImagesCarousel> {
                 height: 8,
                 decoration: BoxDecoration(
                   color: currentPage == index
-                      ? primaryOrange
-                      : primaryOrange.withOpacity(0.4),
+                      ? AppPalette.primary
+                      : AppPalette.primaryWithAlpha(0.4),
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
@@ -142,7 +142,7 @@ class _RecipeImagesCarouselState extends State<RecipeImagesCarousel> {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(10),
-          child: Icon(icon, color: Colors.white, size: 20),
+          child: Icon(icon, color: AppPalette.white, size: 20),
         ),
       ),
     );

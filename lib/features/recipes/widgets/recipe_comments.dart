@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
-import 'package:sharecook/shared/constants.dart';
 import '../../../models/comment.dart';
 import '../../../models/user.dart';
 import '../services/comment_service.dart';
@@ -352,8 +351,8 @@ class _RecipeCommentsState extends State<RecipeComments> {
           height: 45,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: primaryOrange,
-              foregroundColor: Colors.white,
+              backgroundColor: AppPalette.primary,
+              foregroundColor: AppPalette.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -465,7 +464,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
                   Text(
                     timeAgo(c.createdAt),
                     style: TextStyle(
-                      color: Colors.grey.shade600,
+                      color: AppPalette.grey600,
                       fontSize: 13,
                     ),
                   ),
@@ -476,11 +475,11 @@ class _RecipeCommentsState extends State<RecipeComments> {
               //  edit/delete
               if (isAuthor(c)) ...[
                 IconButton(
-                  icon: const Icon(Icons.edit, size: 18, color: Colors.grey),
+                  icon:  Icon(Icons.edit, size: 18, color: AppPalette.grey400),
                   onPressed: () => _openEditDialog(c),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.delete, size: 18, color: Colors.grey),
+                  icon: Icon(Icons.delete, size: 18, color: AppPalette.grey400),
                   onPressed: () => _confirmDelete(c),
                 ),
               ],
@@ -509,7 +508,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
                     Icon(
                       liked ? Icons.thumb_up : Icons.thumb_up_alt_outlined,
                       size: 18,
-                      color: liked ? primaryOrange : Colors.grey,
+                      color: liked ? AppPalette.primary : AppPalette.grey400,
                     ),
                   ],
                 ),

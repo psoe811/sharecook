@@ -9,7 +9,7 @@ class AppPalette {
   
   // Accent colors
   static const Color accentOrange = Color(0xFFE86A33);
-  static const Color heroBlue = Color(0xFFE9F3FF);
+  static const Color heroBlue = Color(0xFFE3F1FF);
   static const Color dialogBlue = Color(0xFF2D5D8C);
   static const Color hoverBlueDark = Color(0xFF30587A);
   static const Color hoverBlueSoftDark = Color(0xFFBDD2E4);
@@ -19,6 +19,7 @@ class AppPalette {
   static const Color blueDark = Color(0xFF8AADC9);
   static const Color goldSand = Color(0xFFFFEAA9);
   static const Color neutralSand = Color(0xFFFFF3D0);
+  static const Color white01 = Color(0xFFF8F3F3);
   
   // --- System colors ---
   static const Color success = Color(0xFF4CAF50); 

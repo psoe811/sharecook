@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 class RecipePagination extends StatelessWidget {
   final int page;
@@ -36,7 +37,7 @@ class RecipePagination extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade300),
+            border: Border.all(color: AppPalette.grey300),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
@@ -52,7 +53,7 @@ class RecipePagination extends StatelessWidget {
                   '• letzte',
                   style: TextStyle(
                     fontSize: 12,
-                    color: Colors.grey.shade600,
+                    color: AppPalette.grey600,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

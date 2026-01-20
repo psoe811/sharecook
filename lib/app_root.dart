@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
-import 'package:sharecook/shared/constants.dart';
 
 import 'core/device/device_provider.dart';
 import 'features/recipes/pages/recipe_detail_page.dart';
@@ -42,13 +41,13 @@ class AppRoot extends ConsumerWidget {
           theme: ThemeData(
             useMaterial3: true,
             colorScheme: AppColorScheme.lightColorScheme,
-            scaffoldBackgroundColor: Colors.white,
+            scaffoldBackgroundColor: AppPalette.white,
             
             checkboxTheme: CheckboxThemeData(
-            fillColor: WidgetStateProperty.all(Colors.white), 
+            fillColor: WidgetStateProperty.all(AppPalette.white), 
             checkColor: WidgetStateProperty.resolveWith((states) {
               if (states.contains(WidgetState.selected)) {
-                return primaryOrange; 
+                return AppPalette.primary; 
               }
               return Colors.transparent;
             }),
@@ -102,7 +101,7 @@ class AppRoot extends ConsumerWidget {
             elevatedButtonTheme: ElevatedButtonThemeData(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppPalette.grey700, 
-              foregroundColor: Colors.white,
+              foregroundColor: AppPalette.white,
             ),
           ),
           ),
