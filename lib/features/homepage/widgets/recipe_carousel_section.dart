@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+
 import 'package:sharecook/models/recipe.dart';
 import 'package:sharecook/features/homepage/widgets/recipe_card.dart';
 import 'package:sharecook/features/recipes/pages/recipe_detail_page.dart';
@@ -7,7 +8,8 @@ import 'package:sharecook/features/recipes/pages/recipe_detail_page.dart';
 class RecipeCarousel extends StatefulWidget {
   final List<Recipe> recipes;
 
-  /// Mobile/Tablet: Breite einer Card
+  /// Mobile/Tablet: Breite einer Card (wird bei PageView nicht als Width verwendet,
+  /// aber kannst du für spätere Versionen drin lassen)
   final double itemWidth;
 
   /// Abstand zwischen Cards
@@ -16,11 +18,13 @@ class RecipeCarousel extends StatefulWidget {
   /// Höhe des Carousels
   final double height;
 
-  /// Desktop: Pfeile + 3er-Seiten; Mobile/Tablet: freies Scrollen
+  /// Desktop: Pfeile + 3er-Seiten; Mobile/Tablet: PageView swipe
   final bool showArrows;
 
-  /// Padding innerhalb des Carousels (kommt bei dir meist von außen)
+  /// Padding innerhalb des Carousels
   final EdgeInsets listPadding;
+
+  final bool singleItemPage;
 
   const RecipeCarousel({
     super.key,
@@ -30,6 +34,7 @@ class RecipeCarousel extends StatefulWidget {
     this.height = 280,
     this.showArrows = true,
     this.listPadding = EdgeInsets.zero,
+    this.singleItemPage = false,
   });
 
   @override
@@ -40,7 +45,6 @@ class _RecipeCarouselState extends State<RecipeCarousel> {
   static const int _itemsPerPage = 3;
 
   final PageController _pageController = PageController();
-  final ScrollController _scrollController = ScrollController();
 
   int _currentPage = 0;
 
@@ -48,22 +52,6 @@ class _RecipeCarouselState extends State<RecipeCarousel> {
     final n = widget.recipes.length;
     return (n / _itemsPerPage).ceil().clamp(1, 9999);
   }
-
-  void _goToPage(int page) {
-    final target = page.clamp(0, _pageCount - 1);
-    if (!_pageController.hasClients) return;
-
-    _pageController.animateToPage(
-      target,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOut,
-    );
-
-    setState(() => _currentPage = target);
-  }
-
-  void _nextPage() => _goToPage(_currentPage + 1);
-  void _prevPage() => _goToPage(_currentPage - 1);
 
   void _openRecipe(BuildContext context, Recipe recipe) {
     Navigator.of(context).push(
@@ -81,44 +69,44 @@ class _RecipeCarouselState extends State<RecipeCarousel> {
     // DESKTOP: 3 pro Seite + Pfeile außerhalb
     // =========================
     if (widget.showArrows) {
-      // Wenn <= 3 Rezepte, keine Pfeile nötig
       final showButtons = widget.recipes.length > _itemsPerPage;
 
       return SizedBox(
         height: widget.height,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Wir reservieren links/rechts Platz für Pfeile, damit nichts über die Bilder liegt.
-            final arrowSpace = showButtons ? 56.0 : 0.0; // 44 Button + Luft
-            final usableWidth = constraints.maxWidth
-                - widget.listPadding.horizontal
-                - (arrowSpace * 2);
+            final arrowSpace = showButtons ? 56.0 : 0.0;
+            final usableWidth = constraints.maxWidth -
+                widget.listPadding.horizontal -
+                (arrowSpace * 2);
 
             final cardWidth =
                 (usableWidth - widget.gap * (_itemsPerPage - 1)) / _itemsPerPage;
 
             return Row(
               children: [
-                // LEFT ARROW (außerhalb)
+                // LEFT ARROW
                 SizedBox(
                   width: arrowSpace,
                   child: showButtons
-                    ? Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(
-                          // 👇 Pfeil nach oben schieben, damit er auf Bildmitte sitzt
-                          padding: EdgeInsets.only(bottom: widget.height * 0.20),
+                      ? Center(
                           child: _ArrowButton(
                             icon: Icons.chevron_left,
-                            onTap: _currentPage == 0 ? null : _prevPage,
+                            onTap: _currentPage == 0
+                                ? null
+                                : () {
+                                    _pageController.previousPage(
+                                      duration:
+                                          const Duration(milliseconds: 280),
+                                      curve: Curves.easeOut,
+                                    );
+                                  },
                           ),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-
+                        )
+                      : const SizedBox.shrink(),
                 ),
 
-                // CONTENT (PageView)
+                // CONTENT
                 Expanded(
                   child: Padding(
                     padding: widget.listPadding,
@@ -147,8 +135,6 @@ class _RecipeCarouselState extends State<RecipeCarousel> {
                               if (i != pageItems.length - 1)
                                 SizedBox(width: widget.gap),
                             ],
-
-                            // Platzhalter auf der letzten Seite, damit die Cards NICHT auseinandergezogen werden
                             for (int p = 0; p < placeholders; p++) ...[
                               if (pageItems.isNotEmpty || p > 0)
                                 SizedBox(width: widget.gap),
@@ -161,22 +147,25 @@ class _RecipeCarouselState extends State<RecipeCarousel> {
                   ),
                 ),
 
-                // RIGHT ARROW (außerhalb)
+                // RIGHT ARROW
                 SizedBox(
                   width: arrowSpace,
                   child: showButtons
-                    ? Align(
-                        alignment: Alignment.centerRight,
-                        child: Padding(
-                          padding: EdgeInsets.only(bottom: widget.height * 0.20),
+                      ? Center(
                           child: _ArrowButton(
                             icon: Icons.chevron_right,
-                            onTap: _currentPage >= _pageCount - 1 ? null : _nextPage,
+                            onTap: (_currentPage >= _pageCount - 1)
+                                ? null
+                                : () {
+                                    _pageController.nextPage(
+                                      duration:
+                                          const Duration(milliseconds: 280),
+                                      curve: Curves.easeOut,
+                                    );
+                                  },
                           ),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-
+                        )
+                      : const SizedBox.shrink(),
                 ),
               ],
             );
@@ -186,34 +175,82 @@ class _RecipeCarouselState extends State<RecipeCarousel> {
     }
 
     // =========================
-    // MOBILE/TABLET: freies horizontales Scrollen
-    // =========================
-    return SizedBox(
-      height: widget.height,
-      child: ListView.separated(
-        controller: _scrollController,
-        scrollDirection: Axis.horizontal,
-        padding: widget.listPadding,
+// MOBILE/TABLET: PageView + mittige Overlay-Pfeile
+// =========================
+final showButtons = widget.recipes.length > 1;
+
+return SizedBox(
+  height: widget.height,
+  child: Stack(
+    alignment: Alignment.center, // ✅ WICHTIG
+    children: [
+      // CONTENT
+      PageView.builder(
+        controller: _pageController,
+        physics: const PageScrollPhysics(),
+        padEnds: false,
         itemCount: widget.recipes.length,
-        separatorBuilder: (_, __) => SizedBox(width: widget.gap),
+        onPageChanged: (i) => setState(() => _currentPage = i),
         itemBuilder: (context, index) {
           final recipe = widget.recipes[index];
-          return SizedBox(
-            width: widget.itemWidth,
-            child: RecipeCard(
-              recipe: recipe,
+
+          return Center( // ✅ Card bestimmt die vertikale Mitte
+            child: InkWell(
               onTap: () => _openRecipe(context, recipe),
+              child: IgnorePointer(
+                ignoring: true,
+                child: RecipeCard(
+                  recipe: recipe,
+                  onTap: () {},
+                ),
+              ),
             ),
           );
         },
       ),
-    );
+
+      // LEFT ARROW
+      if (showButtons)
+        Positioned(
+          left: 8,
+          child: _ArrowButton(
+            icon: Icons.chevron_left,
+            onTap: _currentPage == 0
+                ? null
+                : () {
+                    _pageController.previousPage(
+                      duration: const Duration(milliseconds: 280),
+                      curve: Curves.easeOut,
+                    );
+                  },
+          ),
+        ),
+
+      // RIGHT ARROW
+      if (showButtons)
+        Positioned(
+          right: 8,
+          child: _ArrowButton(
+            icon: Icons.chevron_right,
+            onTap: _currentPage >= widget.recipes.length - 1
+                ? null
+                : () {
+                    _pageController.nextPage(
+                      duration: const Duration(milliseconds: 280),
+                      curve: Curves.easeOut,
+                    );
+                  },
+          ),
+        ),
+    ],
+  ),
+);
+
   }
 
   @override
   void dispose() {
     _pageController.dispose();
-    _scrollController.dispose();
     super.dispose();
   }
 }

@@ -19,7 +19,6 @@ class RecipeCard extends StatelessWidget {
         recipe.imageUrls.isNotEmpty ? recipe.imageUrls.first.trim() : null;
     final rating = recipe.rating.isNaN ? 0.0 : recipe.rating.clamp(0.0, 5.0);
 
-    // ✅ nur das soll klickbar sein:
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,13 +56,16 @@ class RecipeCard extends StatelessWidget {
       ],
     );
 
-    return Align(
-      alignment: Alignment.topLeft, // ✅ verhindert „auf volle Zellenhöhe strecken“
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
+    // ✅ WICHTIG:
+    // - Kein Align, das "komische" freie Fläche mitklickbar macht
+    // - InkWell wird auf die echte Content-Größe begrenzt
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Ink(
+          // Ink sorgt dafür, dass Ripple korrekt innerhalb der Größe bleibt
           child: content,
         ),
       ),

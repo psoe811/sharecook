@@ -145,7 +145,7 @@ class _RecipePageBody extends ConsumerWidget {
         constraints: const BoxConstraints(maxWidth: 1400),
         child: SingleChildScrollView(
           controller: scrollController,
-          padding: const EdgeInsets.fromLTRB(32, 24, 32, 24),
+          padding: EdgeInsets.fromLTRB(isDesktop ? 32 : 16, 24, isDesktop ? 32 : 16, 24),
           child: isDesktop
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,8 +167,12 @@ class _RecipePageBody extends ConsumerWidget {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const RecipeFilters(isMobile: true, scrollable: true),
-                    const SizedBox(height: 16),
+                    // ✅ Mobile: Filter-Button statt Filter-Menü oben
+                    _MobileFilterBar(
+                      filters: filters,
+                    ),
+                    const SizedBox(height: 14),
+
                     _ResultsArea(
                       filters: filters,
                       asyncRecipes: asyncRecipes,
@@ -179,6 +183,7 @@ class _RecipePageBody extends ConsumerWidget {
         ),
       ),
     );
+
   }
 }
 
@@ -211,37 +216,46 @@ class _ResultsArea extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  // Titel
-                  Text(
+              LayoutBuilder(
+                builder: (context, c) {
+                  final isMobile = MediaQuery.of(context).size.width < 700;
+
+                  if (!isMobile) {
+                    return Row(
+                      children: [
+                        Text(
+                          'Rezeptewelt durchsuchen',
+                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                        const Spacer(),
+                        DropdownButton<RecipeSort>(
+                          value: filters.sort,
+                          onChanged: (v) {
+                            if (v == null) return;
+                            ref.read(recipeFilterProvider.notifier).setSort(v);
+                          },
+                          items: const [
+                            DropdownMenuItem(value: RecipeSort.newest, child: Text('Neueste')),
+                            DropdownMenuItem(value: RecipeSort.fastest, child: Text('Schnellste')),
+                          ],
+                        ),
+                      ],
+                    );
+                  }
+
+                  // ✅ Mobile: untereinander + Dropdown rechts
+                  return Text(
                     'Rezeptewelt durchsuchen',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
-                  ),
-                  const Spacer(),
+                  );
 
-                  // Sortierung rechts
-                  DropdownButton<RecipeSort>(
-                    value: filters.sort,
-                    onChanged: (v) {
-                      if (v == null) return;
-                      ref.read(recipeFilterProvider.notifier).setSort(v);
-                    },
-                    items: const [
-                      DropdownMenuItem(
-                        value: RecipeSort.newest,
-                        child: Text('Neueste'),
-                      ),
-                      DropdownMenuItem(
-                        value: RecipeSort.fastest,
-                        child: Text('Schnellste'),
-                      ),
-                    ],
-                  ),
-                ],
+                },
               ),
+
 
               const SizedBox(height: 6),
 
@@ -339,22 +353,26 @@ class _ResultsArea extends ConsumerWidget {
               itemCount: recipes.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: crossAxisCount,
-                crossAxisSpacing: 26,
-                mainAxisSpacing: 26,
-                childAspectRatio: 0.85,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.95,
               ),
               itemBuilder: (context, index) {
                 final r = recipes[index];
-                return home.RecipeCard(
-                  recipe: r,
-                  onTap: () {
-                    Navigator.pushNamed(
-                      context,
-                      '/recipe-detail',
-                      arguments: r.id,
-                    );
-                  },
+                return Align(
+                  alignment: Alignment.topLeft, // ✅ nimmt nur echte Card-Höhe
+                  child: home.RecipeCard(
+                    recipe: r,
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        '/recipe-detail',
+                        arguments: r.id,
+                      );
+                    },
+                  ),
                 );
+
               },
             );
           },
@@ -459,4 +477,88 @@ class _RecipeSkeletonCard extends StatelessWidget {
     );
   }
 }
+
+class _MobileFilterBar extends ConsumerWidget {
+  final RecipeFilterState filters;
+
+  const _MobileFilterBar({required this.filters});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Row(
+      children: [
+        // ✅ Filter Button
+        OutlinedButton.icon(
+          onPressed: () {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              showDragHandle: true,
+              backgroundColor: Colors.white,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+              ),
+              builder: (_) {
+                return SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Scrollbarer Filterbereich
+                        Flexible(
+                          child: SingleChildScrollView(
+                            child: RecipeFilters(
+                              isMobile: true,
+                              scrollable: false, // wir scrollen außen
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        // ✅ "Ergebnisse anzeigen" = einfach Sheet schließen
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: const Text('Ergebnisse anzeigen'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+          icon: const Icon(Icons.tune),
+          label: const Text('Filter'),
+        ),
+
+        const Spacer(),
+
+        // ✅ Sortierung rechts (wie vorher, nur jetzt auch auf Mobile sichtbar)
+        DropdownButton<RecipeSort>(
+          value: filters.sort,
+          onChanged: (v) {
+            if (v == null) return;
+            ref.read(recipeFilterProvider.notifier).setSort(v);
+          },
+          items: const [
+            DropdownMenuItem(
+              value: RecipeSort.newest,
+              child: Text('Neueste'),
+            ),
+            DropdownMenuItem(
+              value: RecipeSort.fastest,
+              child: Text('Schnellste'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 
