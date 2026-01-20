@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
 import '../../models/recipe.dart';
-import '../enums/challenge_level.dart';
 import 'time_formatter.dart';
 import '../../core/theme/app_gradients.dart';
+import 'rating_stars.dart';
+import '../../../shared/widgets/challenge_level_icon.dart';
+
 
 class RecipeCard extends StatelessWidget {
   final Recipe recipe;
@@ -17,6 +19,7 @@ class RecipeCard extends StatelessWidget {
   final bool selectable;
   final bool selected;
   final VoidCallback? onSelectToggle;
+  final double? titleFontSize;
 
   const RecipeCard({
     super.key,
@@ -27,6 +30,7 @@ class RecipeCard extends StatelessWidget {
     this.selectable = false,
     this.selected = false,
     this.onSelectToggle,
+    this.titleFontSize,
   });
 
   @override
@@ -38,7 +42,7 @@ class RecipeCard extends StatelessWidget {
     return Stack(
       children: [
         Card(
-          elevation: 3,
+          elevation: 4,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           child: InkWell(
             onTap: onOpen,
@@ -59,6 +63,18 @@ class RecipeCard extends StatelessWidget {
                 children: [
                   _buildImage(image),
                   const SizedBox(height: 10),
+
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: AppRating(
+                      rating: recipe.rating,
+                      size: 16,
+                      readOnly: true,
+                      allowHalf: true,
+                    ),
+                  ),
+
+                  const SizedBox(height: 6),
                   
                   Expanded(
                     child: Padding(
@@ -68,7 +84,7 @@ class RecipeCard extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween, 
                         children: [
                           _buildTitle(context),
-                          _buildMeta(),
+                          _buildMeta(context),
                         ],
                       ),
                     ),
@@ -174,16 +190,13 @@ class RecipeCard extends StatelessWidget {
   }
 
   Widget _buildTitle(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final fontSize = width > 460 ? 15.0 : 12.0;
-    
     return SizedBox(
       child: Text(
         recipe.name,
         textAlign: TextAlign.left,
         style: TextStyle(
           fontWeight: FontWeight.w600,
-          fontSize: fontSize,
+          fontSize: titleFontSize,
           height: 1.2,
         ),
         maxLines: 2,
@@ -192,63 +205,32 @@ class RecipeCard extends StatelessWidget {
     );
   }
 
-  Widget _buildMeta() {
+  Widget _buildMeta(BuildContext context) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final Color metaColor = isDarkTheme ? AppPalette.grey300 :AppPalette.grey500;
     return Row(
       children: [
-        Icon(Icons.schedule, size: 14),
+        Icon(Icons.schedule, size: 14, color: metaColor),
         const SizedBox(width: 4),
         Expanded(
           child: Text(
             TimeFormatter.formatCookingTime(recipe.cookHours, recipe.cookMinutes),
-            style: TextStyle(fontSize: 12),
+            style: TextStyle(fontSize: 12, color: metaColor),
           ),
         ),
-        Icon(Icons.people, size: 14),
+        Icon(Icons.people, size: 14, color: metaColor),
         const SizedBox(width: 4),
         Text(
           '${recipe.serves}',
-          style: TextStyle(fontSize: 12),
+          style: TextStyle(fontSize: 12,color: metaColor),
         ),
         const SizedBox(width: 8),
-        Image.network(
-          _getDifficultyIcon(recipe.challenge),
+        ChallengeLevelIcon(
+          level: recipe.challenge,
           width: 30,
           height: 15,
-          fit: BoxFit.contain,
-          errorBuilder: (_, _, _) => Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Text(
-              _getShortDifficulty(recipe.challenge),
-              style: TextStyle(fontSize: 10),
-            ),
-          ),
         ),
       ],
     );
-  }
-
-  String _getDifficultyIcon(ChallengeLevel difficulty) {
-    switch (difficulty) {
-      case ChallengeLevel.easy:
-        return "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/level_1.png";
-      case ChallengeLevel.medium:
-        return "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/level_2.png";
-      case ChallengeLevel.hard:
-        return "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/level_3.png";
-    }
-  }
-
-  String _getShortDifficulty(ChallengeLevel difficulty) {
-    switch (difficulty) {
-      case ChallengeLevel.easy:
-        return 'Einfach';
-      case ChallengeLevel.medium:
-        return 'Mittel';
-      case ChallengeLevel.hard:
-        return 'Schwer';
-    }
   }
 }

@@ -6,6 +6,9 @@ class RecipeCategoryCard extends StatelessWidget {
   final String title;
   final String imageUrl;
   final VoidCallback? onTap;
+  final double? width;
+  final double? height;
+  final double? imageSize;
   final bool isDesktop;
 
   const RecipeCategoryCard({
@@ -13,14 +16,17 @@ class RecipeCategoryCard extends StatelessWidget {
     required this.title,
     required this.imageUrl,
     this.onTap,
+    this.width,
+    this.height,
+    this.imageSize,
     required this.isDesktop,
   });
 
   @override
   Widget build(BuildContext context) {
-     final double imageSize = isDesktop ? 220 : 170;
-    final double cardWidth = isDesktop ? 220 : 180;
-    final double cardHeight = isDesktop ? 260 : 180;
+    final double cardWidth = width ?? (isDesktop == true ? 220 : 180);
+    final double cardHeight = height ?? (isDesktop == true ? 260 : 180);
+    final double imgSize = imageSize ?? (isDesktop == true ? 220 : 170);
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
@@ -32,12 +38,12 @@ class RecipeCategoryCard extends StatelessWidget {
             ClipOval(
               child: Image.network(
                 imageUrl,
-                width: imageSize,
-                height: imageSize,
+                width: imgSize,
+                height: imgSize,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(
-                  width: imageSize,
-                  height: imageSize,
+                  width: imgSize,
+                  height: imgSize,
                   color: AppPalette.grey200,
                   child: const Icon(Icons.image_not_supported),
                 ),

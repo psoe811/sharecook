@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import 'package:sharecook/shared/constants.dart';
 
 import '../../../shared/widgets/app_navigation/responsive_nav.dart';
@@ -75,14 +76,6 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     });
   }
 
-  // void _selectAll() {
-  //   setState(() {
-  //     selectedIds
-  //       ..clear()
-  //       ..addAll(controller.items.map((r) => r.id));
-  //     selectionMode = true;
-  //   });
-  // }
   void _toggleSelectAll() {
     setState(() {
       final allIds = controller.items.map((r) => r.id).toSet();
@@ -253,7 +246,6 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
     if (nav.isDesktop) {
       return Scaffold(
-        //backgroundColor: Colors.white,
         body: Column(
           children: [
             nav.widget,
@@ -272,7 +264,6 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
           child: AuthPageWrapper(child: content),
         )
         : SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
             child: content,
           ),
     );
@@ -292,7 +283,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
             const SizedBox(height: 12),
             Container(
             height: 2,
-            color: Colors.grey.shade300,
+            color: AppPalette.grey300,
           ),
             const SizedBox(height: 12),
             _buildActionsRow(),
@@ -334,21 +325,21 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
         TextButton.icon(
           onPressed: () => setState(() => selectionMode = !selectionMode),
-          icon: const Icon(Icons.check_box_outlined, color: primaryOrange),
-          label: const Text('Auswählen', style: TextStyle(color: primaryOrange)),
+          icon: const Icon(Icons.check_box_outlined, color: AppPalette.primary),
+          label: const Text('Auswählen', style: TextStyle(color: AppPalette.primary)),
           style: TextButton.styleFrom(
-          foregroundColor: Colors.grey, 
+          foregroundColor: AppPalette.grey400, 
   ),
         ),
 
         TextButton(
           onPressed: controller.items.isEmpty ? null : _toggleSelectAll,
            style: TextButton.styleFrom(
-            foregroundColor: Colors.black,
+            foregroundColor: AppPalette.black,
           ),
           child: Text(
             selectedIds.length == controller.items.length ? 'Keine' : 'Alle',
-            style: const TextStyle(color: primaryOrange),
+            style: const TextStyle(color: AppPalette.primary),
           ),
         ),
 
@@ -369,7 +360,11 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
       return const Center(child: Text('Deine Merkliste ist leer'));
     }
 
-    final childAspectRatio = isDesktop ? 0.96 : 0.85;
+    final childAspectRatio = isDesktop ? 0.93 : 0.83;
+    final crossAxisSpacing = isDesktop ? 30.0 : 15.0;
+    final mainAxisSpacing = isDesktop ? 30.0 : 15.0;
+    final titleFontSize = isDesktop ? 14.0 : 13.0;
+
     return Column(
       children: [
         GridView.builder(
@@ -378,13 +373,13 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
           itemCount: controller.items.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: isDesktop ? 4 : 2,
-            crossAxisSpacing: 30,
-            mainAxisSpacing: 30,
+            crossAxisSpacing: crossAxisSpacing,
+            mainAxisSpacing: mainAxisSpacing,
             childAspectRatio: childAspectRatio,
           ),
+          
           itemBuilder: (_, i) {
             final r = controller.items[i];
-
             return RecipeCard(
               recipe: r,
               onOpen: () {
@@ -394,6 +389,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
                   arguments: r.id,
                 );
               },
+              titleFontSize: titleFontSize,
               onDelete: () => _confirmRemoveSingle(r),
               selectable: selectionMode,
               selected: selectedIds.contains(r.id),

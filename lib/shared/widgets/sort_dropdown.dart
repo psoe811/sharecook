@@ -31,7 +31,7 @@ class SortDropdown extends StatelessWidget {
         ),
       ),
       onChanged: onChanged,
-      dropdownColor: isDarkTheme ? AppPalette.grey870: const Color.fromARGB(255, 248, 243, 243),
+      dropdownColor: isDarkTheme ? AppPalette.grey870: AppPalette.white01,
       borderRadius: BorderRadius.circular(12),
       elevation: 8,
       menuMaxHeight: 300,

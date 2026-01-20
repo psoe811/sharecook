@@ -48,7 +48,7 @@ class MealPlannerDesktop extends ConsumerWidget {
           const SizedBox(width: 10),
           Flexible(
             child: Text(
-              "Rezept verschieben: Karte gedrückt halten und auf gewünschten Tag ziehen",
+              "Man kann Rezepte per Drag & Drop verschieben",
               style: TextStyle(
                 fontSize: 14,
                 color: isDarkTheme ? AppPalette.grey300 : AppPalette.grey700,

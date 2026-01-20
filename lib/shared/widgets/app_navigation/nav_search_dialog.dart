@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 import '../../../models/recipe.dart';
 import '../../../shared/enums/category_type.dart' as my;
@@ -125,14 +126,14 @@ Future<String?> openNavSearchDialog(
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppPalette.white,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.grey.shade300),
+                        border: Border.all(color: AppPalette.grey300),
                         boxShadow: [
                           BoxShadow(
                             blurRadius: 25,
                             spreadRadius: 2,
-                            color: Colors.black.withValues(alpha: 0.15),
+                            color: AppPalette.black.withValues(alpha: 0.15),
                           ),
                         ],
                       ),
@@ -204,7 +205,7 @@ Future<String?> openNavSearchDialog(
                                               padding: const EdgeInsets.only(top: 6),
                                               child: Text(
                                                 'Keine Treffer für "$q".',
-                                                style: TextStyle(color: Colors.grey.shade700),
+                                                style: TextStyle(color: AppPalette.grey700),
                                               ),
                                             ),
 
@@ -348,7 +349,7 @@ class _RecipeTile extends StatelessWidget {
           height: 46,
           child: imageUrl == null || imageUrl.isEmpty
               ? Container(
-                  color: Colors.grey.shade200,
+                  color: AppPalette.grey200,
                   child: const Icon(Icons.restaurant),
                 )
               : Image.network(imageUrl, fit: BoxFit.cover),

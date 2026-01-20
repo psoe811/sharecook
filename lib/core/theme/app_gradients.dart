@@ -6,7 +6,7 @@ abstract class AppGradients {
     begin: Alignment.topLeft,    
     end: Alignment.bottomRight, 
     colors: [
-      AppPalette.lightGrayAlpha03,
+      AppPalette.greyWithAlpha(100, 0.5),
       AppPalette.whiteOpacity90,
     ],
   );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../../shared/widgets/app_navigation/responsive_nav.dart';
 import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
 import '../providers/recipe_create_provider.dart';
@@ -497,7 +498,7 @@ class _LoadingDialog extends StatelessWidget {
               "Bitte warten Sie",
               style: TextStyle(
                 fontSize: 13,
-                color: Colors.grey[500],
+                color: AppPalette.grey500,
               ),
             ),
           ],

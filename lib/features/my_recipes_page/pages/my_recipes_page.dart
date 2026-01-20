@@ -215,7 +215,7 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
             ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 30),
 
           if (recipes.isEmpty && !loading)
             const Padding(
@@ -226,7 +226,7 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
             LayoutBuilder(
               builder: (context, constraints) {
                 final crossAxisCount = isDesktop ? 4 : 2;
-                final childAspectRatio = isDesktop ? 0.98 : 0.85;
+                final childAspectRatio = isDesktop ? 0.93 : 0.82;
                 
                 return Column(
                   children: [
@@ -236,8 +236,8 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
                       itemCount: recipes.length,
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: crossAxisCount,
-                        crossAxisSpacing: 30,
-                        mainAxisSpacing: 30,
+                        crossAxisSpacing: isDesktop ? 30 : 16,
+                        mainAxisSpacing: isDesktop ? 30 : 16,
                         childAspectRatio: childAspectRatio, 
                       ),
                       itemBuilder: (context, i) {
@@ -269,7 +269,7 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
                     if (loading) const CircularProgressIndicator(),
 
                     if (!loading && hasMore)
-                      TextButton(
+                      OutlinedButton(
                         onPressed: _loadMore,
                         child: const Text('mehr laden'),
                       ),
@@ -323,7 +323,10 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
           child: AuthPageWrapper(child: content),
         )
         : SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(
+              horizontal: isDesktop ? 100 : 20,
+              vertical: isDesktop ? 32 : 16,
+            ),
             child: content,
           ),
     );

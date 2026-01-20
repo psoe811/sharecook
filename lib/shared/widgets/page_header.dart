@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 import '../../core/device/device_provider.dart';
 import '../../core/device/device_type.dart';
@@ -41,7 +42,7 @@ class PageHeader extends ConsumerWidget {
 
           Container(
             height: 2,
-            color: Colors.grey.shade300,
+            color: AppPalette.grey300,
           ),
 
           const SizedBox(height: 16),

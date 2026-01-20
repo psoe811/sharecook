@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../providers/auth_provider.dart';
 
 /// Login page to authenticate users.
@@ -51,6 +52,9 @@ class _LoginFormState extends ConsumerState<_LoginForm> {
     final double wSpacing = MediaQuery.of(context).size.width * 0.02;
     final double maxWSpacing = MediaQuery.of(context).size.width;
 
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final Color hintStyleText = AppPalette.grey400;
+
     final auth = ref.watch(authProvider);
     final authNotifier = ref.watch(authProvider.notifier);
 
@@ -85,7 +89,8 @@ class _LoginFormState extends ConsumerState<_LoginForm> {
                 SizedBox(
                   height: hSpacing*15,
                   child: Image(
-                    image: NetworkImage("https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png"),
+                    image: NetworkImage(isDarkTheme? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark10.png"
+                    : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png"),
                     fit: BoxFit.fitHeight,
                   ),
                 ),
@@ -96,11 +101,11 @@ class _LoginFormState extends ConsumerState<_LoginForm> {
                       // ---------------- EMAIL ----------------
                       TextFormField(
                         controller: _emailController,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           border: OutlineInputBorder(),
                           labelText: 'E-Mail',
                           hintText: 'Geben Sie Ihre E-Mail ein',
-                          hintStyle: TextStyle(color: Colors.grey),
+                          hintStyle: TextStyle(color: hintStyleText),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -134,7 +139,7 @@ class _LoginFormState extends ConsumerState<_LoginForm> {
                           border: const OutlineInputBorder(),
                           labelText: 'Password',
                           hintText: 'Geben Sie Ihr Passwort ein',
-                          hintStyle: const TextStyle(color: Colors.grey),
+                          hintStyle:  TextStyle(color: hintStyleText),
                           suffixIcon: IconButton(
                             onPressed: () {
                               setState(() {
