@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
+import '../../features/recipes/state/recipe_filter_state.dart';
 
 class SortDropdown extends StatelessWidget {
-  final String? value;
+  final RecipeSort value;
   final bool isDesktop;
-  final ValueChanged<String?> onChanged;
+  final ValueChanged<RecipeSort> onChanged;
 
   const SortDropdown({
     super.key,
@@ -16,7 +17,7 @@ class SortDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark; 
-    return DropdownButton<String>(
+    return DropdownButton<RecipeSort>(
       value: value,
       hint: Padding(
         padding: EdgeInsets.symmetric(
@@ -30,7 +31,9 @@ class SortDropdown extends StatelessWidget {
           ),
         ),
       ),
-      onChanged: onChanged,
+      onChanged: (v) {
+        if (v != null) onChanged(v);
+      },
       dropdownColor: isDarkTheme ? AppPalette.grey870: AppPalette.white01,
       borderRadius: BorderRadius.circular(12),
       elevation: 8,
@@ -43,14 +46,15 @@ class SortDropdown extends StatelessWidget {
         color: isDarkTheme? AppPalette.grey25: AppPalette.black,
       ),
       items: const [
-        DropdownMenuItem(value: 'newest', child: Text('Neueste')),
-        DropdownMenuItem(value: 'name_asc', child: Text('Name ↑')),
-        DropdownMenuItem(value: 'name_desc', child: Text('Name ↓')),
-        DropdownMenuItem(value: 'difficulty', child: Text('Schwierigkeit')),
-        DropdownMenuItem(value: 'time_asc', child: Text('Kochzeit ↑')), 
-        DropdownMenuItem(value: 'time_desc', child: Text('Kochzeit ↓')),
-        DropdownMenuItem(value: 'rating_desc', child: Text('Bewertung ↓')),
-        DropdownMenuItem(value: 'rating_asc', child: Text('Bewertung ↑')), 
+        DropdownMenuItem(value: RecipeSort.newest, child: Text('Neueste')),
+        DropdownMenuItem(value: RecipeSort.nameAsc, child: Text('Name ↑')),
+        DropdownMenuItem(value: RecipeSort.nameDesc, child: Text('Name ↓')),
+        DropdownMenuItem(value: RecipeSort.difficultyAsc, child: Text('Schwierigkeit ↑')),
+        DropdownMenuItem(value: RecipeSort.difficultyDesc, child: Text('Schwierigkeit ↓')),
+        DropdownMenuItem(value: RecipeSort.timeAsc, child: Text('Kochzeit ↑')), 
+        DropdownMenuItem(value: RecipeSort.timeDesc, child: Text('Kochzeit ↓')),
+        DropdownMenuItem(value: RecipeSort.ratingAsc, child: Text('Bewertung ↑')),
+        DropdownMenuItem(value: RecipeSort.ratingDesc, child: Text('Bewertung ↓')), 
       ],
     );
   }

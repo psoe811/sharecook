@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import '../features/recipes/state/recipe_filter_state.dart';
 
 class PaginatedSortController<T> extends ChangeNotifier {
   final int pageSize;
   final Future<List<T>> Function({
     required int limit,
     required int offset,
-    String? sort,
+    required RecipeSort sort,
   }) loader;
+
+  RecipeSort sort = RecipeSort.newest; 
 
   PaginatedSortController({
     required this.pageSize,
@@ -17,7 +20,6 @@ class PaginatedSortController<T> extends ChangeNotifier {
   int offset = 0;
   bool loading = false;
   bool hasMore = true;
-  String? sort;
 
   Future<void> refresh() async {
     if (loading) return;
@@ -31,7 +33,7 @@ class PaginatedSortController<T> extends ChangeNotifier {
     final fetched = await loader(
       limit: pageSize,
       offset: 0,
-      sort: sort,
+      sort: sort, 
     );
 
     items = fetched;
@@ -60,8 +62,9 @@ class PaginatedSortController<T> extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> changeSort(String? newSort) async {
+  Future<void> changeSort(RecipeSort newSort) async {
     sort = newSort;
     await refresh();
   }
 }
+

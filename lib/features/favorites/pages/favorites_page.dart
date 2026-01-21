@@ -14,6 +14,7 @@ import '../../auth/widgets/auth_required.dart';
 import '../../auth/widgets/auth_page_wrapper.dart';
 import '../../../shared/widgets/sort_dropdown.dart';
 import '../../../shared/paginated_sort_controller.dart';
+import '../../recipes/state/recipe_filter_state.dart';
 
 
 class FavoritesPage extends ConsumerStatefulWidget {
@@ -40,7 +41,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
     controller = PaginatedSortController<Recipe>(
       pageSize: 20,
-      loader: ({required limit, required offset, sort}) {
+      loader: ({required limit, required offset, required RecipeSort sort}) {
         final userId = ref.read(authProvider).value?.userId;
         if (userId == null) return Future.value([]);
 

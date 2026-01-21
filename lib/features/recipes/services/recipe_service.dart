@@ -295,7 +295,7 @@ class RecipeService {
     required String category,
     required int limit,
     required int offset,
-    String? sort,
+    required RecipeSort sort,
   }) async {
     final sortParam = _mapSortToParam(sort);
     
@@ -318,37 +318,35 @@ class RecipeService {
     }
   }
 
-  String _mapSortToParam(String? sort) {
+  String _mapSortToParam(RecipeSort sort) {
+    
     switch (sort) {
-      case 'name_asc':
-        return 'name_asc';
-      case 'name_desc':
-        return 'name_desc';
-      case 'time_asc':
+      case RecipeSort.newest:
+        return 'created_at_desc';
+      case RecipeSort.fastest:
         return 'time_asc';
-      case 'time_desc':
-        return 'time_desc';
-      case 'difficulty':
+
+      case RecipeSort.nameAsc:
+        return 'name_asc';
+      case RecipeSort.nameDesc:
+        return 'name_desc';
+
+      case RecipeSort.difficultyAsc:
         return 'difficulty_asc';
-      case 'difficulty_asc':
-        return 'difficulty_asc';
-      case 'difficulty_desc':
+      case RecipeSort.difficultyDesc:
         return 'difficulty_desc';
-      case 'rating_asc':
+
+      case RecipeSort.timeAsc:
+        return 'time_asc';
+      case RecipeSort.timeDesc:
+        return 'time_desc';
+
+      case RecipeSort.ratingAsc:
         return 'rating_asc';
-      case 'rating_desc':
+      case RecipeSort.ratingDesc:
         return 'rating_desc';
-      case 'newest':
-        return 'created_at_desc';
-      case 'created_at_asc':
-        return 'created_at_asc';
-      case 'created_at_desc':
-        return 'created_at_desc';
-      default:
-        return 'created_at_desc';
     }
   }
-
 
   Future<List<Recipe>> getRecipesFiltered({
     required Set<my.Category> categories,
@@ -384,11 +382,38 @@ class RecipeService {
 
       // Sortierung
       final withSort = switch (sort) {
-        RecipeSort.newest => withOr.order('created_at', ascending: false),
-        RecipeSort.fastest => withOr
-            .order('cook_hours', ascending: true)
-            .order('cook_minutes', ascending: true),
-      };
+      RecipeSort.newest =>
+        withOr.order('created_at', ascending: false),
+
+      RecipeSort.fastest || RecipeSort.timeAsc =>
+        withOr
+          .order('cook_hours', ascending: true)
+          .order('cook_minutes', ascending: true),
+
+      RecipeSort.timeDesc =>
+        withOr
+          .order('cook_hours', ascending: false)
+          .order('cook_minutes', ascending: false),
+
+      RecipeSort.nameAsc =>
+        withOr.order('name', ascending: true),
+
+      RecipeSort.nameDesc =>
+        withOr.order('name', ascending: false),
+
+      RecipeSort.difficultyAsc =>
+        withOr.order('challenge', ascending: true),
+
+      RecipeSort.difficultyDesc =>
+        withOr.order('challenge', ascending: false),
+
+      RecipeSort.ratingAsc =>
+        withOr.order('rating', ascending: true),
+
+      RecipeSort.ratingDesc =>
+        withOr.order('rating', ascending: false),
+    };
+
 
       // Pagination
       final res = await withSort.range(offset, offset + limit - 1);
