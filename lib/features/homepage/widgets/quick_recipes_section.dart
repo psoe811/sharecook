@@ -50,9 +50,10 @@ class _QuickRecipesSectionState extends ConsumerState<QuickRecipesSection> {
               Navigator.pushNamed(
                 context,
                 '/recipes',
-                arguments: {'quick': true},
+                arguments: {'preset': 'quick'},
               );
             },
+
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

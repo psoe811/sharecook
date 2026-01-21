@@ -106,11 +106,49 @@ class RecipePage extends ConsumerWidget {
   }
 }
 
-class _RecipePageBody extends ConsumerWidget {
+class _RecipePageBody extends ConsumerStatefulWidget {
   const _RecipePageBody();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_RecipePageBody> createState() => _RecipePageBodyState();
+}
+
+class _RecipePageBodyState extends ConsumerState<_RecipePageBody> {
+  bool _appliedPreset = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_appliedPreset) return;
+
+    final args = ModalRoute.of(context)?.settings.arguments;
+
+    if (args is Map) {
+      final preset = args['preset'];
+
+      // Preset nur EINMAL anwenden (sonst nervt’s bei rebuilds)
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final notifier = ref.read(recipeFilterProvider.notifier);
+
+        if (preset == 'quick') {
+          notifier.resetAll();
+          notifier.setTimeBucket(TimeBucket.le30);
+          notifier.setSort(RecipeSort.fastest); // optional, passt aber zu "quick"
+        } else if (preset == 'fresh') {
+          notifier.resetAll();
+          notifier.setSort(RecipeSort.newest);
+        } else if (preset == 'top') {
+          notifier.resetAll();
+          // "Top" hat bei euch keine Sort-Option -> einfach default lassen
+        }
+      });
+    }
+
+    _appliedPreset = true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final scrollController = ref.watch(recipeScrollControllerProvider);
     final filters = ref.watch(recipeFilterProvider);
 
@@ -161,7 +199,6 @@ class _RecipePageBody extends ConsumerWidget {
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ✅ Mobile: Filter-Button statt Filter-Menü oben
               _MobileFilterBar(filters: filters),
               const SizedBox(height: 14),
               _ResultsArea(
@@ -187,11 +224,7 @@ class _RecipePageBody extends ConsumerWidget {
           child: Column(
             children: [
               content,
-
-              // ✅ Abstand vor Footer
               const SizedBox(height: 64),
-
-              // ✅ Footer
               const ResponsiveFooter(),
             ],
           ),

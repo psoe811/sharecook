@@ -72,9 +72,10 @@ class _FreshRecipesSectionState extends ConsumerState<FreshRecipesSection> {
               Navigator.pushNamed(
                 context,
                 '/recipes',
-                arguments: {'fresh': true}, 
+                arguments: {'preset': 'fresh'},
               );
             },
+
             child: Container(
               padding: const EdgeInsets.only(bottom: 20),
               child: Row(

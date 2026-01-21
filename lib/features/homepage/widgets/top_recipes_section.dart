@@ -46,8 +46,13 @@ class _TopRecipesSectionState extends ConsumerState<TopRecipesSection> {
           onExit: (_) => setState(() => _isHovering = false),
           child: GestureDetector(
             onTap: () {
-              Navigator.pushNamed(context, '/recipes');
+              Navigator.pushNamed(
+                context,
+                '/recipes',
+                arguments: {'preset': 'top'},
+              );
             },
+
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
