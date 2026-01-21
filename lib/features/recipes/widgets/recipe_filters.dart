@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 import '../../../shared/enums/category_type.dart' as my;
 import '../../../shared/enums/challenge_level.dart';
@@ -21,8 +22,8 @@ class RecipeFilters extends ConsumerWidget {
     final notifier = ref.read(recipeFilterProvider.notifier);
 
     final boxDecoration = BoxDecoration(
-      color: Colors.white,
-      border: Border.all(color: Colors.grey.shade300),
+      color: Theme.of(context).colorScheme.surfaceContainer,
+      border: Border.all(color: AppPalette.grey300),
       borderRadius: BorderRadius.circular(14),
       boxShadow: isMobile
           ? []
@@ -237,16 +238,16 @@ class _Chip extends StatelessWidget {
           curve: Curves.easeOut,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? Colors.black : Colors.white,
+            color: selected ? AppPalette.black : AppPalette.white,
             border: Border.all(
-              color: selected ? Colors.black : Colors.grey.shade300,
+              color: selected ? AppPalette.black : AppPalette.grey300,
             ),
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(
             label,
             style: TextStyle(
-              color: selected ? Colors.white : Colors.black87,
+              color: selected ? AppPalette.white : AppPalette.grey870,
               fontWeight: FontWeight.w600,
             ),
           ),

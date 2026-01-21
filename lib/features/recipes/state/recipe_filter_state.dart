@@ -6,7 +6,20 @@ import '../../../shared/enums/challenge_level.dart';
 enum RecipeSort {
   newest,
   fastest,
+
+  nameAsc,
+  nameDesc,
+
+  difficultyAsc,
+  difficultyDesc,
+
+  timeAsc,
+  timeDesc,
+
+  ratingAsc,
+  ratingDesc,
 }
+
 
 enum TimeBucket {
   any,

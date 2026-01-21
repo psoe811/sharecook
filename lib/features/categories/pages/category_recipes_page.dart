@@ -10,6 +10,7 @@ import '../../../shared/widgets/recipe_card.dart';
 import '../../recipes/services/recipe_service.dart';
 import '../../../shared/widgets/sort_dropdown.dart';
 import '../../../shared/paginated_sort_controller.dart';
+import '../../recipes/state/recipe_filter_state.dart';
 
 class CategoryRecipesPage extends ConsumerStatefulWidget {
   final my.Category category;
@@ -38,15 +39,16 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
 
     controller = PaginatedSortController<Recipe>(
       pageSize: 20,
-      loader: ({required limit, required offset, sort}) {
+      loader: ({required int limit, required int offset, required RecipeSort sort}) {
         return service.getRecipesByCategorySorted(
           category: widget.category.name,
           limit: limit,
           offset: offset,
-          sort: sort,
+          sort: sort, 
         );
       },
     );
+
 
     controller.addListener(() {
       if (mounted) setState(() {});

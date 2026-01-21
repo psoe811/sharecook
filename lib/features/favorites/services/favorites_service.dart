@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../models/recipe.dart';
+import '../../recipes/state/recipe_filter_state.dart';
 
 class FavoritesService {
   final SupabaseClient _client = Supabase.instance.client;
@@ -8,7 +9,7 @@ class FavoritesService {
     required String userId,
     required int limit,
     required int offset,
-    String? sort,
+    required RecipeSort sort,
   }) async {
     String sortParam = _mapSortToParam(sort);
 
@@ -34,32 +35,32 @@ class FavoritesService {
     }
   }
 
-  String _mapSortToParam(String? sort) {
+  String _mapSortToParam(RecipeSort sort) {
     switch (sort) {
-      case 'name_asc':
-        return 'name_asc';
-      case 'name_desc':
-        return 'name_desc';
-      case 'time_asc':
-        return 'time_asc';
-      case 'time_desc':
-        return 'time_desc';
-      case 'difficulty':
-        return 'difficulty_asc';
-      case 'difficulty_asc':
-        return 'difficulty_asc';
-      case 'difficulty_desc':
-        return 'difficulty_desc';
-      case 'rating_asc':
-        return 'rating_asc';
-      case 'rating_desc':
-        return 'rating_desc';
-      case 'created_at_asc':
-        return 'created_at_asc';
-      case 'created_at_desc':
+      case RecipeSort.newest:
         return 'created_at_desc';
-      default:
-        return 'created_at_desc'; 
+      case RecipeSort.fastest:
+        return 'time_asc';
+
+      case RecipeSort.nameAsc:
+        return 'name_asc';
+      case RecipeSort.nameDesc:
+        return 'name_desc';
+
+      case RecipeSort.difficultyAsc:
+        return 'difficulty_asc';
+      case RecipeSort.difficultyDesc:
+        return 'difficulty_desc';
+
+      case RecipeSort.timeAsc:
+        return 'time_asc';
+      case RecipeSort.timeDesc:
+        return 'time_desc';
+
+      case RecipeSort.ratingAsc:
+        return 'rating_asc';
+      case RecipeSort.ratingDesc:
+        return 'rating_desc';
     }
   }
 

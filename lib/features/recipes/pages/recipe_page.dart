@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 import '../../../models/recipe.dart';
 import '../services/recipe_service.dart';
@@ -8,12 +9,14 @@ import '../../../shared/widgets/app_navigation/responsive_nav.dart';
 import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
 import '../../../shared/widgets/footer/responsive_footer.dart';
 
-
 import '../state/recipe_filter_state.dart';
 import '../widgets/recipe_filters.dart';
 import '../widgets/recipe_pagination.dart';
 
-import '../../homepage/widgets/recipe_card.dart' as home;
+import '../../../shared/widgets/recipe_card.dart';
+import '../../../shared/widgets/sort_dropdown.dart';
+import '../../../core/device/device_provider.dart';
+import '../../../core/device/device_type.dart';
 
 final _recipeServiceProvider = Provider<RecipeService>((ref) => RecipeService());
 
@@ -75,10 +78,13 @@ class RecipePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     final nav = ResponsiveNav.build(
       context,
       ref,
-      "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
+      isDarkTheme
+      ? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark.png"
+      : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
       null,
     );
 
@@ -87,7 +93,6 @@ class RecipePage extends ConsumerWidget {
 
     if (nav.isDesktop) {
       return Scaffold(
-        backgroundColor: Colors.white,
         body: Column(
           children: [
             nav.widget,
@@ -98,7 +103,6 @@ class RecipePage extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
       body: body,
@@ -174,9 +178,10 @@ class _RecipePageBodyState extends ConsumerState<_RecipePageBody> {
 
     final asyncRecipes = ref.watch(recipesPageProvider);
 
-    final width = MediaQuery.of(context).size.width;
-    final isDesktop = width >= 900;
-    final crossAxisCount = width >= 1100 ? 3 : width >= 700 ? 2 : 1;
+    final deviceType = ref.watch(deviceProvider);
+    final isDesktop = deviceType == DeviceType.desktop;
+
+    final crossAxisCount = isDesktop ? 3 : 1;
 
     final content = isDesktop
         ? Row(
@@ -216,9 +221,9 @@ class _RecipePageBodyState extends ConsumerState<_RecipePageBody> {
         child: SingleChildScrollView(
           controller: scrollController,
           padding: EdgeInsets.fromLTRB(
-            isDesktop ? 32 : 16,
+            isDesktop ? 100 : 20,
             24,
-            isDesktop ? 32 : 16,
+            isDesktop ? 100 : 20,
             24,
           ),
           child: Column(
@@ -278,17 +283,15 @@ class _ResultsArea extends ConsumerWidget {
                               ),
                         ),
                         const Spacer(),
-                        DropdownButton<RecipeSort>(
+                        SortDropdown(
                           value: filters.sort,
+                          isDesktop: true,
                           onChanged: (v) {
-                            if (v == null) return;
                             ref.read(recipeFilterProvider.notifier).setSort(v);
                           },
-                          items: const [
-                            DropdownMenuItem(value: RecipeSort.newest, child: Text('Neueste')),
-                            DropdownMenuItem(value: RecipeSort.fastest, child: Text('Schnellste')),
-                          ],
                         ),
+
+
                       ],
                     );
                   }
@@ -304,7 +307,6 @@ class _ResultsArea extends ConsumerWidget {
                 },
               ),
 
-
               const SizedBox(height: 6),
 
               // Treffer-Anzeige unter dem Titel
@@ -316,7 +318,7 @@ class _ResultsArea extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                error: (_, __) => const SizedBox.shrink(),
+                error: (_, _) => const SizedBox.shrink(),
                 data: (count) => Text(
                   count == 1 ? '1 Treffer' : '$count Treffer',
                   style: TextStyle(
@@ -330,7 +332,7 @@ class _ResultsArea extends ConsumerWidget {
         ),
 
         const SizedBox(height: 12),
-        Divider(color: Colors.grey.shade300),
+        Divider(color: AppPalette.grey300),
         const SizedBox(height: 14),
 
         // =========================
@@ -395,23 +397,33 @@ class _ResultsArea extends ConsumerWidget {
               );
             }
 
+            final deviceType = ref.watch(deviceProvider);
+            final isDesktop = deviceType == DeviceType.desktop;
+
+            final childAspectRatio = isDesktop ? 0.91 : 1.03;
+            final crossAxisSpacing = isDesktop ? 20.0 : 20.0;
+            final mainAxisSpacing = isDesktop ? 20.0 : 20.0;
+            
+            final titleFontSize = isDesktop ? 14.0 : 18.0;
+
             return GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: recipes.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: crossAxisCount,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 0.95,
+                crossAxisSpacing: crossAxisSpacing,
+                mainAxisSpacing: mainAxisSpacing,
+                childAspectRatio: childAspectRatio,
               ),
               itemBuilder: (context, index) {
                 final r = recipes[index];
                 return Align(
-                  alignment: Alignment.topLeft, // ✅ nimmt nur echte Card-Höhe
-                  child: home.RecipeCard(
+                  alignment: Alignment.topLeft, 
+                  child: RecipeCard(
                     recipe: r,
-                    onTap: () {
+                    titleFontSize: titleFontSize,
+                    onOpen: () {
                       Navigator.pushNamed(
                         context,
                         '/recipe-detail',
@@ -587,22 +599,18 @@ class _MobileFilterBar extends ConsumerWidget {
         const Spacer(),
 
         // ✅ Sortierung rechts (wie vorher, nur jetzt auch auf Mobile sichtbar)
-        DropdownButton<RecipeSort>(
-          value: filters.sort,
-          onChanged: (v) {
-            if (v == null) return;
-            ref.read(recipeFilterProvider.notifier).setSort(v);
-          },
-          items: const [
-            DropdownMenuItem(
-              value: RecipeSort.newest,
-              child: Text('Neueste'),
-            ),
-            DropdownMenuItem(
-              value: RecipeSort.fastest,
-              child: Text('Schnellste'),
-            ),
-          ],
+        Container(
+          margin: const EdgeInsets.only(
+            //left: 16,
+            right: 24,
+          ),
+          child: SortDropdown(
+            value: filters.sort,
+            isDesktop: false,
+            onChanged: (v) {
+              ref.read(recipeFilterProvider.notifier).setSort(v);
+            },
+          ),
         ),
       ],
     );
