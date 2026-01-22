@@ -21,6 +21,7 @@ import '../widgets/categories_selector.dart';
 import '../widgets/save_buttons_row.dart';
 import '../widgets/image_constans.dart';
 import 'package:sharecook/shared/constants.dart';
+import '../../../shared/widgets/footer/responsive_footer.dart';
 
 
 class RecipeFormPage extends ConsumerStatefulWidget {
@@ -406,6 +407,7 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
         body: Column(
           children: [
             nav.widget,
+
             Expanded(
               child: ScrollConfiguration(
                 behavior: ScrollConfiguration.of(context).copyWith(
@@ -419,8 +421,16 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
                   thickness: 8,
                   child: SingleChildScrollView(
                     controller: _scrollController,
-                    padding: const EdgeInsets.symmetric(horizontal: 100),
-                    child: content,
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 100),
+                          child: content,
+                        ),
+                        const SizedBox(height: 60),
+                        const ResponsiveFooter(),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -429,6 +439,7 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
         ),
       );
     }
+
 
     return Scaffold(
       appBar: nav.widget as PreferredSizeWidget,
@@ -444,8 +455,16 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
           thickness: 6,
           child: SingleChildScrollView(
             controller: _scrollController,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: content,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: content,
+                ), 
+                const SizedBox(height: 60),
+                const ResponsiveFooter(),
+              ],
+            ),  
           ),
         ),
       ),

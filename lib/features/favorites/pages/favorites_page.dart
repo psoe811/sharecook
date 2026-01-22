@@ -15,6 +15,7 @@ import '../../auth/widgets/auth_page_wrapper.dart';
 import '../../../shared/widgets/sort_dropdown.dart';
 import '../../../shared/paginated_sort_controller.dart';
 import '../../recipes/state/recipe_filter_state.dart';
+import '../../../shared/widgets/footer/responsive_footer.dart';
 
 
 class FavoritesPage extends ConsumerStatefulWidget {
@@ -275,23 +276,29 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
       ? const EdgeInsets.symmetric(horizontal: 100, vertical: 30)
       : const EdgeInsets.symmetric(horizontal: 20, vertical: 10);
     return SingleChildScrollView(
-      child: Padding(
-        padding: padding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(isDesktop),
-            const SizedBox(height: 12),
-            Container(
-            height: 2,
-            color: AppPalette.grey300,
+      child: Column(
+        children: [
+          Padding(
+            padding: padding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHeader(isDesktop),
+                const SizedBox(height: 12),
+                Container(
+                height: 2,
+                color: AppPalette.grey300,
+              ),
+                const SizedBox(height: 12),
+                _buildActionsRow(),
+                const SizedBox(height: 24),
+                _buildGrid(isDesktop),
+              ],
+            ),
           ),
-            const SizedBox(height: 12),
-            _buildActionsRow(),
-            const SizedBox(height: 24),
-            _buildGrid(isDesktop),
-          ],
-        ),
+          const SizedBox(height: 60),
+          const ResponsiveFooter(),
+        ],
       ),
     );
   }

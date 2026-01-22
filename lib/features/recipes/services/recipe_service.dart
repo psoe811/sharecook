@@ -555,6 +555,41 @@ class RecipeService {
     }
   }
 
+  Future<List<Recipe>> getRecipesFilteredRPC({
+    required Set<my.Category> categories,
+    required TimeBucket timeBucket,
+    ChallengeLevel? difficulty,
+    required RecipeSort sort,
+    required int limit,
+    required int offset,
+  }) async {
+    final sortParam = _mapSortToParam(sort);
+    final categoryList = categories.map((c) => c.name).toList();
+    final difficultyParam = difficulty?.name;
+
+    try {
+      final res = await supabase.rpc(
+        'get_sorted_recipes_filtered',
+        params: {
+          'p_categories': categoryList.isEmpty ? null : categoryList,
+          'p_limit': limit,
+          'p_offset': offset,
+          'p_sort_type': sortParam,
+          'p_time_bucket': timeBucket.name,
+          'p_difficulty': difficultyParam,
+        },
+      );
+
+      return (res as List)
+          .map((e) => Recipe.fromJson(e['recipe']))
+          .toList();
+    } catch (e) {
+      debugPrint('Error fetching filtered recipes (RPC): $e');
+      return [];
+    }
+  }
+
+
 }
 
 

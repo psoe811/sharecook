@@ -15,6 +15,7 @@ import '../widgets/shopping_list_add_form.dart';
 import '../../auth/widgets/auth_required.dart';
 import '../../auth/widgets/auth_page_wrapper.dart';
 import '../../../shared/widgets/page_header.dart';
+import '../../../shared/widgets/footer/responsive_footer.dart';
 
 class ShoppingListPage extends ConsumerWidget {
   const ShoppingListPage({super.key});
@@ -57,18 +58,21 @@ class ShoppingListPage extends ConsumerWidget {
             Expanded(
               child: authAsync.value?.isAuthenticated == true
                   ? SingleChildScrollView(
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                            left: 100,
-                            right: 100,
-                            bottom: 100,
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 100,
+                              right: 100,
+                              bottom: 100,
+                            ),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 1920),
+                              child: content,
+                            ),
                           ),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1920),
-                            child: content,
-                          ),
-                        ),
+                          const ResponsiveFooter(),
+                        ]
                       ),
                     )
                   : AuthPageWrapper(
@@ -90,8 +94,16 @@ class ShoppingListPage extends ConsumerWidget {
           child: AuthPageWrapper(child: content),
         )
         : SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: content,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: content,
+                ),
+                const SizedBox(height: 50),
+                const ResponsiveFooter(),
+              ],
+            ), 
           ),
     );
   }

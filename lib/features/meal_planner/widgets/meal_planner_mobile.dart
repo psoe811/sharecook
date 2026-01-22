@@ -12,13 +12,13 @@ import '../../../models/meal_planner_entry.dart';
 import 'add_to_meal_planner_dialog.dart';
 import '../../../shared/widgets/time_formatter.dart';
 import '../../../core/theme/app_gradients.dart';
+import '../../../shared/widgets/footer/responsive_footer.dart';
 
-
-class MealPlannerMobile extends ConsumerWidget { 
+class MealPlannerMobile extends ConsumerWidget {
   const MealPlannerMobile({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) { 
+  Widget build(BuildContext context, WidgetRef ref) {
     final entriesAsync = ref.watch(mealPlannerRecipesProvider);
     final week = ref.watch(mealPlannerProvider).week;
     final days = generateWeekDays(week.start);
@@ -26,39 +26,55 @@ class MealPlannerMobile extends ConsumerWidget {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        // Page title
         Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(
-            'Wochenplaner',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Page title
+              Padding(
+                padding: const EdgeInsets.only(top: 16, bottom: 16),
+                child: Text(
+                  'Wochenplaner',
+                  style: Theme.of(context)
+                      .textTheme
+                      .headlineMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
+              ),
+
+              // Week navigation
+              const WeekHeader(),
+
+              const SizedBox(height: 16),
+
+              // Loading state
+              if (entriesAsync.isLoading)
+                const Padding(
+                  padding: EdgeInsets.all(32),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (entriesAsync.hasError)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    'Fehler beim Laden: ${entriesAsync.error}',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                )
+              else
+                // Day accordions
+                for (final day in days) DayAccordion(date: day),
+
+              const SizedBox(height: 32),
+            ],
           ),
         ),
-        
-        // Week navigation
-        const WeekHeader(),
-        
-        // Loading state
-        if (entriesAsync.isLoading)
-          const Padding(
-            padding: EdgeInsets.all(32),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else if (entriesAsync.hasError)
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              'Fehler beim Laden: ${entriesAsync.error}',
-              style:  TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          )
-        else
-          // Day accordions
-          for (final day in days)
-            DayAccordion(date: day),
 
+        const SizedBox(height: 80),
+        const ResponsiveFooter(),
       ],
     );
   }
@@ -70,67 +86,60 @@ class DayAccordion extends ConsumerStatefulWidget {
   const DayAccordion({super.key, required this.date});
 
   @override
-  ConsumerState<DayAccordion> createState() =>
-      _DayAccordionState();
+  ConsumerState<DayAccordion> createState() => _DayAccordionState();
 }
 
-class _DayAccordionState
-    extends ConsumerState<DayAccordion> {
+class _DayAccordionState extends ConsumerState<DayAccordion> {
   bool _expanded = false;
 
   @override
   Widget build(BuildContext context) {
-    final entriesAsync =
-        ref.watch(mealPlannerRecipesProvider);
+    final entriesAsync = ref.watch(mealPlannerRecipesProvider);
     final entries = entriesAsync.value ?? [];
 
     bool sameDay(DateTime a, DateTime b) =>
-        a.year == b.year &&
-        a.month == b.month &&
-        a.day == b.day;
+        a.year == b.year && a.month == b.month && a.day == b.day;
 
-    final dayEntries = entries
-        .where((e) => sameDay(e.date, widget.date))
-        .toList();
+    final dayEntries =
+        entries.where((e) => sameDay(e.date, widget.date)).toList();
 
-    final isWeekend =
-        widget.date.weekday == DateTime.saturday ||
+    final isWeekend = widget.date.weekday == DateTime.saturday ||
         widget.date.weekday == DateTime.sunday;
 
     final now = DateTime.now();
-    final isToday =
-        widget.date.year == now.year &&
+    final isToday = widget.date.year == now.year &&
         widget.date.month == now.month &&
         widget.date.day == now.day;
 
-    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
-    
+    final bool isDarkTheme =
+        Theme.of(context).brightness == Brightness.dark;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Container(
         decoration: BoxDecoration(
-          color: isToday ? (isDarkTheme ? AppPalette.blueDark : AppPalette.blueLightDark)
-                : (_expanded ? Theme.of(context).colorScheme.surfaceContainer :
-                (isDarkTheme? AppPalette.hoverBlueSoftDark :AppPalette.hoverBlueLight )
-                ),
+          color: isToday
+              ? (isDarkTheme
+                  ? AppPalette.blueDark
+                  : AppPalette.blueLightDark)
+              : (_expanded
+                  ? Theme.of(context).colorScheme.surfaceContainer
+                  : (isDarkTheme
+                      ? AppPalette.hoverBlueSoftDark
+                      : AppPalette.hoverBlueLight)),
           border: Border.all(
             color: isToday
                 ? AppPalette.hoverBlueOutline
                 : AppPalette.lightGray2,
             width: isToday ? 2 : 1,
           ),
-          borderRadius: BorderRadius.circular(0),
         ),
         child: ExpansionTile(
           onExpansionChanged: (value) {
             setState(() => _expanded = value);
           },
-
-          tilePadding:
-              const EdgeInsets.symmetric(horizontal: 16),
-          childrenPadding:
-              const EdgeInsets.symmetric(horizontal: 8),
-
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+          childrenPadding: const EdgeInsets.symmetric(horizontal: 8),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -141,23 +150,30 @@ class _DayAccordionState
                   fontWeight: FontWeight.w600,
                   color: isWeekend
                       ? AppPalette.primary
-                      : (_expanded ? (isDarkTheme? AppPalette.grey25 : AppPalette.grey870) :
-                      (isDarkTheme? AppPalette.grey800 :AppPalette.grey700 )
-                      ),
+                      : (_expanded
+                          ? (isDarkTheme
+                              ? AppPalette.grey25
+                              : AppPalette.grey870)
+                          : (isDarkTheme
+                              ? AppPalette.grey800
+                              : AppPalette.grey700)),
                 ),
               ),
               Text(
                 formatDayDate(widget.date),
                 style: TextStyle(
                   fontSize: 12,
-                  color: (_expanded ? (isDarkTheme? AppPalette.grey25 : AppPalette.grey870) :
-                      (isDarkTheme? AppPalette.grey800 :AppPalette.grey800 )
-                      ),
+                  color: _expanded
+                      ? (isDarkTheme
+                          ? AppPalette.grey25
+                          : AppPalette.grey870)
+                      : (isDarkTheme
+                          ? AppPalette.grey800
+                          : AppPalette.grey800),
                 ),
               ),
             ],
           ),
-
           children: [
             if (dayEntries.isEmpty)
               const Padding(
@@ -172,33 +188,26 @@ class _DayAccordionState
                 padding: const EdgeInsets.all(8),
                 child: Column(
                   children: dayEntries
-                      .map(
-                        (entry) => _buildRecipeItem(
-                          context,
-                          ref,
-                          entry,
-                        ),
-                      )
+                      .map((entry) =>
+                          _buildRecipeItem(context, ref, entry))
                       .toList(),
                 ),
               ),
 
-              // Add button 
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pushNamed(context, '/recipes');
-                  },
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 15),
-                  ),
-                  child: const Text(
-                    '+ Rezept',
-                    style: TextStyle(fontSize: 12),
-                  ),
+            // Add button
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pushNamed(context, '/recipes');
+                },
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
                 ),
+                child: const Text('+ Rezept',
+                    style: TextStyle(fontSize: 12)),
               ),
+            ),
           ],
         ),
       ),
@@ -206,10 +215,10 @@ class _DayAccordionState
   }
 
   Widget _buildRecipeItem(
-  BuildContext context,
-  WidgetRef ref,
-  MealPlannerEntry entry,
-) {
+    BuildContext context,
+    WidgetRef ref,
+    MealPlannerEntry entry,
+  ) {
     final timeText = TimeFormatter.formatCookingTime(
       entry.cookHours,
       entry.cookMinutes,
@@ -220,8 +229,6 @@ class _DayAccordionState
       decoration: BoxDecoration(
         gradient: AppGradients.cardPlaner(context),
         borderRadius: BorderRadius.circular(12),
-
-        // Depressed effect
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.07),
@@ -242,57 +249,51 @@ class _DayAccordionState
             Navigator.pushNamed(
               context,
               '/recipe-detail',
-              arguments: entry.recipeId, 
+              arguments: entry.recipeId,
             );
           },
-          title: Text(entry.title, style: TextStyle(color: AppPalette.grey870)),
+          title:
+              Text(entry.title, style: TextStyle(color: AppPalette.grey870)),
           subtitle: Row(
             children: [
-              const Icon(
-                Icons.schedule,
-                size: 12,
-                color: AppPalette.grey500,
-              ),
+              const Icon(Icons.schedule,
+                  size: 12, color: AppPalette.grey500),
               const SizedBox(width: 4),
               Text(
                 timeText,
                 style: const TextStyle(
                   fontSize: 12,
-                  color:  AppPalette.grey500,
+                  color: AppPalette.grey500,
                 ),
               ),
             ],
           ),
-
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                icon: const Icon(Icons.edit_calendar, color: AppPalette.grey870,),
+                icon: const Icon(Icons.edit_calendar,
+                    color: AppPalette.grey870),
                 onPressed: () async {
-                  final selectedDate =
-                      await showDialog<DateTime>(
+                  final selectedDate = await showDialog<DateTime>(
                     context: context,
-                    builder: (_) =>
-                        const AddToMealPlannerDialog( mode: MealPlannerDialogMode.move,),
+                    builder: (_) => const AddToMealPlannerDialog(
+                      mode: MealPlannerDialogMode.move,
+                    ),
                   );
 
                   if (selectedDate == null) return;
 
                   try {
                     await ref
-                        .read(
-                          mealPlannerRecipesProvider
-                              .notifier,
-                        )
+                        .read(mealPlannerRecipesProvider.notifier)
                         .moveEntry(
                           entryId: entry.id,
                           newDate: selectedDate,
                         );
-                  } catch (e) {
+                  } catch (_) {
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context)
-                          .showSnackBar(
+                      ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text(
                             'Dieses Rezept gibt es bereits an diesem Tag',
@@ -303,31 +304,27 @@ class _DayAccordionState
                   }
                 },
               ),
-              // delete
+              // DELETE
               IconButton(
-                icon: const Icon(Icons.close, color: AppPalette.grey870),
+                icon:
+                    const Icon(Icons.close, color: AppPalette.grey870),
                 onPressed: () async {
-                  final confirm =
-                      await showDialog<bool>(
+                  final confirm = await showDialog<bool>(
                     context: context,
                     builder: (_) => AlertDialog(
-                      title:
-                          const Text('Rezept entfernen'),
+                      title: const Text('Rezept entfernen'),
                       content: const Text(
-                        'Möchtest du dieses Rezept wirklich entfernen?',
-                      ),
+                          'Möchtest du dieses Rezept wirklich entfernen?'),
                       actions: [
                         TextButton(
                           onPressed: () =>
                               Navigator.pop(context, false),
-                          child:
-                              const Text('Abbrechen'),
+                          child: const Text('Abbrechen'),
                         ),
                         ElevatedButton(
                           onPressed: () =>
                               Navigator.pop(context, true),
-                          child:
-                              const Text('Entfernen'),
+                          child: const Text('Entfernen'),
                         ),
                       ],
                     ),
@@ -335,8 +332,7 @@ class _DayAccordionState
 
                   if (confirm == true) {
                     ref
-                        .read(mealPlannerRecipesProvider
-                            .notifier)
+                        .read(mealPlannerRecipesProvider.notifier)
                         .deleteEntry(entry.id);
                   }
                 },

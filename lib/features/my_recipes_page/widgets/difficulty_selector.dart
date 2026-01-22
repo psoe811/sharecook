@@ -43,8 +43,8 @@ class _DifficultySelectorState extends State<DifficultySelector> {
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-            margin: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
+            margin: const EdgeInsets.symmetric(horizontal: 3),
             decoration: BoxDecoration(
               color: active 
                ?  AppPalette.primaryLight :

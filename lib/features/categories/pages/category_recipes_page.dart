@@ -11,6 +11,7 @@ import '../../recipes/services/recipe_service.dart';
 import '../../../shared/widgets/sort_dropdown.dart';
 import '../../../shared/paginated_sort_controller.dart';
 import '../../recipes/state/recipe_filter_state.dart';
+import '../../../shared/widgets/footer/responsive_footer.dart';
 
 class CategoryRecipesPage extends ConsumerStatefulWidget {
   final my.Category category;
@@ -81,7 +82,9 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
         body: Column(
           children: [
             nav.widget,
-            Expanded(child: _buildContent(context, true)),
+            Expanded(
+              child: _buildContent(context, true)
+            ),
           ],
         ),
       );
@@ -94,7 +97,7 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
     );
   }
 
-    Widget _buildContent(BuildContext context, bool isDesktop) {
+  Widget _buildContent(BuildContext context, bool isDesktop) {
     if (controller.items.isEmpty && controller.loading){ 
       return const Center(child: CircularProgressIndicator());
     }
@@ -102,44 +105,50 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
     return SingleChildScrollView(
       controller: _scrollController,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildHeaderImage(isDesktop),
-          SizedBox(height: isDesktop? 20 : 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeaderImage(isDesktop),
+              SizedBox(height: isDesktop? 20 : 8),
 
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: isDesktop ? 100 : 20,
-              vertical: isDesktop ? 32 : 16,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeaderBlock(
-                  context,
-                  controller.items.length,
-                  isDesktop,
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isDesktop ? 100 : 20,
+                  vertical: isDesktop ? 32 : 16,
                 ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildHeaderBlock(
+                      context,
+                      controller.items.length,
+                      isDesktop,
+                    ),
 
-                _buildSortingRow(isDesktop),
+                    _buildSortingRow(isDesktop),
 
-                SizedBox(height: isDesktop? 24 : 10),
+                    SizedBox(height: isDesktop? 24 : 10),
 
-                if (controller.items.isEmpty && !controller.loading)
-                  const Text('Keine Rezepte in dieser Kategorie'),
+                    if (controller.items.isEmpty && !controller.loading)
+                      const Text('Keine Rezepte in dieser Kategorie'),
 
-                if (controller.items.isNotEmpty)
-                  _buildGrid(isDesktop),
+                    if (controller.items.isNotEmpty)
+                      _buildGrid(isDesktop),
 
-                const SizedBox(height: 24),
+                    const SizedBox(height: 24),
 
-                if (controller.loading)
-                  const Center(child: CircularProgressIndicator()),
-              ],
-            ),
+                    if (controller.loading)
+                      const Center(child: CircularProgressIndicator()),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+          const SizedBox(height: 60),
+          const ResponsiveFooter(),
+        ]
+      )
     );
   }
 

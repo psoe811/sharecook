@@ -17,6 +17,7 @@ import '../widgets/recipe_comments.dart';
 
 import '../services/comment_service.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../shared/widgets/footer/responsive_footer.dart';
 
 
 class RecipeDetailPage extends ConsumerStatefulWidget {
@@ -161,6 +162,8 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
                   ],
                 ),
               ),
+              const SizedBox(height: 60),
+              const ResponsiveFooter(),
             ],
           ),
         ),
@@ -184,7 +187,7 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
               child: RecipeImagesCarousel(images: recipe!.imageUrls),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -202,6 +205,8 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
                 ],
               ),
             ),
+            const SizedBox(height: 60),
+            const ResponsiveFooter(),
           ],
         ),
       ),

@@ -6,6 +6,7 @@ import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
 import '../widgets/category_card.dart'; 
 import '../../../shared/enums/category_type.dart'; 
 import '../../../shared/widgets/page_header.dart';
+import '../../../shared/widgets/footer/responsive_footer.dart';
 
 class CategoriesPage extends ConsumerWidget {
   const CategoriesPage({super.key});
@@ -32,24 +33,29 @@ class CategoriesPage extends ConsumerWidget {
 
             Expanded(
               child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.only(
-                    left: 100,
-                    right: 100,
-                    bottom: 100,
-                ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      PageHeader(title: 'Kategorien'),
-                      const SizedBox(height: 64),
-                      _buildGrid(
-                        context,
-                        categories,
-                        isDesktop: true,
-                      ),
-                    ],
+                child: Column(
+                  children: [
+                    Padding(
+                    padding: const EdgeInsets.only(
+                      left: 100,
+                      right: 100,
+                      bottom: 100,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        PageHeader(title: 'Kategorien'),
+                        const SizedBox(height: 64),
+                        _buildGrid(
+                          context,
+                          categories,
+                          isDesktop: true,
+                        ),
+                      ],
+                    ),
                   ),
+                  const ResponsiveFooter(),
+                 ],
                 ),
               ),
             ),
@@ -63,24 +69,29 @@ class CategoriesPage extends ConsumerWidget {
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
       body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 24,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              PageHeader(title: 'Kategorien'),
-              const SizedBox(height: 24),
-              _buildGrid(
-                context,
-                categories,
-                isDesktop: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 24,
               ),
-            ],
-          ),
-        ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  PageHeader(title: 'Kategorien'),
+                  const SizedBox(height: 24),
+                  _buildGrid(
+                    context,
+                    categories,
+                    isDesktop: false,
+                  ),
+                ],
+              ),
+            ),
+            const ResponsiveFooter(),
+         ]
+        )    
       ),
     );
   }
