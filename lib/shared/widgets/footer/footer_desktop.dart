@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 class FooterDesktop extends StatelessWidget {
   const FooterDesktop({super.key});
@@ -10,6 +11,8 @@ class FooterDesktop extends StatelessWidget {
     const maxContentWidth = 1320.0;
     final horizontal = w >= 1320 ? 32.0 : w >= 700 ? 24.0 : 16.0;
 
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+
     Widget link(String text) {
       return InkWell(
         onTap: () {}, // ✅ klickbar, aber macht nichts
@@ -18,7 +21,8 @@ class FooterDesktop extends StatelessWidget {
           child: Text(
             text,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.black54,
+                  color:isDarkTheme 
+                  ? Theme.of(context).colorScheme.onSurface : Colors.black54,
                 ),
           ),
         ),
@@ -34,7 +38,7 @@ class FooterDesktop extends StatelessWidget {
               title,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: Colors.black87,
+                    color: isDarkTheme? Theme.of(context).colorScheme.onSurface : Colors.black87,
                   ),
             ),
             const SizedBox(height: 10),
@@ -50,13 +54,13 @@ class FooterDesktop extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         child: Padding(
           padding: const EdgeInsets.all(10),
-          child: Icon(icon, size: 18, color: Colors.black54),
+          child: Icon(icon, size: 18, color: isDarkTheme? Theme.of(context).colorScheme.onSurface : Colors.black54),
         ),
       );
     }
 
     return Container(
-      color: const Color(0xFFF6F6F6),
+      color: isDarkTheme? AppPalette.grey900 : AppPalette.greyLightFooter,
       padding: const EdgeInsets.symmetric(vertical: 44),
       child: Center(
         child: ConstrainedBox(
@@ -98,7 +102,7 @@ class FooterDesktop extends StatelessWidget {
                     Text(
                       '© 2025 ShareCook – All rights reserved',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.black54,
+                            color: isDarkTheme? Theme.of(context).colorScheme.onSurface : Colors.black54,
                           ),
                     ),
                     const Spacer(),

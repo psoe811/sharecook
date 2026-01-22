@@ -46,6 +46,7 @@ class SortDropdown extends StatelessWidget {
         color: isDarkTheme? AppPalette.grey25: AppPalette.black,
       ),
       items: const [
+        DropdownMenuItem(value: RecipeSort.fastest, child: Text('Schnellste')),
         DropdownMenuItem(value: RecipeSort.newest, child: Text('Neueste')),
         DropdownMenuItem(value: RecipeSort.nameAsc, child: Text('Name ↑')),
         DropdownMenuItem(value: RecipeSort.nameDesc, child: Text('Name ↓')),

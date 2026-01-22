@@ -11,6 +11,7 @@ import '../../../shared/widgets/recipe_card.dart';
 import '../../auth/widgets/auth_required.dart';
 import '../../auth/widgets/auth_page_wrapper.dart';
 import '../../../shared/widgets/page_header.dart';
+import '../../../shared/widgets/footer/responsive_footer.dart';
 
 
 class MyRecipesPage extends ConsumerStatefulWidget {
@@ -290,18 +291,21 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
             Expanded(
               child: authAsync.value?.isAuthenticated == true
                   ? SingleChildScrollView(
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                            left: 100,
-                            right: 100,
-                            bottom: 100,
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 100,
+                              right: 100,
+                              bottom: 100,
+                            ),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 1920),
+                              child: content,
+                            ),
                           ),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1920),
-                            child: content,
-                          ),
-                        ),
+                          const ResponsiveFooter(),
+                        ]  
                       ),
                     )
                   : AuthPageWrapper(
@@ -323,12 +327,21 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
           child: AuthPageWrapper(child: content),
         )
         : SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: isDesktop ? 100 : 20,
-              vertical: isDesktop ? 32 : 16,
-            ),
-            child: content,
+          child: Column(
+            children: [
+              Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isDesktop ? 100 : 20,
+                    vertical: isDesktop ? 32 : 16,
+                  ),
+                  child: content,
+                ),
+                const SizedBox(height: 60),
+                const ResponsiveFooter(),
+            ],
           ),
+
+        ),
     );
   }
 }

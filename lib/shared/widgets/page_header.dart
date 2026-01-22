@@ -42,7 +42,7 @@ class PageHeader extends ConsumerWidget {
 
           Container(
             height: 2,
-            color: AppPalette.grey300,
+            color: AppPalette.grey100,
           ),
 
           const SizedBox(height: 16),

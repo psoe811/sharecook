@@ -20,6 +20,7 @@ class AppPalette {
   static const Color goldSand = Color(0xFFFFEAA9);
   static const Color neutralSand = Color(0xFFFFF3D0);
   static const Color white01 = Color(0xFFF8F3F3);
+  static const Color greyLightFooter = Color(0xFFF6F6F6);
   
   // --- System colors ---
   static const Color success = Color(0xFF4CAF50); 

@@ -8,6 +8,7 @@ import '../widgets/meal_planner_desktop.dart';
 import '../widgets/meal_planner_mobile.dart';
 import '../../auth/widgets/auth_required.dart';
 import '../../auth/widgets/auth_page_wrapper.dart';
+import '../../../shared/widgets/footer/responsive_footer.dart';
 
 class MealPlannerPage extends ConsumerWidget {
   const MealPlannerPage({super.key});
@@ -66,18 +67,21 @@ class MealPlannerPage extends ConsumerWidget {
               child: content is AuthRequired
                   ? AuthPageWrapper(child: content)
                   : SingleChildScrollView(
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                            left: 100,
-                            right: 100,
-                            bottom: 100,
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: 100,
+                              right: 100,
+                              bottom: 100,
+                            ),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 1800),
+                              child: content,
+                            ),
                           ),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1800),
-                            child: content,
-                          ),
-                        ),
+                          const ResponsiveFooter(),
+                        ]  
                       ),
                     ),
             ),

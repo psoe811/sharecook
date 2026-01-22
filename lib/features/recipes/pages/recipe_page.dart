@@ -27,7 +27,7 @@ final recipesPageProvider = FutureProvider.autoDispose<List<Recipe>>((ref) async
 
   final offset = (filters.page - 1) * filters.pageSize;
 
-  return service.getRecipesFiltered(
+  return service.getRecipesFilteredRPC(
     categories: filters.categories,
     timeBucket: filters.timeBucket,
     difficulty: filters.difficulty,
@@ -143,6 +143,7 @@ class _RecipePageBodyState extends ConsumerState<_RecipePageBody> {
           notifier.setSort(RecipeSort.newest);
         } else if (preset == 'top') {
           notifier.resetAll();
+           notifier.setSort(RecipeSort.ratingDesc);
           // "Top" hat bei euch keine Sort-Option -> einfach default lassen
         }
       });
