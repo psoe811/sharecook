@@ -22,12 +22,15 @@ import 'features/recipes/pages/search_results_page.dart';
 import 'features/recipes/pages/recipe_page.dart';
 import 'core/theme/app_color_scheme.dart';
 import 'package:flutter/gestures.dart';
+import 'core/theme/fade_page_transition.dart';
+import 'core/theme/theme_provider.dart';
 
 class AppRoot extends ConsumerWidget {
   const AppRoot({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
     return LayoutBuilder(
       builder: (context, constraints) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -37,10 +40,11 @@ class AppRoot extends ConsumerWidget {
         });
 
         return MaterialApp(
+          themeMode: themeMode,
           debugShowCheckedModeBanner: false,
           title: "ShareCook",
 
-          // ✅ WICHTIG: Damit Swipe/Drag auch mit Maus/Trackpad (Web/Desktop) geht
+          // WICHTIG: Damit Swipe/Drag auch mit Maus/Trackpad (Web/Desktop) geht
           scrollBehavior: const MaterialScrollBehavior().copyWith(
             dragDevices: {
               PointerDeviceKind.touch,
@@ -84,6 +88,14 @@ class AppRoot extends ConsumerWidget {
                 ),
               ),
             ),
+            pageTransitionsTheme: const PageTransitionsTheme(
+              builders: {
+                TargetPlatform.android: FadePageTransitionsBuilder(),
+                TargetPlatform.iOS: FadePageTransitionsBuilder(),
+                TargetPlatform.macOS: FadePageTransitionsBuilder(),
+                TargetPlatform.windows: FadePageTransitionsBuilder(),
+              },
+            ),
           ),
           darkTheme: ThemeData(
             useMaterial3: true,
@@ -113,6 +125,14 @@ class AppRoot extends ConsumerWidget {
                 backgroundColor: AppPalette.grey700, 
                 foregroundColor: AppPalette.white,
               ),
+            ),
+            pageTransitionsTheme: const PageTransitionsTheme(
+              builders: {
+                TargetPlatform.android: FadePageTransitionsBuilder(),
+                TargetPlatform.iOS: FadePageTransitionsBuilder(),
+                TargetPlatform.macOS: FadePageTransitionsBuilder(),
+                TargetPlatform.windows: FadePageTransitionsBuilder(),
+              },
             ),
           ),
           initialRoute: '/',

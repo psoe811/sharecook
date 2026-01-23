@@ -9,6 +9,9 @@ import 'package:sharecook/shared/constants.dart';
 import 'package:sharecook/shared/widgets/app_navigation/mobile_drawer.dart';
 import 'package:sharecook/shared/widgets/app_navigation/responsive_nav.dart';
 import '../../my_recipes_page/widgets/image_uploader.dart';
+import '../../../shared/widgets/footer/responsive_footer.dart';
+import '../../../core/device/device_provider.dart';
+import '../../../core/device/device_type.dart';
 
 /// Page for editing user information.
 class EditUser extends ConsumerStatefulWidget {
@@ -57,6 +60,7 @@ class _EditUserState extends ConsumerState<EditUser> {
         image = file;
       });
     } else {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(validationResult.errorMessage!),
@@ -134,10 +138,15 @@ class _EditUserState extends ConsumerState<EditUser> {
 
   @override
   Widget build(BuildContext context) {
+    final deviceType = ref.watch(deviceProvider);
+    final isDesktop = deviceType == DeviceType.desktop;
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     final nav = ResponsiveNav.build(
       context,
       ref,
-      "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
+      isDarkTheme 
+        ? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark.png"
+        : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
       null,
     );
     
@@ -148,86 +157,104 @@ class _EditUserState extends ConsumerState<EditUser> {
     // For desktop version
     if (nav.isDesktop) {
       return Scaffold(        
-        backgroundColor: Colors.white,
         body: Column(
           children: [
             nav.widget,
-
-            SizedBox(height: 30),
-            EditableAvatar(
-              size: 200,
-              avatar: _buildAvatar(_getUploadedAvatar() ?? user?.profilePicture, 200),
-              onEdit: () {
-                _pickImage();
-              },
-            ),
-            SizedBox(height: 30),
-            SizedBox(
-              width: 400,
-              child: Form(
-                key: _formKey,
+            Expanded(
+              child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    TextFormField(
-                      controller: _usernameController,
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                        labelText: 'Nutzernamen bearbeiten',
-                        hintText: 'Geben Sie einen neuen Nutzernamen ein',
-                        hintStyle: TextStyle(color: Colors.grey),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isDesktop ? 100 : 20,
+                        vertical: isDesktop ? 32 : 16,
                       ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Bitte gib einen Nutzernamen ein';
-                        }
-                        return null;
-                      },
-                      onFieldSubmitted: (_) async {
-                        if (_formKey.currentState!.validate()) {
-                          if (_usernameController.text != user?.username) {
-                            await ref.read(authProvider.notifier).setUsername(_usernameController.text);
-                          }
-                          if (_pictureEdited) {
-                            await ref.read(authProvider.notifier).setProfilePicture(File(image!.path), image!.name);
-                          }
-                        }
-                        Navigator.of(context).maybePop();
-                      },
-                    ),
-                    SizedBox(height: 30),
-                    auth.when(
-                      data: (_) => Row(
+                      child: Column(
                         children: [
-                          FilledButton(
-                            onPressed: () async {
-                              if (_formKey.currentState!.validate()) {
-                                if (_usernameController.text != user?.username) {
-                                  await ref.read(authProvider.notifier).setUsername(_usernameController.text);
-                                }
-                                if (_pictureEdited) {
-                                  await ref.read(authProvider.notifier).setProfilePicture(File(image!.path), image!.name);
-                                }
-                              }
-                              Navigator.of(context).maybePop();
-                            },
-                            child: const Text('Änderungen speichern'),
-                          ),
-                          SizedBox(width: 15),
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).maybePop();
-                            },
-                            child: const Text("Abbrechen"),
-                          ),
-                        ],
-                      ),
-                      loading: () => const CircularProgressIndicator(),
-                      error: (err, stack) => Center(child: Text('Error: $err')),
+                            SizedBox(height: 30),
+                            EditableAvatar(
+                              size: 200,
+                              avatar: _buildAvatar(_getUploadedAvatar() ?? user?.profilePicture, 200),
+                              onEdit: () {
+                                _pickImage();
+                              },
+                            ),
+                            SizedBox(height: 30),
+                            SizedBox(
+                              width: 400,
+                              child: Form(
+                                key: _formKey,
+                                child: Column(
+                                  children: [
+                                    TextFormField(
+                                      controller: _usernameController,
+                                      decoration: const InputDecoration(
+                                        border: OutlineInputBorder(),
+                                        labelText: 'Nutzernamen bearbeiten',
+                                        hintText: 'Geben Sie einen neuen Nutzernamen ein',
+                                        hintStyle: TextStyle(color: Colors.grey),
+                                      ),
+                                      validator: (value) {
+                                        if (value == null || value.isEmpty) {
+                                          return 'Bitte gib einen Nutzernamen ein';
+                                        }
+                                        return null;
+                                      },
+                                      onFieldSubmitted: (_) async {
+                                        if (_formKey.currentState!.validate()) {
+                                          if (_usernameController.text != user?.username) {
+                                            await ref.read(authProvider.notifier).setUsername(_usernameController.text);
+                                          }
+                                          if (_pictureEdited) {
+                                            await ref.read(authProvider.notifier).setProfilePicture(File(image!.path), image!.name);
+                                          }
+                                        }
+                                        Navigator.of(context).maybePop();
+                                      },
+                                    ),
+                                    SizedBox(height: 30),
+                                    auth.when(
+                                      data: (_) => Row(
+                                        children: [
+                                          FilledButton(
+                                            onPressed: () async {
+                                              if (_formKey.currentState!.validate()) {
+                                                if (_usernameController.text != user?.username) {
+                                                  await ref.read(authProvider.notifier).setUsername(_usernameController.text);
+                                                }
+                                                if (_pictureEdited) {
+                                                  await ref.read(authProvider.notifier).setProfilePicture(File(image!.path), image!.name);
+                                                }
+                                              }
+                                              Navigator.of(context).maybePop();
+                                            },
+                                            child: const Text('Änderungen speichern'),
+                                          ),
+                                          SizedBox(width: 15),
+                                          TextButton(
+                                            onPressed: () {
+                                              Navigator.of(context).maybePop();
+                                            },
+                                            child: const Text("Abbrechen"),
+                                          ),
+                                        ],
+                                      ),
+                                      loading: () => const CircularProgressIndicator(),
+                                      error: (err, stack) => Center(child: Text('Error: $err')),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ]
+                      )
                     ),
-                  ],
-                ),
-              ),
-            ),
+                    SizedBox(height: 60),
+                    const ResponsiveFooter(),
+                  ]
+                )
+              )
+            )
           ],
         ),
       );
@@ -237,56 +264,48 @@ class _EditUserState extends ConsumerState<EditUser> {
     return Scaffold(
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
-      backgroundColor: Colors.white,
-      body: Center(child: Column(
+      body: SingleChildScrollView(
+        child: Column(
           children: [
-            SizedBox(height: 20),
-            EditableAvatar(
-              size: 150,
-              avatar: _buildAvatar(_getUploadedAvatar() ?? user?.profilePicture, 150),
-              onEdit: () {
-                _pickImage();
-              },
-            ),
-            SizedBox(height: 20),
-            SizedBox(
-              width: 400,
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    TextFormField(
-                      controller: _usernameController,
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                        labelText: 'Nutzernamen bearbeiten',
-                        hintText: 'Geben sie einen neuen Nutzernamen ein',
-                        hintStyle: TextStyle(color: Colors.grey),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Bitte gib einen Nutzernamen ein';
-                        }
-                        return null;
-                      },
-                      onFieldSubmitted: (_) async {
-                        if (_formKey.currentState!.validate()) {
-                          if (_usernameController.text != user?.username) {
-                            await ref.read(authProvider.notifier).setUsername(_usernameController.text);
-                          }
-                          if (_pictureEdited) {
-                            await ref.read(authProvider.notifier).setProfilePicture(File(image!.path), image!.name);
-                          }
-                        }
-                        Navigator.of(context).maybePop();
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: isDesktop ? 100 : 20,
+                vertical: isDesktop ? 32 : 16,
+              ),
+              child: Column(
+                children: [
+                  SizedBox(height: 20),
+                  Center(
+                    child:  EditableAvatar(
+                      size: 150,
+                      avatar: _buildAvatar(_getUploadedAvatar() ?? user?.profilePicture, 150),
+                      onEdit: () {
+                        _pickImage();
                       },
                     ),
-                    SizedBox(height: 20),
-                    auth.when(
-                      data: (_) => Row(
+                  ),
+                  SizedBox(height: 20),
+                  SizedBox(
+                    width: 400,
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
                         children: [
-                          FilledButton(
-                            onPressed: () async {
+                          TextFormField(
+                            controller: _usernameController,
+                            decoration: const InputDecoration(
+                              border: OutlineInputBorder(),
+                              labelText: 'Nutzernamen bearbeiten',
+                              hintText: 'Geben sie einen neuen Nutzernamen ein',
+                              hintStyle: TextStyle(color: Colors.grey),
+                            ),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Bitte gib einen Nutzernamen ein';
+                              }
+                              return null;
+                            },
+                            onFieldSubmitted: (_) async {
                               if (_formKey.currentState!.validate()) {
                                 if (_usernameController.text != user?.username) {
                                   await ref.read(authProvider.notifier).setUsername(_usernameController.text);
@@ -297,28 +316,51 @@ class _EditUserState extends ConsumerState<EditUser> {
                               }
                               Navigator.of(context).maybePop();
                             },
-                            child: const Text('Änderungen speichern'),
                           ),
-                          SizedBox(width: 10),
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).maybePop();
-                            },
-                            child: const Text("Abbrechen"),
+                          SizedBox(height: 20),
+                          auth.when(
+                            data: (_) => Row(
+                              children: [
+                                FilledButton(
+                                  onPressed: () async {
+                                    if (_formKey.currentState!.validate()) {
+                                      if (_usernameController.text != user?.username) {
+                                        await ref.read(authProvider.notifier).setUsername(_usernameController.text);
+                                      }
+                                      if (_pictureEdited) {
+                                        await ref.read(authProvider.notifier).setProfilePicture(File(image!.path), image!.name);
+                                      }
+                                    }
+                                    Navigator.of(context).maybePop();
+                                  },
+                                  child: const Text('Änderungen speichern'),
+                                ),
+                                SizedBox(width: 10),
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.of(context).maybePop();
+                                  },
+                                  child: const Text("Abbrechen"),
+                                ),
+                              ],
+                            ),
+                            loading: () => const CircularProgressIndicator(),
+                            error: (err, stack) => Center(child: Text('Error: $err')),
                           ),
                         ],
                       ),
-                      loading: () => const CircularProgressIndicator(),
-                      error: (err, stack) => Center(child: Text('Error: $err')),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-    ),
+            const SizedBox(height: 200),
+            const ResponsiveFooter(),    
+          ]
+        )
+      )
     );
+    
   }
 
   Widget _buildAvatar(Widget? avatar, double size) {

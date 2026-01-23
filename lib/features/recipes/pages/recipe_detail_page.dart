@@ -19,11 +19,8 @@ import '../services/comment_service.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../shared/widgets/footer/responsive_footer.dart';
 
-
 class RecipeDetailPage extends ConsumerStatefulWidget {
   final String recipeId;
-
-
   const RecipeDetailPage({super.key, required this.recipeId});
 
   @override
@@ -31,25 +28,18 @@ class RecipeDetailPage extends ConsumerStatefulWidget {
 }
 
 class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
-  late Future<Recipe?> futureRecipe;
   List<Comment> allComments = [];
   int rootCommentsCount = 0;
-  Recipe? recipe;
 
   @override
   void initState() {
     super.initState();
-    futureRecipe = RecipeService().getRecipeById(widget.recipeId).then((r) {
-      recipe = r;
-      return r;
-    });
-
-    // Upload comments
     _loadComments();
   }
 
   Future<void> _loadComments() async {
     final comments = await CommentService().getRecipeComments(widget.recipeId);
+    if (!mounted) return;
     setState(() {
       allComments = comments;
       rootCommentsCount = allComments.where((c) => c.parentId == null).length;
@@ -58,158 +48,131 @@ class _RecipeDetailPageState extends ConsumerState<RecipeDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final recipeAsync = ref.watch(recipeProvider(widget.recipeId));
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    
     final nav = ResponsiveNav.build(
-      context,
-      ref,
-      isDarkTheme
-      ? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark.png"
-      : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
+      context, ref,
+      isDarkTheme 
+        ? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark.png"
+        : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
       null,
     );
 
+    return recipeAsync.when(
+      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (err, stack) => Scaffold(body: Center(child: Text('Fehler: $err'))),
+      data: (recipe) {
+        if (recipe == null) {
+          return const Scaffold(body: Center(child: Text('Rezept nicht gefunden')));
+        }
+
+        return Scaffold(
+          appBar: nav.isDesktop ? null : (nav.widget as PreferredSizeWidget),
+          drawer: nav.isDesktop ? null : const MobileDrawer(),
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                if (nav.isDesktop) nav.widget,
+                _buildMainContent(context, nav.isDesktop, recipe),
+                const SizedBox(height: 60),
+                const ResponsiveFooter(),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildMainContent(BuildContext context, bool isDesktop, Recipe recipe) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: isDesktop ? 100 : 20),
+      child: Column(
+        children: [
+          RecipeHeader(recipe: recipe, commentsCount: rootCommentsCount),
+          const SizedBox(height: 10),
+          RecipeImagesCarousel(images: recipe.imageUrls),
+          const SizedBox(height: 30),
+          isDesktop ? _buildDesktopLayout(recipe) : _buildMobileLayout(recipe),
+          const SizedBox(height: 30),
+          _buildCommentsSection(recipe),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopLayout(Recipe recipe) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 65,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RecipeMetaInfo(recipe: recipe),
+              const SizedBox(height: 30),
+              RecipeServingsIngredients(recipe: recipe),
+              const SizedBox(height: 30),
+              RecipeSteps(recipe: recipe),
+            ],
+          ),
+        ),
+        const SizedBox(width: 40),
+        Expanded(
+          flex: 35,
+          child: Column(
+            children: [
+              RecipeNutritionTable(recipe: recipe),
+              const SizedBox(height: 30),
+              const RecipeRecommended(),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMobileLayout(Recipe recipe) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        RecipeMetaInfo(recipe: recipe),
+        const SizedBox(height: 20),
+        RecipeServingsIngredients(recipe: recipe),
+        const SizedBox(height: 20),
+        RecipeSteps(recipe: recipe),
+        const SizedBox(height: 20),
+        RecipeNutritionTable(recipe: recipe),
+        const SizedBox(height: 20),
+        const RecipeRecommended(),
+      ],
+    );
+  }
+
+  Widget _buildCommentsSection(Recipe recipe) {
     final authAsync = ref.watch(authProvider);
-
-    if (recipe == null) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    Widget commentsWidget = authAsync.when(
-      data: (authState) {
-        final currentUser = AppUser(
+    return authAsync.when(
+      data: (authState) => RecipeComments(
+        recipeId: recipe.id,
+        currentUser: AppUser(
           id: authState.userId ?? '',
           name: authState.username ?? 'Guest',
           email: authState.email ?? '',
           avatarUrl: authState.pictureURL ?? '',
           role: authState.role,
-        );
-
-        return RecipeComments(
-          recipeId: recipe!.id,
-          currentUser: currentUser,
-          initialComments: allComments,
-          onCommentsUpdated: (updatedComments) {
-            setState(() {
-              allComments = updatedComments;
-              rootCommentsCount =
-                  allComments.where((c) => c.parentId == null).length;
-            });
-          },
-        );
-      },
-      loading: () => const CircularProgressIndicator(),
-      error: (err, stack) => Text('Error: $err'),
-    );
-
-
-    // DESKTOP
-    if (nav.isDesktop) {
-      return Scaffold(
-        body: SingleChildScrollView(
-          child: Column(
-            children: [
-              nav.widget,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 100),
-                child: RecipeHeader(
-                  recipe: recipe!,
-                  commentsCount: rootCommentsCount,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 10,
-                  horizontal: 100,
-                ),
-                child: Column(
-                  children: [
-                    RecipeImagesCarousel(images: recipe!.imageUrls),
-                    const SizedBox(height: 30),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          flex: 65,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              RecipeMetaInfo(recipe: recipe!),
-                              const SizedBox(height: 30),
-                              RecipeServingsIngredients(recipe: recipe!),
-                              const SizedBox(height: 30),
-                              RecipeSteps(recipe: recipe!),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 40),
-                        Expanded(
-                          flex: 35,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              RecipeNutritionTable(recipe: recipe!),
-                              const SizedBox(height: 30),
-                              RecipeRecommended(),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 30),
-                    commentsWidget,
-                  ],
-                ),
-              ),
-              const SizedBox(height: 60),
-              const ResponsiveFooter(),
-            ],
-          ),
         ),
-      );
-    }
-
-    // MOBILE
-    return Scaffold(
-      appBar: nav.widget as PreferredSizeWidget,
-      drawer: const MobileDrawer(),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: RecipeHeader(
-                  recipe: recipe!, commentsCount: rootCommentsCount),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: RecipeImagesCarousel(images: recipe!.imageUrls),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  RecipeMetaInfo(recipe: recipe!),
-                  const SizedBox(height: 20),
-                  RecipeServingsIngredients(recipe: recipe!),
-                  const SizedBox(height: 20),
-                  RecipeSteps(recipe: recipe!),
-                  const SizedBox(height: 20),
-                  RecipeNutritionTable(recipe: recipe!),
-                  const SizedBox(height: 20),
-                  RecipeRecommended(),
-                  const SizedBox(height: 20),
-                  commentsWidget,
-                ],
-              ),
-            ),
-            const SizedBox(height: 60),
-            const ResponsiveFooter(),
-          ],
-        ),
+        initialComments: allComments,
+        onCommentsUpdated: (updatedComments) {
+          setState(() {
+            allComments = updatedComments;
+            rootCommentsCount = allComments.where((c) => c.parentId == null).length;
+          });
+        },
       ),
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (err, stack) => Text('Comments Error: $err'),
     );
   }
 }

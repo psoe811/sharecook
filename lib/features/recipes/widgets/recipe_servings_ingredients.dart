@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
 import '../../../models/recipe.dart';
 import '../../shopping_list/providers/shopping_list_provider.dart';
-import '../../../providers/auth_provider.dart';
+import '../../../shared/auth_helper.dart';
 
 
 class RecipeServingsIngredients extends ConsumerStatefulWidget {
@@ -33,19 +33,6 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
   //Quantity recalculation
   double scaledAmount(double amount) {
     return amount * servings / widget.recipe.serves;
-  }
-
-  bool _ensureLoggedIn() {
-    final userId = ref.read(authProvider).value?.userId;
-
-    if (userId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bitte einloggen')),
-      );
-      return false;
-    }
-
-    return true;
   }
 
 
@@ -223,8 +210,8 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
               "Zur Einkaufsliste hinzufügen",
               style: TextStyle(fontSize: 16),
             ),
-            onPressed: () {
-              if (!_ensureLoggedIn()) return;
+            onPressed: ()async {
+              if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
               final notifier = ref.read(shoppingListProvider.notifier);
 
               for (int i = 0; i < checked.length; i++) {
@@ -239,9 +226,11 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
                 }
               }
 
+              if (!mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text("Zur Einkaufsliste hinzugefügt"),
+                  backgroundColor: AppPalette.success, 
                 ),
               );
             },

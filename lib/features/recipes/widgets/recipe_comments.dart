@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
 import '../../../models/comment.dart';
 import '../../../models/user.dart';
 import '../services/comment_service.dart';
 import '../../../shared/widgets/rating_stars.dart';
+import '../../../shared/auth_helper.dart';
 
-
-class RecipeComments extends StatefulWidget {
+class RecipeComments extends ConsumerStatefulWidget {
   final String recipeId;
   final AppUser currentUser;
   final List<Comment> initialComments;
@@ -22,10 +23,10 @@ class RecipeComments extends StatefulWidget {
   });
 
   @override
-  State<RecipeComments> createState() => _RecipeCommentsState();
+  ConsumerState<RecipeComments> createState() => _RecipeCommentsState();
 }
 
-class _RecipeCommentsState extends State<RecipeComments> {
+class _RecipeCommentsState extends ConsumerState<RecipeComments> {
   final CommentService commentService = CommentService();
   
   List<Comment> allComments = [];
@@ -156,9 +157,8 @@ class _RecipeCommentsState extends State<RecipeComments> {
     );
   }
 
-
-
   Future<void> toggleLike(Comment c) async {
+    if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
     final userId = widget.currentUser.id;
 
     final isLiked = c.likedBy.contains(userId);
@@ -215,6 +215,7 @@ class _RecipeCommentsState extends State<RecipeComments> {
   }
 
   Future<void> sendNewReview() async {
+    if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
     final text = textController.text.trim();
     
     if (newRating == 0 || text.isEmpty) {
@@ -332,16 +333,22 @@ class _RecipeCommentsState extends State<RecipeComments> {
 
         TextField(
           controller: textController,
-          maxLines: 4,
-          decoration: InputDecoration(
-            hintText: "Kommentar…",
-            filled: true,
-            fillColor: isDarkTheme? AppPalette.grey800 : AppPalette.grey50,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide.none,
+          readOnly: widget.currentUser.id.isEmpty, 
+            onTap: () async {
+              if (widget.currentUser.id.isEmpty) {
+                await AuthHelper.ensureLoggedIn(context, ref);
+              }
+            },
+            maxLines: 4,
+            decoration: InputDecoration(
+              hintText: "Kommentar…",
+              filled: true,
+              fillColor: isDarkTheme? AppPalette.grey800 : AppPalette.grey50,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide.none,
+              ),
             ),
-          ),
         ),
 
         const SizedBox(height: 16),
@@ -517,9 +524,20 @@ class _RecipeCommentsState extends State<RecipeComments> {
               const SizedBox(width: 20),
 
               if (!isReply) ...[
-                Text(repliesOf(c.id).length.toString()),
-                const SizedBox(width: 4),
-                const Icon(Icons.comment_outlined, size: 18),
+                // Оборачиваем в InkWell, чтобы сделать кликабельным
+                InkWell(
+                  onTap: () async {
+                    if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
+                    _openReplyDialog(c); // Если залогинен, открываем ответ
+                  },
+                  child: Row(
+                    children: [
+                      Text(repliesOf(c.id).length.toString()),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.comment_outlined, size: 18),
+                    ],
+                  ),
+                ),
                 const SizedBox(width: 20),
               ],
 
@@ -527,7 +545,12 @@ class _RecipeCommentsState extends State<RecipeComments> {
 
               if (!isReply)
                 TextButton(
-                  onPressed: () => _openReplyDialog(c),
+                  onPressed: () async {
+                    // Проверяем авторизацию перед открытием диалога ответа
+                    if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
+                    
+                    _openReplyDialog(c);
+                  },
                   child: const Text("Antworten"),
                 ),
             ],
