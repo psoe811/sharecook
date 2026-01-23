@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:sharecook/core/theme/app_palette.dart';
 import '../../widgets/app_navigation/profile_menu.dart';
 import 'nav_search_dialog.dart';
@@ -39,6 +40,8 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
           ),
 
           const Spacer(),
+
+          
 
           // search
           IconButton(

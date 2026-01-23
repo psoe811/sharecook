@@ -59,21 +59,90 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
     });
   }
 
-  bool _ensureLoggedIn() {
+  Future<bool> _ensureLoggedIn() async {
     final userId = ref.read(authProvider).value?.userId;
 
     if (userId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bitte einloggen')),
+      final String? action = await showDialog<String>(
+        context: context,
+        builder: (context) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          title: const Text('Anmeldung erforderlich'),
+          content: const Text(
+            'Melden Sie sich an oder erstellen Sie ein Konto, um diese Funktion zu nutzen.   ',
+          ),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,      
+                runSpacing: 8,   
+                children: [
+                  SizedBox(
+                    width: 140,
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context, 'cancel'),
+                      child: const Text(
+                        'Abbrechen',
+                        style: TextStyle(color: AppPalette.grey400),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 150,
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context, 'register'),
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: AppPalette.primary),
+                        foregroundColor: AppPalette.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                      ),
+                      child: const Text('Konto erstellen'),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 140,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(context, 'login'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppPalette.primary,
+                        foregroundColor: AppPalette.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                      ),
+                      child: const Text('Einloggen'),
+                    ),
+                  ),
+                  
+                  
+                ],
+              ),
+            ),
+          ],
+        ),
       );
+
+      if (!mounted) return false;
+
+      if (action == 'login') {
+        Navigator.pushNamed(context, '/login');
+      } else if (action == 'register') {
+        Navigator.pushNamed(context, '/register');
+      }
+
       return false;
     }
 
     return true;
   }
 
+
   Future<void> _toggleFavorite() async {
-    if (!_ensureLoggedIn()) return;
+    if (!(await _ensureLoggedIn())) return;
     
     final userId = ref.read(authProvider).value!.userId!;
 
@@ -152,7 +221,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                   IconButton(
                     icon: const Icon(Icons.calendar_month),
                     onPressed: () async {
-                      if (!_ensureLoggedIn()) return;
+                      if (!(await _ensureLoggedIn())) return;
                       
                       final selectedDate = await showDialog<DateTime>(
                         context: context,
@@ -219,7 +288,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                   radius: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
-                error: (_, _) => const CircleAvatar(
+                error: (err, stack) => const CircleAvatar(
                   radius: 20,
                   child: Icon(Icons.error),
                 ),
@@ -290,8 +359,9 @@ final authorAvatarProvider = FutureProvider.family<String?, String>((ref, author
   final res = await Supabase.instance.client
       .from('profiles')
       .select('avatar_url')
-      .eq('id', authorId);
+      .eq('id', authorId)
+      .maybeSingle(); 
 
-  if (res.isEmpty) return null;
-  return res.first['avatar_url'] as String?;
+  return res?['avatar_url'] as String?;
 });
+

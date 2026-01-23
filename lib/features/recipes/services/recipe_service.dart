@@ -1,6 +1,6 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../models/recipe.dart';
@@ -588,8 +588,11 @@ class RecipeService {
       return [];
     }
   }
-
-
 }
+
+final recipeProvider = FutureProvider.family<Recipe?, String>((ref, id) async {
+    return RecipeService().getRecipeById(id);
+  });
+
 
 

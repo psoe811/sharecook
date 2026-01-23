@@ -28,7 +28,7 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
    bool _didInitialLoad = false;
 
   // pagination state
-  final int pageSize = 9;
+  final int pageSize = 20;
   int offset = 0;
   bool loading = false;
   bool hasMore = true;
@@ -321,7 +321,7 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
     return Scaffold(
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
-       body: content is AuthRequired
+      body: content is AuthRequired
         ? Padding(
           padding: const EdgeInsets.symmetric(horizontal: 30), 
           child: AuthPageWrapper(child: content),
@@ -335,9 +335,9 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
                     vertical: isDesktop ? 32 : 16,
                   ),
                   child: content,
-                ),
-                const SizedBox(height: 60),
-                const ResponsiveFooter(),
+              ),
+              const SizedBox(height: 60),
+              const ResponsiveFooter(),
             ],
           ),
 

@@ -81,6 +81,7 @@ class DesktopNav extends StatelessWidget {
 
               final q = (query ?? '').trim();
               if (q.isEmpty) return;
+              
 
               Navigator.pushNamed(
                 context,
