@@ -524,11 +524,11 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
               const SizedBox(width: 20),
 
               if (!isReply) ...[
-                // Оборачиваем в InkWell, чтобы сделать кликабельным
+            
                 InkWell(
                   onTap: () async {
                     if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
-                    _openReplyDialog(c); // Если залогинен, открываем ответ
+                    _openReplyDialog(c); 
                   },
                   child: Row(
                     children: [
@@ -546,7 +546,6 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
               if (!isReply)
                 TextButton(
                   onPressed: () async {
-                    // Проверяем авторизацию перед открытием диалога ответа
                     if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
                     
                     _openReplyDialog(c);

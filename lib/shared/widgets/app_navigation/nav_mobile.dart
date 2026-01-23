@@ -57,6 +57,8 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
 
               final q = (query ?? '').trim();
               if (q.isEmpty) return;
+              
+              if (!context.mounted) return;
 
               Navigator.pushNamed(
                 context,

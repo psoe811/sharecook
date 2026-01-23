@@ -226,7 +226,7 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
                 }
               }
 
-              if (!mounted) return;
+              if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text("Zur Einkaufsliste hinzugefügt"),

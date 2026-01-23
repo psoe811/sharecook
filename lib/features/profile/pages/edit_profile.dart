@@ -209,6 +209,7 @@ class _EditUserState extends ConsumerState<EditUser> {
                                             await ref.read(authProvider.notifier).setProfilePicture(File(image!.path), image!.name);
                                           }
                                         }
+                                        if (!context.mounted) return;
                                         Navigator.of(context).maybePop();
                                       },
                                     ),
@@ -226,6 +227,7 @@ class _EditUserState extends ConsumerState<EditUser> {
                                                   await ref.read(authProvider.notifier).setProfilePicture(File(image!.path), image!.name);
                                                 }
                                               }
+                                              if (!context.mounted) return;
                                               Navigator.of(context).maybePop();
                                             },
                                             child: const Text('Änderungen speichern'),
@@ -314,6 +316,7 @@ class _EditUserState extends ConsumerState<EditUser> {
                                   await ref.read(authProvider.notifier).setProfilePicture(File(image!.path), image!.name);
                                 }
                               }
+                              if (!context.mounted) return;
                               Navigator.of(context).maybePop();
                             },
                           ),
@@ -331,6 +334,7 @@ class _EditUserState extends ConsumerState<EditUser> {
                                         await ref.read(authProvider.notifier).setProfilePicture(File(image!.path), image!.name);
                                       }
                                     }
+                                    if (!context.mounted) return;
                                     Navigator.of(context).maybePop();
                                   },
                                   child: const Text('Änderungen speichern'),
