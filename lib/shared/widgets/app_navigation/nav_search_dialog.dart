@@ -175,13 +175,13 @@ Future<String?> openNavSearchDialog(
                           // Live suggestion area
                           ValueListenableBuilder<bool>(
                             valueListenable: isLoading,
-                            builder: (_, loading, __) {
+                            builder: (_, loading, _) {
                               return ValueListenableBuilder<List<my.Category>>(
                                 valueListenable: categories,
-                                builder: (_, cats, __) {
+                                builder: (_, cats, _) {
                                   return ValueListenableBuilder<List<Recipe>>(
                                     valueListenable: recipes,
-                                    builder: (_, recs, __) {
+                                    builder: (_, recs, _) {
                                       final q = controller.text.trim();
                                       final hasAnything =
                                           q.isNotEmpty && (cats.isNotEmpty || recs.isNotEmpty);

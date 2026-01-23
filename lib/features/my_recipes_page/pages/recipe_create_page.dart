@@ -20,9 +20,7 @@ import '../widgets/author_comment_field.dart';
 import '../widgets/categories_selector.dart';
 import '../widgets/save_buttons_row.dart';
 import '../widgets/image_constans.dart';
-import 'package:sharecook/shared/constants.dart';
 import '../../../shared/widgets/footer/responsive_footer.dart';
-
 
 class RecipeFormPage extends ConsumerStatefulWidget {
   final String? recipeId; 
@@ -214,7 +212,7 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
     if (_isLoadingData) {
       return Scaffold(
         body: Center(
-          child: CircularProgressIndicator(color: primaryOrange),
+          child: CircularProgressIndicator(color: AppPalette.primary),
         ),
       );
     }
@@ -266,7 +264,7 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
           style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
-        Divider(color: Colors.grey.shade300),
+        Divider(color: AppPalette.grey300),
         const SizedBox(height: 24),
 
         Form(
@@ -486,11 +484,11 @@ class _LoadingDialog extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppPalette.white,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: AppPalette.black.withValues(alpha: 0.1),
               blurRadius: 10,
               spreadRadius: 1,
             ),
@@ -500,7 +498,7 @@ class _LoadingDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const CircularProgressIndicator(
-              color: primaryOrange,
+              color: AppPalette.primary,
               strokeWidth: 3,
             ),
             const SizedBox(height: 16),
@@ -508,7 +506,7 @@ class _LoadingDialog extends StatelessWidget {
               message,
               style: TextStyle(
                 fontSize: 16,
-                color: Colors.grey[700],
+                color: AppPalette.grey700,
                 fontWeight: FontWeight.w500,
               ),
             ),

@@ -27,7 +27,7 @@ class RecipeSteps extends StatelessWidget {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: recipe.steps.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 18),
+          separatorBuilder: (_, _) => const SizedBox(height: 18),
           itemBuilder: (context, index) {
             final stepNumber = index + 1;
             final stepText = recipe.steps[index];

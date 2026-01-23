@@ -165,6 +165,7 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
       setState(() => isFavorite = !isFavorite);
     } catch (e) {
       debugPrint('Favorite error: $e');
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Fehler beim Speichern')),
       );
@@ -222,11 +223,12 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                     icon: const Icon(Icons.calendar_month),
                     onPressed: () async {
                       if (!(await _ensureLoggedIn())) return;
-                      
+                      if (!context.mounted) return;
                       final selectedDate = await showDialog<DateTime>(
                         context: context,
                         builder: (_) => const AddToMealPlannerDialog(),
                       );
+                      if (!context.mounted) return;
 
                       if (selectedDate == null) return;
                       final messenger = ScaffoldMessenger.of(context);

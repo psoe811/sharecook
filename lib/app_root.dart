@@ -157,7 +157,9 @@ class AppRoot extends ConsumerWidget {
           },
           onGenerateRoute: (settings) {
             if (settings.name == '/category-recipes') {
-              final category = settings.arguments as my.Category;
+              final category = settings.arguments as my.Category?;
+
+              if (category == null) return null;
 
               return MaterialPageRoute(
                 builder: (_) => CategoryRecipesPage(category: category),
@@ -165,8 +167,10 @@ class AppRoot extends ConsumerWidget {
             }
 
             if (settings.name == '/recipe-detail') {
-              final recipeId = settings.arguments as String;
+              final recipeId = settings.arguments as String?;
 
+              if (recipeId == null) return null;
+              
               return MaterialPageRoute(
                 builder: (_) => RecipeDetailPage(recipeId: recipeId),
               );

@@ -135,7 +135,7 @@ class _RecipeImagesCarouselState extends State<RecipeImagesCarousel> {
 
   Widget _arrowButton({required IconData icon, required VoidCallback onTap}) {
     return Material(
-      color: Colors.black.withOpacity(0.4),
+      color: Colors.black.withValues(alpha: 0.4),
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),

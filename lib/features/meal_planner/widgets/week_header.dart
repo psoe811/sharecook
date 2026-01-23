@@ -57,10 +57,10 @@ switch (deviceType) {
                   onPressed: () {
                     ref.read(mealPlannerProvider.notifier).goToCurrentWeek();
                   },
-                  child: const Text('Heute'),
-                  style: TextButton.styleFrom(
+                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                   ),
+                  child: const Text('Heute'),
                 ),
               ],
             ),
