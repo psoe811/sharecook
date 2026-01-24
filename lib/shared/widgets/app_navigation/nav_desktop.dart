@@ -3,8 +3,21 @@ import 'package:sharecook/core/theme/app_palette.dart';
 import '../../widgets/app_navigation/profile_menu.dart';
 import 'nav_search_dialog.dart';
 
+/// Desktop navigation bar.
+///
+/// Displays the main navigation for large screens, including:
+/// - Application logo with home navigation
+/// - Horizontal menu with primary routes
+/// - Search trigger opening a live search dialog
+/// - User profile menu
+///
+/// The layout is optimized for wide screens and supports horizontal
+/// scrolling of menu items to prevent overflow on smaller desktop widths.
 class DesktopNav extends StatelessWidget {
+  /// Optional logo image URL.
   final String? logoUrl;
+
+  /// Optional user avatar URL (currently handled by [ProfileMenu]).
   final String? avatarUrl;
 
   const DesktopNav({
@@ -18,18 +31,28 @@ class DesktopNav extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 5),
       decoration: BoxDecoration(
-        color: Theme.of(context).brightness == Brightness.light ? AppPalette.white : AppPalette.grey850,
+        color: Theme.of(context).brightness == Brightness.light
+            ? AppPalette.white
+            : AppPalette.grey850,
         border: Border(
-          bottom: BorderSide(color:Theme.of(context).brightness == Brightness.light ? AppPalette.grey300 : AppPalette.grey700,),
+          bottom: BorderSide(
+            color: Theme.of(context).brightness == Brightness.light
+                ? AppPalette.grey300
+                : AppPalette.grey700,
+          ),
         ),
       ),
       child: Row(
         children: [
-          // LOGO
+          // Application logo (navigates to home)
           GestureDetector(
             onTap: () {
               if (ModalRoute.of(context)?.settings.name != '/') {
-                Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  '/',
+                  (route) => false,
+                );
               }
             },
             child: logoUrl != null
@@ -49,7 +72,7 @@ class DesktopNav extends StatelessWidget {
 
           const SizedBox(width: 40),
 
-          // ✅ main menu (verhindert Overflow bei kleineren Breiten)
+          // Main navigation menu (scrollable to avoid overflow)
           Expanded(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -69,7 +92,7 @@ class DesktopNav extends StatelessWidget {
             ),
           ),
 
-          // search icon
+          // Search icon (opens navigation search dialog)
           IconButton(
             icon: const Icon(Icons.search, size: 28),
             onPressed: () {
@@ -82,7 +105,6 @@ class DesktopNav extends StatelessWidget {
 
                 final q = (query ?? '').trim();
                 if (q.isEmpty) return;
-                
                 if (!context.mounted) return;
 
                 Navigator.pushNamed(
@@ -90,13 +112,13 @@ class DesktopNav extends StatelessWidget {
                   '/recipes/search',
                   arguments: q,
                 );
-              }();  
+              }();
             },
           ),
 
           const SizedBox(width: 16),
 
-          // user avatar
+          // User profile menu (avatar & actions)
           const ProfileMenu(),
         ],
       ),
@@ -104,6 +126,9 @@ class DesktopNav extends StatelessWidget {
   }
 }
 
+/// Single navigation menu item used inside [DesktopNav].
+///
+/// Highlights the active route and navigates using named routes.
 class _MenuItem extends StatelessWidget {
   final String text;
   final String route;
@@ -112,7 +137,11 @@ class _MenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final bool isDarkTheme =
+        Theme.of(context).brightness == Brightness.dark;
+
+    final isActive = ModalRoute.of(context)?.settings.name == route;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: TextButton(
@@ -123,14 +152,12 @@ class _MenuItem extends StatelessWidget {
           text,
           style: TextStyle(
             fontSize: 16,
-            color: ModalRoute.of(context)?.settings.name == route
+            color: isActive
                 ? AppPalette.primary
-                : isDarkTheme 
-                    ? AppPalette.grey50  
-                    : AppPalette.grey950, 
-            fontWeight: ModalRoute.of(context)?.settings.name == route
-                ? FontWeight.w600
-                : FontWeight.normal,
+                : isDarkTheme
+                    ? AppPalette.grey50
+                    : AppPalette.grey950,
+            fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
           ),
         ),
       ),

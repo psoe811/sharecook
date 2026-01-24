@@ -7,6 +7,17 @@ import '../shared/number_utils.dart';
 
 part 'shopping_list_item.g.dart';
 
+/// Represents a single item in the shopping list.
+///
+/// A shopping list item is usually generated from a recipe ingredient,
+/// but can also be added manually by the user.
+///
+/// It stores:
+/// - a display name (e.g. "Tomatoes")
+/// - an optional quantity and unit
+/// - a checked/completed state for UI interaction
+///
+/// This model is JSON-serializable and used for persistence in Supabase.
 @JsonSerializable()
 class ShoppingListItem {
   final String id;

@@ -1,5 +1,12 @@
 import 'package:flutter/material.dart';
 
+/// Lightweight mobile navigation bar (placeholder).
+///
+/// This widget provides a simple row-based navigation layout for mobile screens
+/// with a title/logo and common actions (search, profile, menu).
+///
+/// Note: The button callbacks are currently TODOs and serve as placeholders
+/// for future navigation logic (e.g., opening search, profile/login, or a drawer).
 class MobileNavigation extends StatelessWidget {
   const MobileNavigation({super.key});
 

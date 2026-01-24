@@ -25,14 +25,29 @@ import 'package:flutter/gestures.dart';
 import 'core/theme/fade_page_transition.dart';
 import 'core/theme/theme_provider.dart';
 
+/// Application root widget responsible for global app configuration.
+///
+/// [AppRoot] defines:
+/// - Application-wide themes (light/dark) and theme mode (via Riverpod)
+/// - Routing table and route generation for argument-based pages
+/// - Page transition behavior (custom fade transitions)
+/// - Global scroll/drag behavior for web/desktop (mouse + trackpad dragging)
+/// - Device width tracking using [deviceProvider] to enable responsive layouts
+///
+/// This widget is intentionally kept as the single place where global app
+/// configuration is defined.
 class AppRoot extends ConsumerWidget {
+  /// Creates the app root.
   const AppRoot({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
+
     return LayoutBuilder(
       builder: (context, constraints) {
+        // Updates the device type after the first frame based on available width.
+        // This supports responsive layouts across pages (desktop/tablet/mobile).
         WidgetsBinding.instance.addPostFrameCallback((_) {
           ref
               .read(deviceProvider.notifier)
@@ -44,7 +59,7 @@ class AppRoot extends ConsumerWidget {
           debugShowCheckedModeBanner: false,
           title: "ShareCook",
 
-          // WICHTIG: Damit Swipe/Drag auch mit Maus/Trackpad (Web/Desktop) geht
+          /// Enables swipe/drag scrolling with mouse and trackpad on web/desktop.
           scrollBehavior: const MaterialScrollBehavior().copyWith(
             dragDevices: {
               PointerDeviceKind.touch,
@@ -53,20 +68,20 @@ class AppRoot extends ConsumerWidget {
             },
           ),
 
+          /// Light theme configuration (Material 3).
           theme: ThemeData(
             useMaterial3: true,
             colorScheme: AppColorScheme.lightColorScheme,
             scaffoldBackgroundColor: AppPalette.white,
             checkboxTheme: CheckboxThemeData(
-            fillColor: WidgetStateProperty.all(AppPalette.white), 
-            checkColor: WidgetStateProperty.resolveWith((states) {
-              if (states.contains(WidgetState.selected)) {
-                return AppPalette.primary; 
-              }
-              return Colors.transparent;
-            }),
-            side: const BorderSide(width: 0),
-
+              fillColor: WidgetStateProperty.all(AppPalette.white),
+              checkColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return AppPalette.primary;
+                }
+                return Colors.transparent;
+              }),
+              side: const BorderSide(width: 0),
             ),
             inputDecorationTheme: InputDecorationTheme(
               fillColor: AppPalette.grey25,
@@ -97,6 +112,8 @@ class AppRoot extends ConsumerWidget {
               },
             ),
           ),
+
+          /// Dark theme configuration (Material 3).
           darkTheme: ThemeData(
             useMaterial3: true,
             colorScheme: AppColorScheme.darkColorScheme,
@@ -122,7 +139,7 @@ class AppRoot extends ConsumerWidget {
             ),
             elevatedButtonTheme: ElevatedButtonThemeData(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppPalette.grey700, 
+                backgroundColor: AppPalette.grey700,
                 foregroundColor: AppPalette.white,
               ),
             ),
@@ -135,7 +152,12 @@ class AppRoot extends ConsumerWidget {
               },
             ),
           ),
+
+          /// Default entry route. The [AuthGate] decides whether the user
+          /// should see authentication pages or the main application.
           initialRoute: '/',
+
+          /// Named routes for pages that do not require complex arguments.
           routes: {
             '/': (_) => const AuthGate(),
             '/login': (_) => const LoginPage(),
@@ -152,14 +174,17 @@ class AppRoot extends ConsumerWidget {
             '/recipes/search': (_) => const SearchResultsPage(),
             '/recipe-form': (context) {
               final args = ModalRoute.of(context)?.settings.arguments;
-              
               return RecipeFormPage(recipeId: args as String?);
             },
           },
+
+          /// Handles routes that require typed arguments.
+          ///
+          /// - `/category-recipes`: expects a [my.Category]
+          /// - `/recipe-detail`: expects a recipe id as [String]
           onGenerateRoute: (settings) {
             if (settings.name == '/category-recipes') {
               final category = settings.arguments as my.Category?;
-
               if (category == null) return null;
 
               return MaterialPageRoute(
@@ -169,9 +194,8 @@ class AppRoot extends ConsumerWidget {
 
             if (settings.name == '/recipe-detail') {
               final recipeId = settings.arguments as String?;
-
               if (recipeId == null) return null;
-              
+
               return MaterialPageRoute(
                 builder: (_) => RecipeDetailPage(recipeId: recipeId),
               );

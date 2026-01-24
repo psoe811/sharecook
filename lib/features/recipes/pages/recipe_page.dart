@@ -52,25 +52,7 @@ final recipesPageProvider = FutureProvider.autoDispose<List<Recipe>>((ref) async
   );
 });
 
-/// Determines whether there is a next page available for the current filters.
-///
-/// This is useful to disable/enable pagination controls without relying on
-/// client-side heuristics.
-final hasNextProvider = FutureProvider.autoDispose<bool>((ref) async {
-  final filters = ref.watch(recipeFilterProvider);
-  final service = ref.watch(_recipeServiceProvider);
 
-  final offset = (filters.page - 1) * filters.pageSize;
-
-  return service.hasNextRecipesFiltered(
-    categories: filters.categories,
-    timeBucket: filters.timeBucket,
-    difficulty: filters.difficulty,
-    sort: filters.sort,
-    limit: filters.pageSize,
-    offset: offset,
-  );
-});
 
 /// Returns the total number of recipes matching the current filters.
 ///
