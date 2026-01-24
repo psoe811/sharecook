@@ -17,7 +17,14 @@ import '../../../shared/paginated_sort_controller.dart';
 import '../../recipes/state/recipe_filter_state.dart';
 import '../../../shared/widgets/footer/responsive_footer.dart';
 
-
+/// Page for managing user's favorite recipes.
+///
+/// Allows authenticated users to:
+/// - View their saved recipes in a paginated grid
+/// - Sort recipes by various criteria (newest, popularity, etc.)
+/// - Select multiple recipes for batch operations
+/// - Remove individual or multiple recipes from favorites
+/// - Navigate to recipe details
 class FavoritesPage extends ConsumerStatefulWidget {
   const FavoritesPage({super.key});
 
@@ -68,6 +75,11 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     super.dispose();
   }
 
+  /// Toggles selection state for a single recipe.
+  ///
+  /// Adds or removes the recipe ID from [selectedIds] based on current state.
+  ///
+  /// [recipeId]: The ID of the recipe to toggle selection for.
   void _toggleSelection(String recipeId) {
     setState(() {
       if (selectedIds.contains(recipeId)) {
@@ -78,6 +90,10 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     });
   }
 
+  /// Toggles selection for all currently loaded recipes.
+  ///
+  /// If all recipes are selected, clears the selection.
+  /// Otherwise, selects all currently loaded recipes.
   void _toggleSelectAll() {
     setState(() {
       final allIds = controller.items.map((r) => r.id).toSet();
@@ -93,7 +109,12 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     });
   }
 
-
+  /// Shows confirmation dialog and removes a single recipe from favorites.
+  ///
+  /// Displays an alert dialog asking for confirmation, then removes the recipe
+  /// from the user's favorites. Updates the UI and shows a snackbar notification.
+  ///
+  /// [recipe]: The recipe to remove from favorites.
   Future<void> _confirmRemoveSingle(Recipe recipe) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -141,6 +162,11 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     }
   }
 
+  /// Shows confirmation dialog and removes all selected recipes from favorites.
+  ///
+  /// Displays an alert dialog for batch removal confirmation, then removes
+  /// all selected recipes from the user's favorites. Updates the UI and shows
+  /// a snackbar notification.
   Future<void> _confirmRemoveSelected() async {
     if (selectedIds.isEmpty) return;
 
@@ -198,13 +224,16 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Ausgewählte Rezepte entfernt')),
+      const SnackBar(content: Text('Ausgewählte Rezepte entfernt'),
+      backgroundColor: AppPalette.success,),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+   
+    // Build responsive navigation based on screen size
     final nav = ResponsiveNav.build(
       context,
       ref,
@@ -245,7 +274,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
       // authenticated 
       content = _buildFavoritesContent(nav.isDesktop);
     }
-
+    // Desktop
     if (nav.isDesktop) {
       return Scaffold(
         body: Column(
@@ -271,6 +300,10 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     );
   }
 
+  /// Builds the main content area for authenticated users.
+  ///
+  /// [isDesktop]: Whether to use desktop (true) or mobile (false) layout.
+  /// Returns: Widget containing header, actions, and recipe grid.
   Widget _buildFavoritesContent(bool isDesktop) {
     final padding = isDesktop 
       ? const EdgeInsets.symmetric(horizontal: 100, vertical: 30)
@@ -303,6 +336,10 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     );
   }
 
+  /// Builds the page header with title and sort controls.
+  ///
+  /// [isDesktop]: Adjusts sort dropdown styling for desktop/mobile.
+  /// Returns: Row containing favorites icon, title, and sort dropdown.
   Widget _buildHeader(bool isDesktop) {
     return Row(
       children: [
@@ -327,6 +364,15 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     );
   }
 
+  /// Builds the actions row below the header.
+  ///
+  /// Shows:
+  /// - Recipe count
+  /// - Selection mode toggle button
+  /// - Select all/none button
+  /// - Delete selected button (when in selection mode)
+  ///
+  /// Returns: Row with action buttons.
   Widget _buildActionsRow() {
     return Row(
       children: [
@@ -367,6 +413,13 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     );
   }
 
+  /// Builds the responsive grid of favorite recipes.
+  ///
+  /// Displays recipes in a grid with appropriate sizing for desktop/mobile.
+  /// Shows loading indicator or "load more" button as needed.
+  ///
+  /// [isDesktop]: Determines grid layout parameters.
+  /// Returns: Column containing recipe grid and pagination controls.
   Widget _buildGrid(bool isDesktop) {
     if (controller.items.isEmpty && !controller.loading) {
       return const Center(child: Text('Deine Merkliste ist leer'));

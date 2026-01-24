@@ -7,13 +7,54 @@ import '../services/comment_service.dart';
 import '../../../shared/widgets/rating_stars.dart';
 import '../../../shared/auth_helper.dart';
 
+/// A comprehensive comments and rating section for recipe pages.
+///
+/// This widget provides a complete commenting system including:
+/// - Display of existing comments with threaded replies
+/// - User ratings with star ratings
+/// - Like functionality for comments
+/// - Reply system for threaded discussions
+/// - Comment editing and deletion (for comment authors)
+/// - New comment/rating submission
+/// - Load more functionality for comments
+/// - Authentication-gated actions
+///
+/// The component is responsive and follows the application's theme.
+/// Comments are displayed in a hierarchical structure with root comments
+/// and nested replies, limited to 3 visible replies per root comment initially.
 class RecipeComments extends ConsumerStatefulWidget {
+  /// The unique identifier of the recipe these comments belong to.
+  ///
+  /// This ID is used to fetch and associate comments with the specific recipe.
   final String recipeId;
+
+  /// The currently authenticated user.
+  ///
+  /// Used to determine:
+  /// - Comment authorship
+  /// - Like status for comments
+  /// - Permission to edit/delete comments
+  /// - Authentication for new comments
   final AppUser currentUser;
+
+  /// Initial comments to display without needing to fetch.
+  ///
+  /// If provided, these comments will be used initially. If empty,
+  /// comments will be fetched from the comment service.
   final List<Comment> initialComments;
 
+  /// Optional callback triggered when comments are updated.
+  ///
+  /// This is called after operations that modify comments (add, edit, delete)
+  /// with the updated list of all comments for the recipe.
   final void Function(List<Comment>)? onCommentsUpdated;
 
+  /// Creates a [RecipeComments] widget.
+  ///
+  /// The [recipeId] and [currentUser] parameters are required.
+  /// The [initialComments] defaults to an empty list.
+  /// The [onCommentsUpdated] callback is optional.
+  /// The [key] parameter is forwarded to the superclass constructor.
   const RecipeComments({
     super.key,
     required this.recipeId,
@@ -26,23 +67,52 @@ class RecipeComments extends ConsumerStatefulWidget {
   ConsumerState<RecipeComments> createState() => _RecipeCommentsState();
 }
 
+/// The state class for [RecipeComments].
+///
+/// Manages the state of the comments section including:
+/// - Loading and displaying comments
+/// - Handling user interactions (likes, replies, edits, deletes)
+/// - Managing the comment submission form
+/// - Pagination of root comments
+/// - Authentication state for user actions
 class _RecipeCommentsState extends ConsumerState<RecipeComments> {
+  // Service for performing comment-related operations.
   final CommentService commentService = CommentService();
   
+  /// List of all comments for the recipe, including replies.
+  ///
+  /// This includes both root-level comments and nested replies.
+  /// The list is maintained locally and updated after operations.
   List<Comment> allComments = [];
+
+  /// Loading state indicator.
+  ///
+  /// When `true`, displays a loading indicator.
+  /// When `false`, displays the comment list.
   bool loading = true;
 
-  //  3 + load more
+  /// Number of root comments currently visible.
+  ///
+  /// Implements "load more" functionality by controlling
+  /// how many root comments are displayed. Initially set to 3.
   int visibleRootCount = 3;
 
+  /// Current rating value for new reviews being composed.
+  ///
+  /// Tracks the star rating (0-5) selected by the user
+  /// in the new comment form.
   double newRating = 0;
 
+  /// Controller for the new comment text input field.
+  ///
+  /// Manages the text input for new comments/reviews.
   final TextEditingController textController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
    
+    // Use initial comments if provided, otherwise load from service
     if (widget.initialComments.isNotEmpty) {
       allComments = widget.initialComments;
       loading = false;
@@ -51,6 +121,11 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
     }
   }
 
+  /// Loads comments from the comment service.
+  ///
+  /// Fetches all comments for the current recipe and updates the
+  /// [allComments] list. Shows error snackbar on failure.
+  /// Updates [loading] state appropriately.
   Future<void> loadComments() async {
     setState(() => loading = true);
 
@@ -70,12 +145,23 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
     }
   }
 
+  /// Returns a list of root-level comments (comments without a parent).
+  ///
+  /// Filters [allComments] to return only comments where [parentId] is null.
+  /// These are the top-level comments that start new threads.
   List<Comment> get rootComments =>
       allComments.where((c) => c.parentId == null).toList();
 
+  /// Returns replies for a specific parent comment.
+  ///
+  /// - [parentId]: The ID of the parent comment
+  ///
+  /// Returns a list of comments where [parentId] matches the given ID.
   List<Comment> repliesOf(String parentId) =>
       allComments.where((c) => c.parentId == parentId).toList();
 
+  /// Converts a DateTime to a human-readable relative time string.
+  /// Returns a localized relative time string.
   String timeAgo(DateTime dt) {
     final local = dt.toLocal();  
     final diff = DateTime.now().difference(local);
@@ -88,14 +174,32 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
     return "vor ${diff.inDays ~/ 7} Wochen";
   }
   
+  /// Checks if the current user has liked a specific comment.
+  ///
+  /// - [c]: The comment to check
+  ///
+  /// Returns `true` if the current user's ID is in the comment's [likedBy] list.
   bool isLikedByCurrentUser(Comment c) {
     return c.likedBy.contains(widget.currentUser.id);
   }
 
+  /// Checks if the current user is the author of a comment.
+  ///
+  /// Used to determine if edit/delete actions should be shown.
+  ///
+  /// - [c]: The comment to check
+  ///
+  /// Returns `true` if the current user's ID matches the comment's [authorId].
   bool isAuthor(Comment c) {
     return c.authorId == widget.currentUser.id;
   }
 
+  /// Opens a dialog for editing an existing comment.
+  ///
+  /// Shows a text field pre-filled with the current comment text.
+  /// On save, updates the comment via the comment service and reloads comments.
+  ///
+  /// - [c]: The comment to edit
   void _openEditDialog(Comment c) {
     final controller = TextEditingController(text: c.text);
 
@@ -129,6 +233,13 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
     );
   }
 
+  /// Opens a confirmation dialog for deleting a comment.
+  ///
+  /// Shows a confirmation dialog before deleting.
+  /// On confirmation, deletes the comment via the comment service,
+  /// updates the local comments list, and triggers the [onCommentsUpdated] callback.
+  ///
+  /// - [c]: The comment to delete
   void _confirmDelete(Comment c) {
     showDialog(
       context: context,
@@ -161,6 +272,12 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
     );
   }
 
+  /// Toggles the like status of a comment for the current user.
+  ///
+  /// Requires authentication. Updates the comment's like count and
+  /// the list of users who liked it. Shows error snackbar on failure.
+  ///
+  /// [c] The comment to like/unlike
   Future<void> toggleLike(Comment c) async {
     if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
     final userId = widget.currentUser.id;
@@ -193,7 +310,14 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
     }
   }
 
-
+  /// Sends a reply to a parent comment.
+  ///
+  /// Creates a new comment with the given text as a reply to the parent.
+  /// Requires authentication. Reloads all comments after successful submission.
+  /// Shows error snackbar on failure.
+  ///
+  /// - [parent]: The parent comment being replied to
+  /// - [text]: The reply text
   Future<void> sendReply(Comment parent, String text) async {
     try {
       final newComment = Comment.create(
@@ -218,6 +342,11 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
       } 
   }
 
+  /// Submits a new review (root-level comment with rating).
+  ///
+  /// Validates that both rating and text are provided.
+  /// Requires authentication. Creates a new comment, adds it to the service,
+  /// updates the local list, and shows success/error feedback.
   Future<void> sendNewReview() async {
     if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
     final text = textController.text.trim();
@@ -313,7 +442,7 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
 
         const SizedBox(height: 40),
 
-        //  Bewertung block
+        // New review/rating section
         const Text(
           "Hinterlass eine Bewertung",
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
@@ -325,6 +454,7 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
         ),
         const SizedBox(height: 16),
 
+        // Rating stars for new review
         AppRating(
           rating: newRating,
           size: 34,
@@ -335,6 +465,7 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
 
         const SizedBox(height: 20),
 
+        // Comment text input
         TextField(
           controller: textController,
           readOnly: widget.currentUser.id.isEmpty, 
@@ -357,6 +488,7 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
 
         const SizedBox(height: 16),
 
+        // Submit button
         SizedBox(
           width: 200,
           height: 45,
@@ -383,6 +515,15 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
     );
   }
 
+  /// Builds the list of comment widgets to display.
+  ///
+  /// Creates a hierarchical list of comments showing:
+  /// - Root comments up to [visibleRootCount]
+  /// - Up to 3 replies per root comment
+  /// - "Load more replies" button if there are more than 3 replies
+  /// - "Load more comments" button if there are more root comments
+  ///
+  /// Returns a list of [Widget] objects representing the comment hierarchy.
   List<Widget> _buildCommentList() {
     final list = <Widget>[];
 
@@ -427,6 +568,20 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
     return list;
   }
 
+   /// Builds a single comment widget.
+  ///
+  /// Creates a visual representation of a comment including:
+  /// - Author avatar and name
+  /// - Rating stars (if applicable)
+  /// - Relative timestamp
+  /// - Comment text
+  /// - Like and reply counts
+  /// - Action buttons (edit/delete for authors, reply for authenticated users)
+  ///
+  /// - [c]: The comment to display
+  /// - [isReply]: Whether this comment is a reply (affects indentation)
+  ///
+  /// Returns a [Widget] representing the comment.
   Widget _buildSingleComment(Comment c, {required bool isReply}) {
     final liked = isLikedByCurrentUser(c);
 
@@ -435,7 +590,7 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // row avatar + name + date
+          // Row with avatar, name, rating, timestamp, and actions
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -446,6 +601,7 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
 
               const SizedBox(width: 12),
 
+              // Author info and timestamp
               Expanded(
                 child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -460,6 +616,7 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
                         ),
                       ),
 
+                      // Rating stars for rated comments
                       if (c.rating != null) ...[
                         const SizedBox(width: 8),
                         AppRating(
@@ -474,6 +631,7 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
 
                   const SizedBox(height: 2),
 
+                  // Relative timestamp
                   Text(
                     timeAgo(c.createdAt),
                     style: TextStyle(
@@ -485,7 +643,7 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
                ),
               ),
 
-              //  edit/delete
+              //  edit/delete buttons for comment authors
               if (isAuthor(c)) ...[
                 IconButton(
                   icon:  Icon(Icons.edit, size: 18, color: AppPalette.grey400),
@@ -499,9 +657,9 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
             ],
           ),
 
-
           const SizedBox(height: 8),
 
+          // Comment text
           Text(
             c.text,
             style: const TextStyle(fontSize: 16),
@@ -509,6 +667,7 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
 
           const SizedBox(height: 8),
 
+          // Action bar (likes, replies, reply button)
           Row(
             children: [
               // Likes
@@ -531,8 +690,8 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
 
               const SizedBox(width: 20),
 
+              // Reply count (only for root comments)
               if (!isReply) ...[
-            
                 InkWell(
                   onTap: ()  {
                     () async {
@@ -553,6 +712,7 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
 
               const Spacer(),
 
+              // Reply button (only for root comments)
               if (!isReply)
                 TextButton(
                   onPressed: ()  {
@@ -571,6 +731,12 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
     );
   }
 
+  /// Opens a dialog for replying to a comment.
+  ///
+  /// Shows a text input dialog for composing a reply.
+  /// On submission, calls [sendReply] with the entered text.
+  ///
+  /// - [parent]: The parent comment being replied to
   void _openReplyDialog(Comment parent) {
     final controller = TextEditingController();
 

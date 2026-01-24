@@ -2,6 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
 
+/// Text field for entering recipe titles with character count and validation.
+///
+/// Provides a specialized text input for recipe names with:
+/// - Character count limiting (max 150 characters)
+/// - Real-time validation feedback
+/// - Visual indicators for approaching limits
+/// - Proper text formatting and capitalization
+/// - Theme-aware styling for light/dark modes
+///
+/// ## Features
+/// - Required field validation (minimum 3 characters)
+/// - Smart character counter with color coding
+/// - Automatic focus management with next field navigation
+/// - Input filtering to allow only valid characte
 class RecipeTitleField extends StatefulWidget {
   final TextEditingController controller;
   final FocusNode? focusNode;
@@ -21,6 +35,11 @@ class RecipeTitleField extends StatefulWidget {
 class _RecipeTitleFieldState extends State<RecipeTitleField> {
   static const int maxLength = 150;
 
+  /// Returns the appropriate color for the character counter
+  /// based on the current text length.
+  ///
+  /// [length] Current character count
+  /// Returns: Color for the counter display
   Color _getCounterColor(int length) {
     if (length == 0) return AppPalette.grey400;
     if (length >= maxLength) return  AppPalette.primaryLight;
@@ -43,7 +62,7 @@ class _RecipeTitleFieldState extends State<RecipeTitleField> {
         ),
         const SizedBox(height: 6),
 
-        /// INPUT
+        // Title input field
         TextFormField(
           controller: widget.controller,
           focusNode: widget.focusNode,
@@ -63,7 +82,7 @@ class _RecipeTitleFieldState extends State<RecipeTitleField> {
             hintStyle: const TextStyle(             
               fontWeight: FontWeight.w400,
             ),
-            counterText: "", // We hide the standard counter
+            counterText: "", // Hide the standard counter
             filled: true,
             fillColor: isDarkTheme? AppPalette.grey800 : AppPalette.lightSand,
           ),
@@ -87,7 +106,7 @@ class _RecipeTitleFieldState extends State<RecipeTitleField> {
           },
         ),
 
-      
+        // Character counter and limit warnings
         Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Row(
@@ -113,7 +132,7 @@ class _RecipeTitleFieldState extends State<RecipeTitleField> {
               else
                 const SizedBox.shrink(),
 
-              // Counter
+              // Character counter
               Text(
                 "$currentLength/$maxLength",
                 style: TextStyle(

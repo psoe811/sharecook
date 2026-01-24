@@ -4,11 +4,24 @@ import '../../../models/meal_planner_entry.dart';
 import '../../../shared/widgets/time_formatter.dart';
 import '../../../core/theme/app_gradients.dart';
 
+/// Compact card widget for displaying recipes in the desktop meal planner.
+///
+/// Shows a recipe entry with title, cooking time, and delete action.
+/// 
+/// In desktop layout, recipes are moved via drag & drop,
+/// so only delete button is provided. For mobile layout with move button,
+/// see the mobile meal planner implementation.
+///
+/// ## Desktop-specific features
+/// - Drag & drop support (handled by parent DayColumn)
+/// - Tappable to navigate to recipe details
+/// - Cooking time display with icon
+/// - Delete button for removing from planner
+/// - Gradient background using AppGradients
 class RecipeCard extends StatelessWidget {
   final MealPlannerEntry entry;
   final VoidCallback onTap;
   final VoidCallback onDelete;
-  
 
   const RecipeCard({
     super.key,
@@ -26,7 +39,6 @@ class RecipeCard extends StatelessWidget {
     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
     return Material(
-      //olor: Colors.white,
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
         onTap: onTap,
@@ -37,7 +49,7 @@ class RecipeCard extends StatelessWidget {
             border: Border.all(color: Colors.grey.shade300),
             borderRadius: BorderRadius.circular(8),
             gradient: AppGradients.cardPlaner(context),
-            // Impression effect
+            // Subtle shadow effect
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.05),
@@ -54,7 +66,7 @@ class RecipeCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Content
+              // Content area (title and cooking time)
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,7 +103,7 @@ class RecipeCard extends StatelessWidget {
                 ),
               ),
 
-              // Actions
+              // Delete action button
               IconButton(
                 icon: const Icon(Icons.close, size: 18),
                 color: Colors.grey,

@@ -1,7 +1,20 @@
 /// Represents recipe categories in the application.
 ///
-/// Each category has a display name for UI presentation and
-/// can be categorized into different types (diet, meal type, etc.)
+/// This enum defines all available recipe categories with associated metadata:
+/// - Display names for user interfaces
+/// - Detailed descriptions for category pages
+/// - Image URLs for icons and headers
+/// - Classification into logical groups (diet, meal type, etc.)
+///
+/// Categories are organized into logical groups for filtering and navigation:
+/// - Diet types (vegan, vegetarian, meat)
+/// - Meal types (breakfast, soups, salad, etc.)
+/// - Main dishes (pasta, pizza, burgers, etc.)
+/// - Desserts (cakes, pastries, desserts, etc.)
+/// - Extras (quick recipes, dips)
+///
+/// Each category includes German display names and descriptions for
+/// the primary target audience, along with image resources stored in Supabase.
 enum Category {
   seafood('Meeresfrüchte'),
   soups('Suppen'),
@@ -25,10 +38,23 @@ enum Category {
   dips('Dipsaucen'),
   vegetarian('Vegetarisch');
 
+  /// The display name of the category in German.
+  ///
+  /// Used in user interfaces for category selection, filtering, and display.
+  /// These names are user-friendly and descriptive for the German-speaking audience.
   final String displayName;
+
+  /// Creates a [Category] enum value with its display name.
   const Category(this.displayName);
 
-  // Get detailed description for each category
+  /// Returns a detailed description of the category in German.
+  ///
+  /// Provides rich, descriptive text suitable for category detail pages,
+  /// marketing content, and user education. Each description highlights
+  /// the characteristics, typical dishes, and appeal of the category.
+  ///
+  /// Returns a [String] containing the German description.
+  /// Returns a default description if no specific description is defined.
   String get description {
     const descriptions = {
       Category.seafood: 
@@ -98,23 +124,58 @@ enum Category {
     return descriptions[this] ?? 'Entdecken Sie unsere köstliche Auswahl an Rezepten dieser Kategorie.';
   }
 
-    /// Bild für runde Kategorie-Icons (Homepage / Categories)
+  /// Returns the URL for the category icon image (circular icons).
+  ///
+  /// Used on homepage category grids and category selection interfaces.
+  /// Images are stored in Supabase storage under the `categories` folder.
+  ///
+  /// Returns a [String] URL pointing to the category's icon image.
+  /// Format: `https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/categories/{category_name}.png`
   String get iconImageUrl {
   return 'https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/categories/$name.png';
 }
 
-  /// Header-Bild (du nutzt das schon in CategoryRecipesPage)
+  /// Returns the URL for the category header image.
+  ///
+  /// Used on category detail pages as large header/hero images.
+  /// Images are stored in Supabase storage under the `category-headers` folder.
+  ///
+  /// Returns a [String] URL pointing to the category's header image.
+  /// Format: `https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/category-headers/{category_name}.png`
   String get headerImageUrl {
     return 'https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/category-headers/$name.png';
   }
 
 
-  /// JSON serialization
+  /// Converts the category to a JSON-serializable string.
+  ///
+  /// Used for API communication, database storage, and serialization.
+  /// Returns the enum name as a string (e.g., "pasta", "vegan").
+  ///
+  /// Returns a [String] containing the enum name.
   String toJson() => name;
 
+  /// Creates a Category from a JSON-serialized string.
+  ///
+  /// Parses a string (typically from JSON) back into a Category enum.
+  /// Uses [fromName] internally for name matching.
+  ///
+  /// - [name]: The string representation of the category
+  ///
+  /// Returns the corresponding [Category] enum value.
+  /// Throws [ArgumentError] if the name doesn't match any category.
   static Category fromJson(String name) => fromName(name);
 
-  /// Search by Name or displayName
+  /// Finds a Category by name (case-insensitive) or display name.
+  ///
+  /// Searches through all categories for a match on either:
+  /// - The enum name (e.g., "pasta")
+  /// - The display name (e.g., "Pasta")
+  ///
+  /// - [name]: The name to search for (can be enum name or display name)
+  ///
+  /// Returns the corresponding [Category] enum value.
+  /// Throws [ArgumentError] if no matching category is found.
   static Category fromName(String name) {
     final lowerName = name.toLowerCase();
     return Category.values.firstWhere(
@@ -125,7 +186,9 @@ enum Category {
     );
   }
 
-    /// Getters by type
+  // =========================
+  // Diet type classification
+  // =========================
 
   // =========================
   // Ernährung
@@ -147,6 +210,11 @@ enum Category {
     smoothies,
     pancakes,
   };
+
+  /// Whether this category represents a meal type.
+  ///
+  /// Meal types define when a dish is typically consumed:
+  /// breakfast, soups, salads, smoothies, and pancakes.
   bool get isMealType => _mealTypes.contains(this);
 
   // =========================
@@ -161,6 +229,12 @@ enum Category {
     seafood,
     sandwiches,
   };
+
+  /// Whether this category represents a main dish.
+  ///
+  /// Main dishes are substantial meals that can serve as the
+  /// primary course: pasta, pizza, burgers, ramen, chicken,
+  /// seafood, and sandwiches.
   bool get isMainDish => _mainDishes.contains(this);
 
   // =========================
@@ -172,6 +246,11 @@ enum Category {
     desserts,
     waffles,
   };
+
+  /// Whether this category represents a dessert.
+  ///
+  /// Desserts are sweet dishes typically served at the end of a meal:
+  /// cakes, pastries, desserts, and waffles.
   bool get isDessert => _desserts.contains(this);
 
   // =========================
@@ -181,28 +260,51 @@ enum Category {
     quickRecipes,
     dips,
   };
+
+  /// Whether this category represents an extra/special category.
+  ///
+  /// Extras are special-purpose categories that don't fit neatly
+  /// into other classifications: quick recipes and dips.
   bool get isExtra => _extras.contains(this);
 
   // =========================
   // Listen für UI / Filter
   // =========================
+  /// Returns all categories classified as diet types.
+  ///
+  /// Useful for creating diet-specific filters or navigation sections.
   static List<Category> get dietCategories =>
       Category.values.where((c) => c.isDietType).toList();
 
+  /// Returns all categories classified as meal types.
+  ///
+  /// Useful for creating time-of-day filters or meal planning sections.
   static List<Category> get mealTypeCategories =>
       Category.values.where((c) => c.isMealType).toList();
 
+  /// Returns all categories classified as main dishes.
+  ///
+  /// Useful for creating main course filters or dinner planning sections.
   static List<Category> get mainDishCategories =>
       Category.values.where((c) => c.isMainDish).toList();
 
+  /// Returns all categories classified as desserts.
+  ///
+  /// Useful for creating dessert filters or sweet treat sections.
   static List<Category> get dessertCategories =>
       Category.values.where((c) => c.isDessert).toList();
 
+  /// Returns all categories classified as extras.
+  ///
+  /// Useful for creating special sections or miscellaneous filters.
   static List<Category> get extraCategories =>
       Category.values.where((c) => c.isExtra).toList();
 
   // =========================
   // ALLE Kategorien (für CategoriesPage)
   // =========================
+  /// Returns all categories in the enum.
+  ///
+  /// Useful for complete listings, such as on a categories overview page.
   static List<Category> get allCategories => Category.values;
 }

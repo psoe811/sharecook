@@ -14,11 +14,24 @@ import '../../../shared/widgets/time_formatter.dart';
 import '../../../core/theme/app_gradients.dart';
 import '../../../shared/widgets/footer/responsive_footer.dart';
 
+/// Mobile layout for the meal planner page.
+///
+/// Provides a vertical accordion-based interface for mobile users with:
+/// - Page title
+/// - Week navigation controls
+/// - Expandable day sections (accordions)
+/// - Recipe list within each day
+/// - Move and delete functionality for recipes
+/// - Add recipe button
+/// - Responsive footer
+///
+/// Optimized for touch interaction on smaller screens with expandable sections.
 class MealPlannerMobile extends ConsumerWidget {
   const MealPlannerMobile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Logic for fetching meal entries and generating current week days
     final entriesAsync = ref.watch(mealPlannerRecipesProvider);
     final week = ref.watch(mealPlannerProvider).week;
     final days = generateWeekDays(week.start);
@@ -80,6 +93,10 @@ class MealPlannerMobile extends ConsumerWidget {
   }
 }
 
+/// Expandable accordion section for a single day in the mobile meal planner.
+///
+/// Displays scheduled recipes for a specific [date] and allows users to 
+/// add, move, or delete entries.
 class DayAccordion extends ConsumerStatefulWidget {
   final DateTime date;
 
@@ -97,6 +114,7 @@ class _DayAccordionState extends ConsumerState<DayAccordion> {
     final entriesAsync = ref.watch(mealPlannerRecipesProvider);
     final entries = entriesAsync.value ?? [];
 
+    /// Checks if two DateTime objects represent the same calendar day.
     bool sameDay(DateTime a, DateTime b) =>
         a.year == b.year && a.month == b.month && a.day == b.day;
 
@@ -194,7 +212,7 @@ class _DayAccordionState extends ConsumerState<DayAccordion> {
                 ),
               ),
 
-            // Add button
+            // Add recipe button
             Padding(
               padding: const EdgeInsets.all(12),
               child: ElevatedButton(
@@ -214,6 +232,20 @@ class _DayAccordionState extends ConsumerState<DayAccordion> {
     );
   }
 
+  /// Builds a list item widget for a single recipe entry.
+  ///
+  /// Displays recipe title, cooking time, and action buttons (move/delete).
+  /// Uses gradient background and theme-aware styling.
+  /// 
+  /// Includes functionality to:
+  /// Navigate to details via [entry.recipeId].
+  /// Move the entry to a different date via [moveEntry].
+  /// Remove the entry via [deleteEntry].
+  /// 
+  /// [context] : Build context for navigation and theming
+  /// [ref] : WidgetRef for accessing providers
+  /// [entry] : The meal planner entry to display
+  /// Returns: A styled ListTile widget for the recipe
   Widget _buildRecipeItem(
     BuildContext context,
     WidgetRef ref,
@@ -271,6 +303,7 @@ class _DayAccordionState extends ConsumerState<DayAccordion> {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Move button
               IconButton(
                 icon: const Icon(Icons.edit_calendar,
                     color: AppPalette.grey870),
@@ -306,7 +339,7 @@ class _DayAccordionState extends ConsumerState<DayAccordion> {
                   }();
                 },
               ),
-              // DELETE
+              // Delete button
               IconButton(
                 icon:
                     const Icon(Icons.close, color: AppPalette.grey870),

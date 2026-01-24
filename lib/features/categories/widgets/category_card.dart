@@ -1,7 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
 
-
+/// A card widget for displaying recipe categories with circular images.
+///
+/// Used in the categories page and homepage to show recipe category (Breakfast,
+/// Lunch, Dinner, etc.) with a circular image and title. Automatically
+/// adjusts sizes for desktop and mobile layouts.
+///
+/// ## Features
+/// - Responsive sizing (different dimensions for desktop/mobile)
+/// - Circular image container with error handling
+/// - Optional tap callback for navigation
+///
+/// ## Usage Example
+/// ```dart
+/// RecipeCategoryCard(
+///   title: 'Breakfast',
+///   imageUrl: 'https://.../breakfast.png',
+///   isDesktop: true,
+///   onTap: () => navigateToCategory('breakfast'),
+/// )
+/// ```
 class RecipeCategoryCard extends StatelessWidget {
   final String title;
   final String imageUrl;
@@ -11,6 +30,15 @@ class RecipeCategoryCard extends StatelessWidget {
   final double? imageSize;
   final bool isDesktop;
 
+  /// Creates a recipe category card.
+  ///
+  /// [title] Category name to display (e.g., "Breakfast")
+  /// [imageUrl] URL of the category image (circular format)
+  /// [onTap] Optional callback when the card is tapped
+  /// [width] Custom card width (optional, auto-calculated if null)
+  /// [height] Custom card height (optional, auto-calculated if null)
+  /// [imageSize] Custom image size (optional, auto-calculated if null)
+  /// [isDesktop] Whether to use desktop (true) or mobile (false) sizing
   const RecipeCategoryCard({
     super.key,
     required this.title,
@@ -35,6 +63,7 @@ class RecipeCategoryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            // Circular category image
             ClipOval(
               child: Image.network(
                 imageUrl,
@@ -52,7 +81,7 @@ class RecipeCategoryCard extends StatelessWidget {
 
             const SizedBox(height: 8),
 
-            // text
+            // Category title
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(

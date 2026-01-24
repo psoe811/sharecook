@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
 
+/// Central color palette for the entire application.
+///
+/// Contains all color definitions organized by category:
+/// - Brand colors (primary orange palette)
+/// - Accent colors
+/// - System colors (success, error, warning, info)
+/// - Neutral grayscale palette
+/// - Special purpose colors
+/// - Component-specific colors
+/// - Utility methods for creating transparent variants
 class AppPalette {
-  // Branded colours
-  static const Color primary = Color(0xFFFF642F); // primaryOrange
+   // ===== BRAND COLORS =====
+  static const Color primary = Color(0xFFFF642F); 
   static const Color primaryLight = Color(0xFFFF8B63);
   static const Color primaryNeutral = Color(0xFFFFAA8D); 
   static const Color primaryDark = Color(0xFFCC4A1B); 
   
-  // Accent colors
+  // ===== ACCENT COLORS =====
   static const Color accentOrange = Color(0xFFE86A33);
   static const Color heroBlue = Color(0xFFE3F1FF);
   static const Color dialogBlue = Color(0xFF2D5D8C);
@@ -22,18 +32,18 @@ class AppPalette {
   static const Color white01 = Color(0xFFF8F3F3);
   static const Color greyLightFooter = Color(0xFFF6F6F6);
   
-  // --- System colors ---
+  // ===== SYSTEM COLORS =====
   static const Color success = Color(0xFF4CAF50); 
   static const Color error = Color(0xFFEB5757); 
   static const Color warning = Color(0xFFFF9800); 
   static const Color info = Color(0xFF2196F3); 
   
-  // --- Neutral palette (grayscale) ---
+  // ===== NEUTRAL PALETTE (GRAYSCALE) =====
   // Black and white
   static const Color black = Color(0xFF000000);
   static const Color white = Color(0xFFFFFFFF);
   
-  // Dark gray
+  // --- Dark grays (descending darkness) ---
   static const Color grey950 = Color(0xFF141414);
   static const Color grey900 = Color(0xFF1A1A1A); 
   static const Color grey870 = Color(0xFF232526); 
@@ -43,37 +53,37 @@ class AppPalette {
   static const Color grey700 = Color(0xFF4D4D4D);
   static const Color grey600 = Color(0xFF666666);
   
-  // Medium gray
+  // --- Medium grays ---
   static const Color grey500 = Color(0xFF808080);
   static const Color grey570 = Color(0xFF878787);
   static const Color grey400 = Color(0xFF999999);
   static const Color grey300 = Color(0xFFB3B3B3);
   
-  // Light gray
+  // --- Light grays ---
   static const Color grey200 = Color(0xFFCCCCCC);
   static const Color grey100 = Color(0xFFE6E6E6);
   static const Color grey50 = Color(0xFFF3F3F3);
   static const Color grey25 = Color(0xFFFAFAFA); 
   
-  // --- Special colors ---
+  // ===== SPECIAL COLORS =====
   static const Color lightYellow = Color(0xFFFAEE7F); 
   static const Color lightPeach = Color(0xFFFED6C0); 
   static const Color lightBlue = Color(0xFFEFF8FF); 
   static const Color lightGray = Color(0xFFF9F7F7); 
   static const Color lightGray2 = Color(0xFFE0E0E0);
 
-  // --- Other colors ---
+  // ===== OTHER COLORS =====
   static const Color blue200 = Color(0xFF3477DA);
   static const Color lightSand = Color(0xFFFFF9F2);
   
 
-  // --- Component colors (element-specific) ---
+  // ===== COMPONENT COLORS =====
   static const Color chipBackground = Color(0xFFE5E7EB); 
   static const Color chipText = Color(0xFF374151); 
   static const Color headerDark = Color(0xFF1F2937); 
   static const Color subHeader = Color(0xFF6B7280); 
   
-  // --- Placard versions (already with correct withValues) ---
+  // ===== TRANSPARENT VARIANTS =====
   static Color get blackOpacity5 => const Color(0xFF000000).withValues(alpha: 0.05);
   static Color get blackOpacity7 => const Color(0xFF000000).withValues(alpha: 0.07);
   static Color get blackOpacity50 => const Color(0xFF000000).withValues(alpha: 0.5); 
@@ -84,12 +94,17 @@ class AppPalette {
   // Gray with transparency 
   static Color get greyOpacity => const Color(0xFF6E6C6C);
   
-  // --- Utilitarian methods withValues ---
+  // ===== UTILITY METHODS =====
   
-  // Method for creating a primary color with transparency
+  /// Creates primary color with custom transparency.
+  ///
+  /// [alpha]: Opacity value from 0.0 (transparent) to 1.0 (opaque)
   static Color primaryWithAlpha(double alpha) => primary.withValues(alpha: alpha);
   
-  // Method for creating grayscale with transparency
+  /// Creates gray color with custom transparency.
+  ///
+  /// [shade]: Gray shade (25, 50, 100, 200, ..., 900)
+  /// [alpha]: Opacity value from 0.0 to 1.0
   static Color greyWithAlpha(int shade, double alpha) {
     final Color baseColor;
     switch (shade) {
@@ -109,13 +124,13 @@ class AppPalette {
     return baseColor.withValues(alpha: alpha);
   }
   
-  // Methods for popular combinations
+  // --- Common transparency variants ---
   static Color get primaryWithAlpha01 => primary.withValues(alpha: 0.1);
   static Color get primaryWithAlpha08 => primary.withValues(alpha: 0.08);
   static Color get primaryWithAlpha12 => primary.withValues(alpha: 0.12);
   static Color get primaryWithAlpha16 => primary.withValues(alpha: 0.16);
   
-  // For special colors with transparency
+  // --- Special colors with transparency ---
   static Color get lightYellowAlpha03 => lightYellow.withValues(alpha: 0.3);
   static Color get lightYellowAlpha02 => lightYellow.withValues(alpha: 0.2);
   static Color get lightPeachAlpha03 => lightPeach.withValues(alpha: 0.3);

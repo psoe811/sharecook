@@ -9,6 +9,16 @@ import '../../../core/device/device_provider.dart';
 import '../../../core/device/device_type.dart';
 import 'recipe_card.dart';
 
+/// A column representing a single day in the meal planner.
+///
+/// Displays meal planner entries for a specific date with support for:
+/// - Drag-and-drop between days (desktop: drag)
+/// - Visual highlighting for today and weekends
+/// - Entry deletion with confirmation dialog
+/// - Add recipe button navigation
+/// - Empty state when no recipes are planned
+///
+/// Used in the weekly meal planner view to show planned meals for each day.
 class DayColumn extends ConsumerWidget {
   final DateTime date;
   final List<MealPlannerEntry> entries;
@@ -28,11 +38,16 @@ class DayColumn extends ConsumerWidget {
     final deviceType = ref.watch(deviceProvider);
     final isDesktop = deviceType == DeviceType.desktop;
 
+    /// Checks if two DateTime objects represent the same calendar day.
     bool sameDay(DateTime a, DateTime b) =>
         a.year == b.year && a.month == b.month && a.day == b.day;
 
+    // Filter entries for this specific day
     final dayEntries = entries.where((e) => sameDay(e.date, date)).toList();
 
+    /// Creates a draggable widget with platform-appropriate behavior.
+    ///
+    /// Desktop: Standard drag with visual feedback
     Widget buildDraggable({
       required Widget child,
       required DragMealEntry data,
@@ -62,9 +77,11 @@ class DayColumn extends ConsumerWidget {
 
     return DragTarget<DragMealEntry>(
       onWillAcceptWithDetails: (details) {
+        // Prevent dropping an entry on the same day it came from
         return !sameDay(details.data.fromDate, date);
       },
       onAcceptWithDetails: (details) {
+        // Move the entry to this day
         onMove?.call(details.data.entryId, date);
       },
       builder: (context, candidateData, rejectedData) {
@@ -85,6 +102,7 @@ class DayColumn extends ConsumerWidget {
             AppPalette.primaryDark : AppPalette.primary
             : Theme.of(context).colorScheme.onSurface;
 
+        // Theme-aware colors
         final headerSubTextColor = isDarkTheme ? 
         AppPalette.grey800 :
         Theme.of(context).colorScheme.secondary;
@@ -105,7 +123,7 @@ class DayColumn extends ConsumerWidget {
           ),
           child: Column(
             children: [
-              // Header week day
+              // Header with day name and date
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -138,7 +156,7 @@ class DayColumn extends ConsumerWidget {
                 ),
               ),
 
-              // Content
+              // Content area with recipe entries
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
@@ -204,7 +222,7 @@ class DayColumn extends ConsumerWidget {
                 ),
               ),
 
-              // add button
+              // Add recipe button
               Padding(
                 padding: const EdgeInsets.all(12),
                 child: ElevatedButton(
@@ -220,7 +238,6 @@ class DayColumn extends ConsumerWidget {
                   ),
                 ),
               ),
-
             ],
           ),
         );

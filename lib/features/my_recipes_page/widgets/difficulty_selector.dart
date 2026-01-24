@@ -3,6 +3,18 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
 import '../../../shared/enums/challenge_level.dart';
 
+/// Interactive difficulty selector for recipe creation/editing.
+///
+/// Allows users to select the challenge level (easy, medium, hard)
+/// for a recipe. Features visual feedback with theme-aware styling,
+/// hover effects, and dynamic icon coloring.
+///
+/// ## Features
+/// - Three difficulty levels with descriptive labels
+/// - Visual feedback on selection and hover
+/// - Theme-aware colors (light/dark mode)
+/// - Animated transitions between states
+/// - Custom SVG/icons for each difficulty level
 class DifficultySelector extends StatefulWidget {
   final ChallengeLevel initial;
   final void Function(ChallengeLevel) onChanged;
@@ -27,6 +39,15 @@ class _DifficultySelectorState extends State<DifficultySelector> {
     _selected = widget.initial;
   }
 
+  /// Builds a selectable button for a specific difficulty level.
+  ///
+  /// Creates an interactive button with icon, label, and visual feedback
+  /// for selection and hover states. Uses theme-aware colors and animations.
+  ///
+  /// [level] The difficulty level this button represents
+  /// [label] Display text for the level (e.g., "Einfach")
+  /// [iconUrl] URL to the level's icon image
+  /// Returns: Animated container with interactive behavior
   Widget _button(ChallengeLevel level, String label, String iconUrl) {
     final bool active = _selected == level;
     final bool hovered = _hoveredLevel == level;
@@ -110,7 +131,11 @@ class _DifficultySelectorState extends State<DifficultySelector> {
     );
   }
 
-   Color _getHoverColor(bool isDarkTheme) {
+  /// Returns the appropriate hover background color based on theme.
+  ///
+  /// [isDarkTheme] Whether dark theme is currently active
+  /// Returns: Color for hover state background
+  Color _getHoverColor(bool isDarkTheme) {
     return isDarkTheme
         ? AppPalette.grey700 
         : AppPalette.grey25; 
@@ -141,6 +166,7 @@ class _DifficultySelectorState extends State<DifficultySelector> {
 
         const SizedBox(height: 12),
 
+        // Difficulty level buttons
         Row(
           children: [
             _button(

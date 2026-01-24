@@ -22,6 +22,15 @@ import '../widgets/save_buttons_row.dart';
 import '../widgets/image_constans.dart';
 import '../../../shared/widgets/footer/responsive_footer.dart';
 
+/// Page for creating or editing recipes.
+///
+/// Provides a comprehensive form for users to:
+/// - Create new recipes with all required information
+/// - Edit existing recipes (if [recipeId] is provided)
+/// - Upload images, manage ingredients and steps
+/// - Select categories and set cooking parameters
+///
+/// The form validates all inputs and provides real-time feedback.
 class RecipeFormPage extends ConsumerStatefulWidget {
   final String? recipeId; 
 
@@ -68,6 +77,10 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
     }
   }
 
+  /// Loads existing recipe data for editing.
+  ///
+  /// Fetches the recipe by ID and populates the form fields with
+  /// the existing data. Shows loading indicator during the process.
   Future<void> _loadRecipeData() async {
     if (widget.recipeId == null) return;
     
@@ -118,6 +131,11 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
     super.dispose();
   }
 
+  /// Validates and saves the recipe (create or update).
+  ///
+  /// Performs form validation, checks authentication, and either
+  /// creates a new recipe or updates an existing one based on mode.
+  /// Shows appropriate success/error messages.
   Future<void> _saveOrUpdateRecipe() async {
     _titleFocusNode.unfocus();
 
@@ -217,6 +235,8 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
       );
     }
     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    
+    // Build responsive navigation based on screen size   
     final nav = ResponsiveNav.build(
       context,
       ref,
@@ -228,7 +248,6 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
 
     final state = ref.watch(recipeCreateProvider);
     final notifier = ref.read(recipeCreateProvider.notifier);
-    //final auth = ref.watch(authProvider).value;
 
     // Listening to isLoading changes
     ref.listen<bool>(
@@ -402,6 +421,7 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
       ],
     );
 
+    // Desktop layout
     if (isDesktop) {
       return Scaffold(
         body: Column(
@@ -440,7 +460,7 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
       );
     }
 
-
+    // Mobile layout with drawer navigation
     return Scaffold(
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
@@ -472,7 +492,10 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
   }
 }
 
-// Updated Download Dialog Widget
+/// Loading dialog shown during recipe save/update operations.
+///
+/// Displays a circular progress indicator with a contextual message.
+/// Prevents user interaction while the operation is in progress.
 class _LoadingDialog extends StatelessWidget {
   final String message;
   

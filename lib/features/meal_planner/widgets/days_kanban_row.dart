@@ -6,6 +6,18 @@ import '../state/meal_planner_recipes_provider.dart';
 import '../week_days.dart';
 import 'day_column.dart';
 
+/// Horizontal kanban-style row displaying meal planner entries for a week.
+///
+/// Shows a scrollable row of [DayColumn] widgets, each representing one day
+/// of the current week. Automatically calculates the required height based
+/// on the maximum number of recipes planned for any single day.
+///
+/// Features:
+/// - Dynamic height adjustment based on content
+/// - Loading and error states for meal planner data
+/// - Integration with meal planner state providers
+/// - Support for deleting and moving entries between days
+/// - Horizontal scrolling for viewing all days of the week
 class DaysKanbanRow extends ConsumerWidget {
   const DaysKanbanRow({super.key});
 
@@ -27,9 +39,11 @@ class DaysKanbanRow extends ConsumerWidget {
       data: (entries) {
         int maxEntriesPerDay = 0;
 
+        /// Checks if two DateTime objects represent the same calendar day.
         bool sameDay(DateTime a, DateTime b) =>
             a.year == b.year && a.month == b.month && a.day == b.day;
 
+        // Calculate the maximum number of entries for any day in the week
         for (final day in days) {
           final count = entries.where((e) => sameDay(e.date, day)).length;
           if (count > maxEntriesPerDay) {
@@ -43,6 +57,7 @@ class DaysKanbanRow extends ConsumerWidget {
             ? minRows
             : maxEntriesPerDay;
 
+        // Calculate table height based on content
         const double headerHeight = 160;
         const double cardHeight = 90; 
         const double verticalPadding = 30;
@@ -64,11 +79,12 @@ class DaysKanbanRow extends ConsumerWidget {
                   date: days[index],
                   entries: entries,
                   onDelete: (entryId) {
-                    ref
-                        .read(mealPlannerRecipesProvider.notifier)
+                    // Delete an entry from the meal planner
+                    ref.read(mealPlannerRecipesProvider.notifier)
                         .deleteEntry(entryId);
                   },
                   onMove: (entryId, newDate) {
+                    // Move an entry to a different day
                     () async {
                       try {
                         await ref

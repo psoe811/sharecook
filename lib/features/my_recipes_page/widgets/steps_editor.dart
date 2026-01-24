@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
 
+/// Interactive editor for recipe preparation steps (Zubereitung).
+///
+/// Allows users to add, edit, delete, and reorder preparation steps
+/// for recipes. Features drag-and-drop reordering, validation,
+/// and theme-aware styling.
 class StepsEditor extends StatefulWidget {
   final List<String> initialSteps;
   final void Function(List<String>) onChanged;
@@ -42,6 +47,7 @@ class _StepsEditorState extends State<StepsEditor> {
     }
   }
 
+  /// Adds a new preparation step from the text input.
   void _addStep() {
     final text = controller.text.trim();
     if (text.isEmpty) return;
@@ -51,6 +57,9 @@ class _StepsEditorState extends State<StepsEditor> {
     widget.onChanged(_steps);
   }
 
+  /// Opens a dialog to edit an existing preparation step.
+  ///
+  /// [index] The index of the step to edit
   void _editStep(int index) {
     final ctrl = TextEditingController(text: _steps[index]);
 
@@ -84,11 +93,15 @@ class _StepsEditorState extends State<StepsEditor> {
     );
   }
 
+  /// Deletes a preparation step at the specified index.
+  ///
+  /// [index] The index of the step to delete
   void _deleteStep(int index) {
     setState(() => _steps.removeAt(index));
     widget.onChanged(_steps);
   }
 
+  /// Returns true if there's a validation error (field is required and empty).
   bool get _hasError => widget.validate && _steps.isEmpty;
 
   @override
@@ -97,7 +110,7 @@ class _StepsEditorState extends State<StepsEditor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        /// HEADER
+        // Header with icon
         Row(
           children: [
             SvgPicture.network(
@@ -117,6 +130,7 @@ class _StepsEditorState extends State<StepsEditor> {
 
         const SizedBox(height: 12),
 
+        // Error message display
         if (_hasError)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -129,7 +143,7 @@ class _StepsEditorState extends State<StepsEditor> {
             ),
           ),
 
-        /// LIST
+        // Steps list with reordering
         ReorderableListView(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -197,7 +211,7 @@ class _StepsEditorState extends State<StepsEditor> {
 
         const SizedBox(height: 20),
 
-        /// INPUT
+        // New step input
         Text(
           "Schritt ${_steps.length + 1}",
         ),
@@ -240,6 +254,10 @@ class _StepsEditorState extends State<StepsEditor> {
   }
 }
 
+/// FormField wrapper for [StepsEditor] that integrates with Flutter forms.
+///
+/// Provides form validation and state management for preparation steps
+/// within a Form widget.
 class StepsFormField extends FormField<List<String>> {
   StepsFormField({
     super.key,
