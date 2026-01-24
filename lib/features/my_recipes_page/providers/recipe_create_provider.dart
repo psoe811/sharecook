@@ -7,6 +7,10 @@ import '../../../shared/enums/category_type.dart' as my;
 import '../../recipes/services/recipe_service.dart';
 import 'package:image_picker/image_picker.dart';
 
+/// State class for recipe creation and editing.
+///
+/// Contains all form data and UI state for the recipe creation/editing process.
+/// Tracks both local and remote images, validation errors, and loading states.
 class RecipeCreateState {
   final bool isLoading;
   final String title;
@@ -53,6 +57,7 @@ class RecipeCreateState {
     this.categoriesError,
   });
 
+  /// Creates a copy of this state with the specified fields replaced.
   RecipeCreateState copyWith({
     Recipe? originalRecipe,
     bool? isLoading,
@@ -96,10 +101,19 @@ class RecipeCreateState {
   }
 }
 
+/// Notifier class for managing recipe creation and editing state.
+///
+/// Handles all business logic for recipe forms including:
+/// - Form state management
+/// - Image upload handling
+/// - Validation
+/// - Save/update operations
+/// - Integration with RecipeService
 class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
   @override
   RecipeCreateState build() => RecipeCreateState();
 
+  // ===== STATE MANAGEMENT =====
   void setLoading(bool loading) {
     state = state.copyWith(isLoading: loading);
   }
@@ -193,6 +207,9 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
   void setLocalImages(List<XFile> files) =>
       state = state.copyWith(localImages: files);
 
+  // ===== EDIT MODE SUPPORT =====
+
+  /// Returns true if ingredients have changed from original recipe.
   bool get ingredientsChanged {
     final original = state.originalRecipe;
     if (original == null) return true;
@@ -223,6 +240,7 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
     );
   }
 
+  /// Returns true if any form fields have changed from original recipe.
   bool get hasChanges {
     final original = state.originalRecipe;
     if (original == null) return true; // create mode
@@ -240,12 +258,18 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
         state.localImages.isNotEmpty;
   }
 
+  // ===== SAVE OPERATIONS =====
 
+  /// Creates a new recipe with the current form data.
+  ///
+  /// [authorId] ID of the authenticated user creating the recipe
+  /// [api] RecipeService instance for API operations
+  /// Returns: true if successful, false otherwise 
   Future<bool> saveRecipe(String authorId, RecipeService api) async {
     state = state.copyWith(isLoading: true, isSaving: true);
 
     try {
-      //  Loading local images
+      // Upload local images
       List<String> uploadedUrls = [];
       
       for (final file in state.localImages) {
@@ -283,7 +307,12 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
     }
   }
 
-  // Updates an existing recipe
+  /// Updates an existing recipe with the current form data.
+  ///
+  /// [existingRecipe] The original recipe to update
+  /// [authorId] ID of the authenticated user
+  /// [api] RecipeService instance for API operations
+  /// Returns: true if successful, false otherwise
   Future<bool> updateRecipe(
     Recipe existingRecipe,
     String authorId,
@@ -310,7 +339,7 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
         ...uploadedUrls,
       ];
 
-      // Using copyWith to create an updated recipe
+      // Create updated recipe
       final updatedRecipe = existingRecipe.copyWith(
         name: state.title,
         serves: state.serves,
@@ -339,7 +368,12 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
     }
   }
 
- ///Universal save method 
+  /// Universal save method that handles both create and update.
+  ///
+  /// [authorId] ID of the authenticated user
+  /// [api] RecipeService instance for API operations
+  /// [existingRecipe] If provided, updates the recipe; otherwise creates new
+  /// Returns: true if successful, false otherwise 
   Future<bool> saveOrUpdateRecipe({
     required String authorId,
     required RecipeService api,
@@ -352,7 +386,9 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
     }
   }
 
-  // Checks if there are unsaved changes
+  // ===== VALIDATION =====
+
+  /// Returns true if there are unsaved changes in the form.
   bool get hasUnsavedChanges {
     return state.title.isNotEmpty ||
         state.ingredients.isNotEmpty ||
@@ -361,7 +397,7 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
         state.authorComment?.isNotEmpty == true;
   }
 
-  // Resets state to recipe values (to undo changes)
+  // Resets state to recipe values (undo changes)
   void resetToRecipe(Recipe recipe) {
     loadRecipeForEditing(recipe);
   }
@@ -371,7 +407,10 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
     state = state.copyWith(localImages: []);
   }
 
-  // Deletes image by index
+  /// Deletes image by index.
+  ///
+  /// [index] Position of image to delete
+  /// [isLocalImage] true if deleting from localImages, false for imageUrls
   void removeImageAtIndex(int index, {bool isLocalImage = false}) {
     if (isLocalImage) {
       // Deleting a local file
@@ -384,6 +423,9 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
     }
   }
 
+  /// Validates all form fields and returns error map.
+  ///
+  /// Returns: Map of field names to error messages (empty if valid)
   Map<String, String?> validateState() {
     final errors = <String, String?>{};
     
@@ -414,7 +456,7 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
     return errors;
   }
 
-  /// Clears all validation errors
+  /// Clears all validation errors from state.
   void clearErrors() {
     state = state.copyWith(
       titleError: null,
@@ -425,6 +467,10 @@ class RecipeCreateNotifier extends Notifier<RecipeCreateState> {
   }
 }
 
+/// Riverpod provider for recipe creation state management.
+///
+/// Exposes [RecipeCreateNotifier] to the widget tree, providing
+/// access to recipe form state and operations.
 final recipeCreateProvider =
     NotifierProvider<RecipeCreateNotifier, RecipeCreateState>(
   () => RecipeCreateNotifier(),

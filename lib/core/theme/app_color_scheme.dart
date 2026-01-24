@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
 import 'app_palette.dart';
 
+/// Provides light and dark color schemes for the application.
+///
+/// Defines the complete color palette for both themes using colors
+/// from [AppPalette]. These schemes are used by Material 3 ThemeData
+/// to ensure consistent styling across the app.
 class AppColorScheme {
+  /// Light theme color scheme following Material Design 3 guidelines.
+  /// 
+  /// Uses bright surfaces with the primary brand color as the main accent.
+  /// Suitable for daytime use and well-lit environments.
   static ColorScheme get lightColorScheme => ColorScheme.light(
     primary: AppPalette.primary,
     onPrimary: AppPalette.white, 
@@ -22,6 +31,10 @@ class AppColorScheme {
     onPrimaryContainer: AppPalette.white, 
   );
   
+  /// Dark theme color scheme following Material Design 3 guidelines.
+  ///
+  /// Uses dark surfaces with appropriate contrast ratios for accessibility.
+  /// Suitable for nighttime use and low-light environments.
   static ColorScheme get darkColorScheme => ColorScheme.dark(
     primary: AppPalette.primary,
     onPrimary: AppPalette.white,

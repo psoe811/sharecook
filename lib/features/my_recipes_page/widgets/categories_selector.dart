@@ -1,10 +1,26 @@
 import 'package:flutter/material.dart';
 import '../../../shared/enums/category_type.dart';
 
+/// Interactive category selector widget for recipe forms.
+///
+/// Allows users to select one or more categories (e.g., Breakfast, Dinner, Desserts)
+/// for their recipes using choice chips. Supports validation and error display.
+///
+/// ## Features
+/// - Multi-select chip interface for category selection
+/// - Visual validation feedback
+/// - Error messaging for required fields
 class CategorySelector extends StatefulWidget {
+  /// The list of categories selected by default.
   final List<Category> initial;
+
+  /// Callback triggered whenever the selection changes.
   final void Function(List<Category>) onChanged;
+
+  /// Whether to show the error state (e.g., if the selection is mandatory).
   final bool validate; 
+
+  /// Custom text to display when [validate] is true and selection is empty.
   final String? errorText;
 
   const CategorySelector({
@@ -28,6 +44,12 @@ class _CategorySelectorState extends State<CategorySelector> {
     selected = List.from(widget.initial);
   }
 
+  /// Toggles the selection state of a category.
+  ///
+  /// If the category is already selected, removes it from the selection.
+  /// If not selected, adds it to the selection.
+  ///
+  /// [c] The category to toggle
   void toggle(Category c) {
     setState(() {
       if (selected.contains(c)) {
@@ -39,10 +61,12 @@ class _CategorySelectorState extends State<CategorySelector> {
     widget.onChanged(selected);
   }
 
+  /// Returns true if validation is active and no items are selected.
   bool get _hasError => widget.validate && selected.isEmpty;
 
   @override
   Widget build(BuildContext context) {
+    // UI rendering logic using ChoiceChips and Wrap
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -52,6 +76,7 @@ class _CategorySelectorState extends State<CategorySelector> {
         ),
         const SizedBox(height: 8),
 
+        // Error message display
         if (_hasError)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -64,6 +89,7 @@ class _CategorySelectorState extends State<CategorySelector> {
             ),
           ),
 
+        // Category chip container
         Container(
           constraints: const BoxConstraints(
             minWidth: double.infinity,
@@ -122,7 +148,10 @@ class _CategorySelectorState extends State<CategorySelector> {
   }
 }
 
-// FormField for Form
+/// FormField wrapper for [CategorySelector] that integrates with Flutter forms.
+///
+/// Provides form validation and state management for category selection
+/// within a Form widget.
 class CategoryFormField extends FormField<List<Category>> {
   CategoryFormField({
     super.key,

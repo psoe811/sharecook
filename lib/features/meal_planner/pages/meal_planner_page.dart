@@ -10,6 +10,15 @@ import '../../auth/widgets/auth_required.dart';
 import '../../auth/widgets/auth_page_wrapper.dart';
 import '../../../shared/widgets/footer/responsive_footer.dart';
 
+/// Meal planner page for organizing weekly recipes.
+///
+/// Displays the weekly meal planner interface where authenticated users can:
+/// - Plan meals for each day of the week
+/// - Add/remove recipes to daily slots
+/// - View planned meals in calendar format
+///
+/// The page automatically switches between desktop and mobile layouts
+/// and requires user authentication to access the planner functionality.
 class MealPlannerPage extends ConsumerWidget {
   const MealPlannerPage({super.key});
 
@@ -53,11 +62,20 @@ class MealPlannerPage extends ConsumerWidget {
     );
   }
 
+  /// Builds the appropriate scaffold layout for desktop or mobile.
+  ///
+  /// Creates the page structure with responsive navigation and proper
+  /// content wrapping. For desktop, adds footer and max-width constraints.
+  /// For mobile, uses standard scaffold with drawer navigation.
+  ///
+  /// [navResult]: Navigation configuration from ResponsiveNav
+  /// [content]: Main content widget (planner or auth required message)
+  /// Returns: Complete scaffold widget for the page
   Widget _buildScaffold({
     required ResponsiveNavResult navResult,
     required Widget content,
   }) {
-    // Desktop
+    // Desktop layout with navigation and footer
     if (navResult.isDesktop) {
       return Scaffold(
         body: Column(
@@ -90,7 +108,7 @@ class MealPlannerPage extends ConsumerWidget {
       );
     }
 
-    // Mobile
+    // Mobile layout with drawer navigation and footer
     return Scaffold(
       appBar: navResult.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),

@@ -7,6 +7,18 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../shared/enums/unit.dart';
 import '../../../models/ingredient.dart';
 
+/// Interactive ingredient management widget for recipe forms.
+///
+/// Allows users to add, edit, reorder, and delete recipe ingredients.
+/// Features real-time validation, ingredient reordering via drag-and-drop,
+/// and comprehensive input validation. Supports all standard measurement units.
+///
+/// ## Features
+/// - Add ingredients with amount, unit, and name
+/// - Edit existing ingredients inline
+/// - Drag-and-drop reordering
+/// - Input validation with user feedback
+/// - Theme-aware styling (light/dark modes)
 class IngredientGroup extends StatefulWidget {
   final void Function(List<Ingredient>) onChanged;
   final List<Ingredient>? initial;
@@ -43,6 +55,10 @@ class _IngredientGroupState extends State<IngredientGroup> {
     }
   }
 
+  /// Adds a new ingredient from the input fields.
+  ///
+  /// Validates input values and creates a new [Ingredient] with a unique ID.
+  /// Clears input fields after successful addition.
   void _addIngredient() {
     final amountText = amountController.text.trim();
     final name = nameController.text.trim();
@@ -70,7 +86,9 @@ class _IngredientGroupState extends State<IngredientGroup> {
     selectedUnit = null;
   }
 
-
+  /// Opens a dialog to edit an existing ingredient.
+  ///
+  /// [index]: The index of the ingredient to edit
   void _editIngredient(int index) {
     final ing = _list[index];
     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark; 
@@ -157,11 +175,18 @@ class _IngredientGroupState extends State<IngredientGroup> {
     );
   }
 
+  /// Deletes an ingredient at the specified index.
+  ///
+  /// [index] The index of the ingredient to delete
   void _deleteIngredient(int index) {
     setState(() => _list.removeAt(index));
     widget.onChanged(_list);
   }
 
+  /// Creates a standardized input decoration for text fields.
+  ///
+  /// [labelText] The label text for the input field
+  /// Returns: InputDecoration with theme-aware styling
   InputDecoration _inputDecoration(String labelText) {
     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark; 
     return InputDecoration(
@@ -185,7 +210,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 30),
-        /// HEADER
+        // Header with icon
         Row(
           children: [
             SvgPicture.network(
@@ -205,6 +230,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
 
         const SizedBox(height: 12),
 
+        // Error message display
         if (_hasError)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -217,7 +243,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
             ),
           ),
 
-        /// LIST
+        // Ingredient list with reordering
         if (_list.isNotEmpty)
           ReorderableListView(
             shrinkWrap: true,
@@ -274,10 +300,10 @@ class _IngredientGroupState extends State<IngredientGroup> {
 
         const SizedBox(height: 20),
 
-        /// INPUT FIELDS
+        // Input fields for new ingredients
         Row(
           children: [
-            /// Amount
+            // Amount input
             SizedBox(
               width: 90,
               child: TextField(
@@ -291,6 +317,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
             ),
             const SizedBox(width: 8),
 
+            // Unit dropdown
             SizedBox(
               width: 120,
               child: DropdownButtonFormField<Unit>(
@@ -321,7 +348,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
             
             const SizedBox(width: 8),
 
-            /// Name
+            // Name input
             Expanded(
               child: TextField(
                 controller: nameController,
@@ -337,7 +364,7 @@ class _IngredientGroupState extends State<IngredientGroup> {
             ),
             const SizedBox(width: 8),
 
-            /// ADD BUTTON
+            // Add button
             IconButton(
               icon: const Icon(Icons.add_circle, color: AppPalette.primary, size: 28),
               onPressed: _addIngredient,
@@ -351,6 +378,10 @@ class _IngredientGroupState extends State<IngredientGroup> {
   }
 }
 
+/// FormField wrapper for [IngredientGroup] that integrates with Flutter forms.
+///
+/// Provides form validation and state management for ingredient lists
+/// within a Form widget.
 class IngredientFormField extends FormField<List<Ingredient>> {
   IngredientFormField({
     super.key,
