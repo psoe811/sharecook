@@ -68,23 +68,25 @@ class DaysKanbanRow extends ConsumerWidget {
                         .read(mealPlannerRecipesProvider.notifier)
                         .deleteEntry(entryId);
                   },
-                  onMove: (entryId, newDate) async {
-                    try {
-                      await ref
-                          .read(mealPlannerRecipesProvider.notifier)
-                          .moveEntry(
-                            entryId: entryId,
-                            newDate: newDate,
+                  onMove: (entryId, newDate) {
+                    () async {
+                      try {
+                        await ref
+                            .read(mealPlannerRecipesProvider.notifier)
+                            .moveEntry(
+                              entryId: entryId,
+                              newDate: newDate,
+                            );
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Dieses Rezept gibt es bereits an diesem Tag'),
+                            ),
                           );
-                    } catch (e) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Dieses Rezept gibt es bereits an diesem Tag'),
-                          ),
-                        );
+                        }
                       }
-                    }
+                    }();
                   },
                 ),
               );

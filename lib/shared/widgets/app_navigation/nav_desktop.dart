@@ -72,23 +72,25 @@ class DesktopNav extends StatelessWidget {
           // search icon
           IconButton(
             icon: const Icon(Icons.search, size: 28),
-            onPressed: () async {
-              final query = await openNavSearchDialog(
-                context,
-                topOffset: 110,
-                width: 650,
-              );
+            onPressed: () {
+              () async {
+                final query = await openNavSearchDialog(
+                  context,
+                  topOffset: 110,
+                  width: 650,
+                );
 
-              final q = (query ?? '').trim();
-              if (q.isEmpty) return;
-              
-              if (!context.mounted) return;
+                final q = (query ?? '').trim();
+                if (q.isEmpty) return;
+                
+                if (!context.mounted) return;
 
-              Navigator.pushNamed(
-                context,
-                '/recipes/search',
-                arguments: q,
-              );
+                Navigator.pushNamed(
+                  context,
+                  '/recipes/search',
+                  arguments: q,
+                );
+              }();  
             },
           ),
 

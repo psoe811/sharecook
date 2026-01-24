@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/auth_provider.dart';
 import '../../core/theme/app_palette.dart';
 
+const _defaultRadius = BorderRadius.all(Radius.circular(16));
+
 class AuthHelper {
   static Future<bool> ensureLoggedIn(BuildContext context, WidgetRef ref) async {
     final authState = ref.read(authProvider).value;
@@ -12,7 +14,7 @@ class AuthHelper {
       final String? action = await showDialog<String>(
         context: context,
         builder: (context) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: _defaultRadius),
           title: const Text('Anmeldung erforderlich'),
           content: const Text(
             'Melden Sie sich an oder erstellen Sie ein Konto, um diese Funktion zu nutzen.',
@@ -44,7 +46,7 @@ class AuthHelper {
                       side: BorderSide(color: AppPalette.primary),
                       foregroundColor: AppPalette.primary,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: _defaultRadius,
                       ),
                     ),
                     child: const Text('Konto erstellen'),
@@ -58,7 +60,7 @@ class AuthHelper {
                       backgroundColor: AppPalette.primary,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: _defaultRadius,
                       ),
                     ),
                     child: const Text('Einloggen'),

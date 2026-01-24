@@ -274,67 +274,71 @@ class _DayAccordionState extends ConsumerState<DayAccordion> {
               IconButton(
                 icon: const Icon(Icons.edit_calendar,
                     color: AppPalette.grey870),
-                onPressed: () async {
-                  final selectedDate = await showDialog<DateTime>(
-                    context: context,
-                    builder: (_) => const AddToMealPlannerDialog(
-                      mode: MealPlannerDialogMode.move,
-                    ),
-                  );
+                onPressed: ()  {
+                  () async {
+                    final selectedDate = await showDialog<DateTime>(
+                      context: context,
+                      builder: (_) => const AddToMealPlannerDialog(
+                        mode: MealPlannerDialogMode.move,
+                      ),
+                    );
 
-                  if (selectedDate == null) return;
+                    if (selectedDate == null) return;
 
-                  try {
-                    await ref
-                        .read(mealPlannerRecipesProvider.notifier)
-                        .moveEntry(
-                          entryId: entry.id,
-                          newDate: selectedDate,
-                        );
-                  } catch (_) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Dieses Rezept gibt es bereits an diesem Tag',
+                    try {
+                      await ref
+                          .read(mealPlannerRecipesProvider.notifier)
+                          .moveEntry(
+                            entryId: entry.id,
+                            newDate: selectedDate,
+                          );
+                    } catch (_) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Dieses Rezept gibt es bereits an diesem Tag',
+                            ),
                           ),
-                        ),
-                      );
+                        );
+                      }
                     }
-                  }
+                  }();
                 },
               ),
               // DELETE
               IconButton(
                 icon:
                     const Icon(Icons.close, color: AppPalette.grey870),
-                onPressed: () async {
-                  final confirm = await showDialog<bool>(
-                    context: context,
-                    builder: (_) => AlertDialog(
-                      title: const Text('Rezept entfernen'),
-                      content: const Text(
-                          'Möchtest du dieses Rezept wirklich entfernen?'),
-                      actions: [
-                        TextButton(
-                          onPressed: () =>
-                              Navigator.pop(context, false),
-                          child: const Text('Abbrechen'),
-                        ),
-                        ElevatedButton(
-                          onPressed: () =>
-                              Navigator.pop(context, true),
-                          child: const Text('Entfernen'),
-                        ),
-                      ],
-                    ),
-                  );
+                onPressed: ()  {
+                  () async {
+                    final confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (_) => AlertDialog(
+                        title: const Text('Rezept entfernen'),
+                        content: const Text(
+                            'Möchtest du dieses Rezept wirklich entfernen?'),
+                        actions: [
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.pop(context, false),
+                            child: const Text('Abbrechen'),
+                          ),
+                          ElevatedButton(
+                            onPressed: () =>
+                                Navigator.pop(context, true),
+                            child: const Text('Entfernen'),
+                          ),
+                        ],
+                      ),
+                    );
 
-                  if (confirm == true) {
-                    ref
-                        .read(mealPlannerRecipesProvider.notifier)
-                        .deleteEntry(entry.id);
-                  }
+                    if (confirm == true) {
+                      ref
+                          .read(mealPlannerRecipesProvider.notifier)
+                          .deleteEntry(entry.id);
+                    }
+                  }(); 
                 },
               ),
             ],
