@@ -5,7 +5,16 @@ import '../../../shared/widgets/page_header.dart';
 import '../widgets/week_header.dart';
 import 'days_kanban_row.dart';
 
-
+/// Desktop layout for the meal planner page.
+///
+/// Provides the full meal planner interface for desktop users with:
+/// - Page header
+/// - Week navigation controls
+/// - Horizontal kanban view of the week (7 columns)
+/// - Drag-and-drop hint/instruction
+///
+/// The layout uses a column structure with responsive theming for
+/// both light and dark modes.
 class MealPlannerDesktop extends ConsumerWidget {
   const MealPlannerDesktop({super.key});
 
@@ -24,6 +33,14 @@ class MealPlannerDesktop extends ConsumerWidget {
       ],
     );
   }
+
+  /// Builds an informational hint about drag-and-drop functionality.
+  ///
+  /// Displays a subtle info box explaining that recipes can be moved
+  /// between days using drag-and-drop. Uses theme-aware colors.
+  ///
+  /// [isDarkTheme]: Whether dark theme is currently active
+  /// Returns: Container with drag-and-drop hint
   Widget _buildDragHint(bool isDarkTheme) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),

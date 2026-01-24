@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
 
+/// Row of action buttons for saving or canceling recipe form operations.
+///
+/// Provides standardized cancel and save buttons for recipe creation/editing forms.
 class SaveButtonsRow extends StatelessWidget {
   final VoidCallback onCancel;
   final VoidCallback onSave;
@@ -16,7 +19,7 @@ class SaveButtonsRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        // Abbrechen button
+        // Cancel button
         TextButton(
           onPressed: onCancel,
           style: TextButton.styleFrom(
@@ -31,7 +34,7 @@ class SaveButtonsRow extends StatelessWidget {
 
         const SizedBox(width: 16),
 
-        // Speichern button
+        // Save button
         ElevatedButton(
           onPressed: onSave,
           style: ElevatedButton.styleFrom(

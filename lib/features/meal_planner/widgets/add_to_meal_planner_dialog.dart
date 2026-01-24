@@ -7,6 +7,15 @@ import '../../../shared/date_formatters.dart';
 import '../../../core/device/device_provider.dart';
 import '../../../core/device/device_type.dart';
 
+/// Dialog for adding or moving recipes in the meal planner.
+///
+/// Allows users to select a specific date (within a weekly view) to either:
+/// - Add a new recipe to their meal planner
+/// - Move an existing recipe to a different date
+/// 
+/// Features include:
+/// - Weekly navigation (previous/next week)
+/// - Seven-day selector with ChoiceChips
 class AddToMealPlannerDialog extends ConsumerStatefulWidget {
   final MealPlannerDialogMode mode;
 
@@ -33,7 +42,7 @@ class _AddToMealPlannerDialogState
     _selectedDate = _week.start;
   }
 
-   //  Title text
+  /// Returns the dialog title based on the current mode.
   String get _title {
     switch (widget.mode) {
       case MealPlannerDialogMode.add:
@@ -43,7 +52,7 @@ class _AddToMealPlannerDialogState
     }
   }
 
-  // Confirmation button text
+  /// Returns the dialog title based on the current mode.
   String get _confirmButtonText {
     switch (widget.mode) {
       case MealPlannerDialogMode.add:
@@ -57,6 +66,7 @@ class _AddToMealPlannerDialogState
   Widget build(BuildContext context) {
     final deviceType = ref.watch(deviceProvider);
 
+    // Responsive dialog width based on device type
     final dialogWidth = switch (deviceType) {
       DeviceType.mobile =>
           MediaQuery.of(context).size.width * 0.9,
@@ -65,6 +75,7 @@ class _AddToMealPlannerDialogState
     };
     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
+     // Theme-aware colors
     final Color dialogBackground = isDarkTheme ?AppPalette.grey870 : AppPalette.grey25;
     final Color headerColor = Theme.of(context).colorScheme.onPrimary;
     final Color subHeaderColor = isDarkTheme ? AppPalette.grey200 : AppPalette.subHeader;
@@ -77,6 +88,7 @@ class _AddToMealPlannerDialogState
     final Color chipTextSelected = Theme.of(context).colorScheme.onPrimary;
     final Color chipTextUnselected = AppPalette.chipText;
 
+    // Generate list of days for the current week
     final days = List.generate(
       7,
       (i) => _week.start.add(Duration(days: i)),
@@ -97,7 +109,7 @@ class _AddToMealPlannerDialogState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // header
+              // Dialog title
               Text(
                 _title,
                 style: TextStyle(
@@ -108,7 +120,7 @@ class _AddToMealPlannerDialogState
 
               const SizedBox(height: 16),
 
-              // week switch
+              // Week navigation controls
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -142,7 +154,7 @@ class _AddToMealPlannerDialogState
 
               const SizedBox(height: 12),
 
-              // day selector
+              // Day selector chips
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -173,7 +185,7 @@ class _AddToMealPlannerDialogState
 
               const SizedBox(height: 24),
 
-              // actions
+              // Action buttons
               Row(
                 children: [
                   Expanded(

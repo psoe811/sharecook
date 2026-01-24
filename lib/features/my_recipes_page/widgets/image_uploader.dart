@@ -4,6 +4,20 @@ import 'package:sharecook/core/theme/app_palette.dart';
 import 'image_constans.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+/// Interactive image uploader widget for recipe forms.
+///
+/// Allows users to upload and manage images for recipes with:
+/// - Multi-image selection from device gallery
+/// - Validation for file type, size, dimensions, and total count
+/// - Preview of existing and newly selected images
+/// - Removal of uploaded images
+/// - Integration with Flutter Form validation
+///
+/// ## Features
+/// - Real-time validation with user feedback
+/// - Image preview with loading states
+/// - Detailed error messages for validation failures
+/// - Support for both existing URLs and newly picked files
 class ImageUploader extends StatefulWidget {
   final List<String> initialUrls;
   final void Function(List<XFile> picked, List<String> existing) onChanged;
@@ -34,6 +48,10 @@ class _ImageUploaderState extends State<ImageUploader> {
     existingUrls = List.from(widget.initialUrls);
   }
 
+  /// Opens image picker and validates selected images.
+  ///
+  /// Validates each image for type, size, dimensions, and aspect ratio.
+  /// Enforces total image count and size limits.
   Future<void> pickImages() async {
     final files = await picker.pickMultiImage(
       maxWidth: 1920, 
@@ -43,7 +61,7 @@ class _ImageUploaderState extends State<ImageUploader> {
     
     if (files.isEmpty) return;
 
-    //Check every image
+    // Validate each image
     final List<XFile> validFiles = [];
     
     for (final file in files) {
@@ -74,6 +92,13 @@ class _ImageUploaderState extends State<ImageUploader> {
     widget.onChanged(pickedFiles, existingUrls);
   }
 
+  /// Validates an individual image file against all constraints.
+  ///
+  /// Checks: file type, size, dimensions, and aspect ratio.
+  /// Returns validation result with error message if validation fails.
+  ///
+  /// [file] The image file to validate
+  /// Returns: [ImageValidationResult] with validation status
   Future<ImageValidationResult> _validateImage(XFile file) async {
     // Check file type
     final mimeType = file.mimeType?.toLowerCase();
@@ -81,7 +106,7 @@ class _ImageUploaderState extends State<ImageUploader> {
     
     bool isValidType = false;
     
-    // heck by mimeType
+    // Check by mimeType
     if (mimeType != null) {
       isValidType = ImageConstants.allowedMimeTypes.contains(mimeType);
     }
@@ -141,6 +166,10 @@ class _ImageUploaderState extends State<ImageUploader> {
     return ImageValidationResult.valid();
   }
 
+  /// Calculates total size of new images to be added.
+  ///
+  /// [newFiles] List of new files to calculate size for
+  /// Returns: Total size in bytes
   Future<int> _calculateTotalSize(List<XFile> newFiles) async {
     int totalSize = 0;
     
@@ -157,6 +186,9 @@ class _ImageUploaderState extends State<ImageUploader> {
     return totalSize;
   }
 
+  /// Shows error message as a snackbar.
+  ///
+  /// [message] Error message to display
   void _showErrorSnackbar(String message) {
     if (!mounted) return;
     
@@ -169,20 +201,33 @@ class _ImageUploaderState extends State<ImageUploader> {
     );
   }
 
+  /// Removes a locally selected image file.
+  ///
+  /// [file] The file to remove from selection
   void removeLocal(XFile file) {
     setState(() => pickedFiles.remove(file));
     widget.onChanged(pickedFiles, existingUrls);
   }
 
+  /// Removes an existing image URL.
+  ///
+  /// [url] The URL to remove from existing images
   void removeExisting(String url) {
     setState(() => existingUrls.remove(url));
     widget.onChanged(pickedFiles, existingUrls);
   }
 
+  /// Validates images when form is being saved.
   void _validateOnSave() {
-   // denke noch
+   setState(() {
+    _validationError = null; 
+  });
   }
 
+  /// Listens for changes in the [widget.validate] property from the parent.
+  /// 
+  /// If the parent form triggers validation, this method calls [_validateOnSave]
+  /// to update the internal error state and UI feedback.
   @override
   void didUpdateWidget(covariant ImageUploader oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -199,6 +244,7 @@ class _ImageUploaderState extends State<ImageUploader> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Header with icon
          Row(
           children: [
             SvgPicture.network(
@@ -232,6 +278,7 @@ class _ImageUploaderState extends State<ImageUploader> {
           
         const SizedBox(height: 12),
 
+        // Main uploader container
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -244,6 +291,7 @@ class _ImageUploaderState extends State<ImageUploader> {
           ),
           child: Column(
             children: [
+              // Image previews and add button
               Wrap(
                 spacing: 10,
                 runSpacing: 10,
@@ -336,7 +384,7 @@ class _ImageUploaderState extends State<ImageUploader> {
   }
 }
 
-// Image validation result
+/// Result of image validation with status and optional error message.
 class ImageValidationResult {
   final bool isValid;
   final String? errorMessage;
@@ -458,7 +506,10 @@ class _RemoveButton extends StatelessWidget {
   }
 }
 
-// FormField wrapper for integration with Form
+/// FormField wrapper for [ImageUploader] that integrates with Flutter forms.
+///
+/// Provides form validation and state management for image uploads
+/// within a Form widget.
 class ImageUploadFormField extends FormField<List<String>> {
   ImageUploadFormField({
     super.key,

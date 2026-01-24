@@ -13,6 +13,15 @@ import '../../../shared/paginated_sort_controller.dart';
 import '../../recipes/state/recipe_filter_state.dart';
 import '../../../shared/widgets/footer/responsive_footer.dart';
 
+/// Page displaying all recipes within a specific category.
+///
+/// Shows a paginated, sortable grid of recipes belonging to the selected
+/// category (e.g., Breakfast, Dinner, Desserts). Features include:
+/// - Header image for the category
+/// - Sortable recipe grid (Newest, Popular, Alphabetical, Fastest, Difficulty, Cooking Time, Rating)
+/// - Infinite scrolling pagination
+/// - Responsive layout (desktop: 4 columns, mobile: 2 columns)
+/// - Back navigation to categories list
 class CategoryRecipesPage extends ConsumerStatefulWidget {
   final my.Category category;
 
@@ -68,6 +77,7 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
   @override
   Widget build(BuildContext context) {
     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    // Build responsive navigation based on screen size
     final nav = ResponsiveNav.build(
       context,
       ref,
@@ -77,6 +87,7 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
       null,
     );
 
+    // Desktop layout with navigation
     if (nav.isDesktop) {
       return Scaffold(
         body: Column(
@@ -90,6 +101,7 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
       );
     }
 
+    // Mobile layout with drawer navigation
     return Scaffold(
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
@@ -97,6 +109,10 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
     );
   }
 
+   /// Builds the main content area with category header and recipe grid.
+  ///
+  /// [context] Build context for theming and navigation
+  /// [isDesktop] Whether to use desktop (true) or mobile (false) layout
   Widget _buildContent(BuildContext context, bool isDesktop) {
     if (controller.items.isEmpty && controller.loading){ 
       return const Center(child: CircularProgressIndicator());
@@ -152,7 +168,12 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
     );
   }
 
-  // Header image
+  /// Builds the header image for the category.
+  ///
+  /// Displays a category-specific banner image from Supabase storage.
+  /// Shows a fallback icon if the image fails to load.
+  ///
+  /// [isDesktop] Determines image height (larger on desktop)
   Widget _buildHeaderImage(bool isDesktop) {
     final double height = isDesktop ? 297 : 110;
     return SizedBox(
@@ -169,7 +190,16 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
     );
   }
 
-  // Header block
+  /// Builds the header section with category name and description.
+  ///
+  /// Includes:
+  /// - Back navigation button
+  /// - Category name and recipe count
+  /// - Category description
+  ///
+  /// [context] For theme access
+  /// [recipeCount] Number of recipes in this category
+  /// [isDesktop] Adjusts font sizes and spacing
   Widget _buildHeaderBlock(
     BuildContext context,
     int recipeCount,
@@ -250,7 +280,13 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
     );
   }
 
-  // Sorting row
+  /// Builds the sorting controls row.
+  ///
+  /// Contains the sort dropdown that allows users to sort recipes by
+  /// various criteria (newest, popularity, etc.). Preserves scroll position
+  /// when changing sort order.
+  ///
+  /// [isDesktop]: Adjusts margin spacin
   Widget _buildSortingRow(bool isDesktop) {
     return Container(
       margin: EdgeInsets.only(
@@ -288,7 +324,15 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
     );
   }
 
-  // Grid
+  /// Builds the responsive recipe grid.
+  ///
+  /// Displays recipes in a grid with appropriate column count:
+  /// - Desktop: 4 columns
+  /// - Mobile: 2 columns
+  ///
+  /// Includes a "load more" button if additional recipes are available.
+  ///
+  /// [isDesktop]: Determines grid layout parameters
   Widget _buildGrid(bool isDesktop) {
     return Column(
       children: [
@@ -332,6 +376,15 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
     );
   }
 
+  /// Generates the Supabase storage URL for a category's header image.
+  ///
+  /// Images are stored in the 'category-headers' folder with filenames
+  /// matching the category name.
+  ///
+  /// Example: 'breakfast' → 'https://.../category-headers/breakfast.png'
+  ///
+  /// [category]: The category to get the header image for
+  /// Returns: Complete URL to the category header image
   String _categoryHeaderImage(my.Category category) {
     return 'https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/category-headers/${category.name}.png';
   }

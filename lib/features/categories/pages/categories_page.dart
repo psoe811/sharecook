@@ -8,14 +8,29 @@ import '../../../shared/enums/category_type.dart';
 import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/footer/responsive_footer.dart';
 
+/// Border radius used for category card tap targets.
 const _defaultRadius = BorderRadius.all(Radius.circular(100));
 
+/// Displays all recipe categories in a responsive grid layout.
+///
+/// This page shows all available recipe categories (e.g., Breakfast, Lunch,
+/// Dinner, Desserts) in a grid format. Users can tap any category to navigate
+/// to its recipe list. The layout automatically adapts between desktop
+/// (4-column grid) and mobile (2-column grid) views.
+///
+/// ## Features
+/// - Responsive grid layout (4 columns on desktop, 2 on mobile)
+/// - Adaptive navigation (desktop navigation bar / mobile drawer)
+/// - Category images fetched from Supabase storage
+/// - Smooth hover effects with custom cursor
+/// - Consistent footer across all screen sizes
 class CategoriesPage extends ConsumerWidget {
   const CategoriesPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    // Build responsive navigation based on screen size
     final nav = ResponsiveNav.build(
       context,
       ref,
@@ -26,7 +41,8 @@ class CategoriesPage extends ConsumerWidget {
     );
 
     final categories = Category.allCategories;
-
+    
+    // Desktop layout
     if (nav.isDesktop) {
       return Scaffold(
         body: Column(
@@ -66,7 +82,7 @@ class CategoriesPage extends ConsumerWidget {
       );
     }
 
-    // Mobile
+    // Mobile layout
     return Scaffold(
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
@@ -98,7 +114,18 @@ class CategoriesPage extends ConsumerWidget {
     );
   }
 
-  // Grid
+  /// Builds a responsive grid of category cards.
+  ///
+  /// Creates a grid layout that adapts based on screen size:
+  /// - Desktop: 4 columns with larger spacing
+  /// - Mobile: 2 columns with compact spacing
+  ///
+  /// Each card is tappable and navigates to the corresponding
+  /// category recipes page.
+  ///
+  /// [context] Build context for navigation
+  /// [categories] List of categories to display
+  /// [isDesktop] Whether to use desktop or mobile layout
   Widget _buildGrid(
     BuildContext context,
     List<Category> categories, {
@@ -141,7 +168,15 @@ class CategoriesPage extends ConsumerWidget {
     );
   }
 
-  // Supabase image mapping
+  /// Generates the Supabase storage URL for a category's image.
+  ///
+  /// Constructs the URL path based on the category's name.
+  /// Images are stored in Supabase Storage under the 'categories' folder.
+  ///
+  /// Example: 'breakfast' returns URL for 'breakfast.png'
+  ///
+  /// [category] The category to get the image URL for
+  /// Returns: Complete Supabase storage URL for the category image
   String _categoryImageUrl(Category category) {
     return
         'https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/categories/${category.name}.png';

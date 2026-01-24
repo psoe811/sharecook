@@ -2,9 +2,31 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../models/recipe.dart';
 import '../../recipes/state/recipe_filter_state.dart';
 
+/// Service for managing user favorite recipes.
+///
+/// Handles all operations related to the favorites (Merkliste) functionality:
+/// - Retrieving paginated and sorted favorite recipes
+/// - Adding/removing recipes from favorites
+/// - Checking if a recipe is in user's favorites
+///
+/// All operations interact with the Supabase `favorites` table and use
+/// database functions for complex queries.
 class FavoritesService {
   final SupabaseClient _client = Supabase.instance.client;
 
+  /// Retrieves paginated and sorted favorite recipes for a user.
+  ///
+  /// Uses the Supabase RPC function `get_sorted_favorites` to fetch
+  /// recipes with various sorting options. The function returns recipes
+  /// along with their complete data.
+  ///
+  /// [userId]: ID of the authenticated user
+  /// [limit]: Maximum number of recipes to return per page
+  /// [offset]: Number of recipes to skip (for pagination)
+  /// [sort]: Sorting criteria for the recipes
+  ///
+  /// Returns: List of [Recipe] objects from user's favorites
+  /// Throws: Exception if the database query fails
   Future<List<Recipe>> getFavorites({
     required String userId,
     required int limit,
@@ -35,6 +57,13 @@ class FavoritesService {
     }
   }
 
+  /// Maps [RecipeSort] enum values to database sort parameter strings.
+  ///
+  /// Converts the frontend sorting enum to the corresponding database
+  /// sort parameter expected by the `get_sorted_favorites` RPC function.
+  ///
+  /// [sort]: Frontend sorting enum value
+  /// Returns: Database sort parameter string
   String _mapSortToParam(RecipeSort sort) {
     switch (sort) {
       case RecipeSort.newest:
@@ -64,7 +93,12 @@ class FavoritesService {
     }
   }
 
-  // Add recipe to Favorites
+  /// Adds a recipe to the user's favorites.
+  ///
+  /// Inserts a record into the `favorites` table linking the user and recipe.
+  ///
+  /// [userId]: ID of the authenticated user
+  /// [recipeId]: ID of the recipe to add to favorites
   Future<void> addToFavorites({
     required String userId,
     required String recipeId,
@@ -75,7 +109,12 @@ class FavoritesService {
     });
   }
 
-  // Remove recipe from Favorites
+  /// Removes a recipe from the user's favorites.
+  ///
+  /// Deletes the corresponding record from the `favorites` table.
+  ///
+  /// [userId]: ID of the authenticated user
+  /// [recipeId]: ID of the recipe to remove from favorites
   Future<void> removeFromFavorites(
     String userId,
     String recipeId,
@@ -87,7 +126,14 @@ class FavoritesService {
         .eq('recipe_id', recipeId);
   }
 
-  // Check if there is a recipe in Favorites
+  /// Checks if a recipe is in the user's favorites.
+  ///
+  /// Queries the `favorites` table to see if a user-recipe relationship exists.
+  ///
+  /// [userId]: ID of the authenticated user
+  /// [recipeId]: ID of the recipe to check
+  ///
+  /// Returns: `true` if the recipe is in user's favorites, `false` otherwise
   Future<bool> isFavorite({
     required String userId,
     required String recipeId,
