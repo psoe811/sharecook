@@ -8,20 +8,42 @@ import '../../../shared/widgets/recipe_card.dart';
 import '../../../core/device/device_provider.dart';
 import '../../../core/device/device_type.dart';
 
+/// Homepage section showcasing quick & easy recipes.
+///
+/// This section fetches a small list of recipes that can be prepared quickly
+/// and displays them in a responsive grid. The section header acts as a
+/// call-to-action and navigates to the full recipe list with the "quick"
+/// preset applied.
+///
+/// ## Features
+/// - Asynchronous loading of quick recipes
+/// - Responsive grid layout (desktop vs. mobile)
+/// - Hover feedback on the section title (desktop)
+/// - Navigation to `/recipes` with `preset: 'quick'`
 class QuickRecipesSection extends ConsumerStatefulWidget {
+  /// Creates the "Quick & Easy" homepage section.
   const QuickRecipesSection({super.key});
 
   @override
   ConsumerState<QuickRecipesSection> createState() => _QuickRecipesSectionState();
 }
 
+/// State for [QuickRecipesSection].
+///
+/// Caches the loading future to prevent unnecessary re-fetching on rebuilds and
+/// manages simple hover feedback for the section header.
 class _QuickRecipesSectionState extends ConsumerState<QuickRecipesSection> {
+  /// Tracks hover state for the section title (desktop only).
   bool _isHovering = false;
 
+  /// Service used to load recipe data.
   final RecipeService _service = RecipeService();
+
+  /// Maximum number of recipes displayed in this section.
   final int _limit = 3;
 
-  late Future<List<Recipe>> _recipesFuture; 
+  /// Cached future for loading quick recipes.
+  late Future<List<Recipe>> _recipesFuture;
 
   @override
   void initState() {
@@ -53,7 +75,6 @@ class _QuickRecipesSectionState extends ConsumerState<QuickRecipesSection> {
                 arguments: {'preset': 'quick'},
               );
             },
-
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -82,11 +103,9 @@ class _QuickRecipesSectionState extends ConsumerState<QuickRecipesSection> {
             ),
           ),
         ),
-
         const SizedBox(height: 20),
-
         FutureBuilder<List<Recipe>>(
-          future: _recipesFuture, 
+          future: _recipesFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Padding(

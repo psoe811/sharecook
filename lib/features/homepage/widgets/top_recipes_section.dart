@@ -8,18 +8,40 @@ import '../../../shared/widgets/recipe_card.dart';
 import '../../../core/device/device_provider.dart';
 import '../../../core/device/device_type.dart';
 
+/// Homepage section displaying the top-rated recipes of the week.
+///
+/// This section fetches a small, fixed number of top recipes and presents them
+/// in a responsive grid. The section title acts as a call-to-action and
+/// navigates to the full recipe list with a predefined "top" filter preset.
+///
+/// ## Features
+/// - Asynchronous loading of top recipes
+/// - Responsive grid layout (desktop vs. mobile)
+/// - Hover feedback on the section title (desktop)
+/// - Navigation to the recipe overview page with preset filters applied
 class TopRecipesSection extends ConsumerStatefulWidget {
+  /// Creates the "Top Recipes" homepage section.
   const TopRecipesSection({super.key});
 
   @override
   ConsumerState<TopRecipesSection> createState() => _TopRecipesSectionState();
 }
 
+/// State for [TopRecipesSection].
+///
+/// Holds the loading future to avoid unnecessary re-fetching on rebuilds and
+/// manages simple hover feedback for the section header.
 class _TopRecipesSectionState extends ConsumerState<TopRecipesSection> {
+  /// Tracks hover state for the section title (desktop only).
   bool _isHovering = false;
-  late final Future<List<Recipe>> _recipesFuture; 
 
+  /// Cached future for loading top recipes.
+  late final Future<List<Recipe>> _recipesFuture;
+
+  /// Maximum number of recipes displayed in this section.
   final int _limit = 3;
+
+  /// Service used to load recipe data.
   final RecipeService _service = RecipeService();
 
   @override
@@ -52,7 +74,6 @@ class _TopRecipesSectionState extends ConsumerState<TopRecipesSection> {
                 arguments: {'preset': 'top'},
               );
             },
-
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -81,9 +102,7 @@ class _TopRecipesSectionState extends ConsumerState<TopRecipesSection> {
             ),
           ),
         ),
-
         const SizedBox(height: 24),
-
         FutureBuilder<List<Recipe>>(
           future: _recipesFuture,
           builder: (context, snapshot) {

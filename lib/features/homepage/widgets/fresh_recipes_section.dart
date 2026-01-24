@@ -8,23 +8,49 @@ import '../../../shared/widgets/recipe_card.dart';
 import '../../../core/device/device_provider.dart';
 import '../../../core/device/device_type.dart';
 
+/// Homepage section displaying the most recent ("fresh") recipes with load-more pagination.
+///
+/// Unlike the other homepage sections, this widget keeps an internal list of
+/// already loaded recipes and supports incremental loading using `limit/offset`.
+///
+/// ## Features
+/// - Initial load on first render
+/// - "Load more" button for pagination
+/// - Responsive grid layout (desktop vs. mobile)
+/// - Hover feedback on the section title (desktop)
+/// - Navigation to the full recipe list with `preset: 'fresh'`
 class FreshRecipesSection extends ConsumerStatefulWidget {
+  /// Creates the "Fresh Recipes" homepage section.
   const FreshRecipesSection({super.key});
 
   @override
   ConsumerState<FreshRecipesSection> createState() => _FreshRecipesSectionState();
 }
 
+/// State for [FreshRecipesSection].
+///
+/// Stores paging state (offset, loading flag, hasMore) and accumulates
+/// results in a list to support "load more" behavior.
 class _FreshRecipesSectionState extends ConsumerState<FreshRecipesSection> {
+  /// Page size for each fetch request.
   final int _pageSize = 20;
+
+  /// Current offset used for limit/offset pagination.
   int _offset = 0;
+
+  /// Whether a fetch request is currently in flight.
   bool _isLoading = false;
+
+  /// Whether more recipes may exist on the backend.
   bool _hasMore = true;
 
+  /// Accumulated list of loaded recipes displayed in the grid.
   final List<Recipe> _recipes = [];
 
+  /// Service used to load recipe data.
   final RecipeService _service = RecipeService();
 
+  /// Tracks hover state for the section title (desktop only).
   bool _isHovering = false;
 
   @override
@@ -33,6 +59,12 @@ class _FreshRecipesSectionState extends ConsumerState<FreshRecipesSection> {
     _loadMore();
   }
 
+  /// Loads the next batch of fresh recipes and appends them to the list.
+  ///
+  /// Uses a guard to prevent parallel requests and stops when [_hasMore] is false.
+  /// After loading:
+  /// - [_offset] is increased by the number of received items
+  /// - [_hasMore] is updated based on whether a full page was returned
   Future<void> _loadMore() async {
     if (_isLoading || !_hasMore) return;
 
@@ -75,7 +107,6 @@ class _FreshRecipesSectionState extends ConsumerState<FreshRecipesSection> {
                 arguments: {'preset': 'fresh'},
               );
             },
-
             child: Container(
               padding: const EdgeInsets.only(bottom: 20),
               child: Row(
@@ -85,15 +116,18 @@ class _FreshRecipesSectionState extends ConsumerState<FreshRecipesSection> {
                     'Frische Rezepte',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: _isHovering ? AppPalette
-                          .primary : Theme.of(context).colorScheme.onSurface,
+                          color: _isHovering
+                              ? AppPalette.primary
+                              : Theme.of(context).colorScheme.onSurface,
                         ),
                   ),
                   const SizedBox(width: 10),
                   Icon(
                     Icons.arrow_forward,
                     size: 28,
-                    color: _isHovering ? AppPalette.primary : Theme.of(context).colorScheme.onSurface,
+                    color: _isHovering
+                        ? AppPalette.primary
+                        : Theme.of(context).colorScheme.onSurface,
                   ),
                 ],
               ),

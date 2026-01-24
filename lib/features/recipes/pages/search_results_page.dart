@@ -8,6 +8,20 @@ import '../../homepage/widgets/recipe_card.dart' as home; // ⭐ schöne Card
 import '../../../shared/widgets/app_navigation/responsive_nav.dart';
 import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
 
+/// Displays recipe search results for a given query.
+///
+/// This page is opened after a search action (e.g. from the navigation search
+/// dialog) and renders a responsive grid of matching recipes.
+///
+/// ## Responsibilities
+/// - Receives the search query via route arguments
+/// - Executes the search request using [RecipeService]
+/// - Displays loading, error and empty states
+/// - Renders results in a responsive grid layout
+///
+/// ## Navigation
+/// The page can be closed via the close action in the header, returning the
+/// user to the previous screen (e.g. the search dialog or homepage).
 class SearchResultsPage extends ConsumerStatefulWidget {
   const SearchResultsPage({super.key});
 
@@ -15,13 +29,35 @@ class SearchResultsPage extends ConsumerStatefulWidget {
   ConsumerState<SearchResultsPage> createState() => _SearchResultsPageState();
 }
 
+
+/// Stateful logic for [SearchResultsPage].
+///
+/// A stateful widget is required to:
+/// - Cache the active search query
+/// - Avoid re-running the search request on every rebuild
+/// - Re-trigger the search only when the incoming query changes
 class _SearchResultsPageState extends ConsumerState<SearchResultsPage> {
+  /// Service used to perform recipe search requests.
   final _service = RecipeService();
 
+  /// Current active search query.
   String _query = '';
+
+  /// Tracks whether the search future has been initialized.
+  ///
+  /// Prevents unnecessary re-fetching when the widget rebuilds.
   bool _futureInitialized = false;
+
+  /// Cached future for the current search request.
   late Future<List<Recipe>> _future;
 
+
+  /// Initializes or updates the search request based on route arguments.
+  ///
+  /// The search query is passed via `ModalRoute` arguments. The request is only
+  /// re-executed if:
+  /// - the page is opened for the first time, or
+  /// - the incoming query differs from the previously stored query
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -40,6 +76,17 @@ class _SearchResultsPageState extends ConsumerState<SearchResultsPage> {
     Navigator.of(context).pop(); // zurück zur vorherigen Seite (Navbar Search kann dann neu öffnen)
   }
 
+  /// Builds the responsive search results layout.
+  ///
+  /// The page adapts between desktop and mobile layouts using [ResponsiveNav].
+  /// Results are displayed in a grid whose column count depends on the
+  /// available screen width.
+  ///
+  /// States handled:
+  /// - Loading: shows a progress indicator
+  /// - Error: displays an error message
+  /// - Empty result: informs the user that no recipes were found
+  /// - Success: renders a grid of recipe cards
   @override
   Widget build(BuildContext context) {
     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;

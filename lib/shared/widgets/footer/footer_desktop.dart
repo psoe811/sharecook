@@ -1,7 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
 
+/// Desktop footer for the ShareCook application.
+///
+/// This widget renders the footer section for large screens with:
+/// - three centered link columns ("ShareCook", "Legal", "Follow us")
+/// - a full-width divider within the constrained content area
+/// - a bottom row containing copyright text and social icons
+///
+/// ## Layout notes
+/// - The footer background always spans the full width.
+/// - Content is centered and constrained to a maximum width for readability.
+/// - Columns have fixed widths to keep the group visually centered and aligned.
+/// - Spacing adapts slightly to screen width via responsive horizontal padding.
+///
+/// ## Theming
+/// The footer adapts text/icon colors based on the current theme brightness.
 class FooterDesktop extends StatelessWidget {
+  /// Creates the desktop footer.
   const FooterDesktop({super.key});
 
   @override
@@ -12,9 +28,9 @@ class FooterDesktop extends StatelessWidget {
     final horizontal = w >= 1320 ? 32.0 : w >= 700 ? 24.0 : 16.0;
 
     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
-
     final onSurface = Theme.of(context).colorScheme.onSurface;
 
+    /// Builds a single text link entry used in footer columns.
     Widget link(String text) {
       return InkWell(
         onTap: () {},
@@ -31,11 +47,14 @@ class FooterDesktop extends StatelessWidget {
       );
     }
 
+    /// Builds a centered footer column containing a title and multiple links.
+    ///
+    /// A fixed width is used to keep all columns visually aligned.
     Widget col(String title, List<String> items) {
       return SizedBox(
-        width: 220, // ✅ feste Breite -> Spalten bleiben sauber zentriert
+        width: 220,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center, // ✅ zentriert
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
               title,
@@ -52,6 +71,7 @@ class FooterDesktop extends StatelessWidget {
       );
     }
 
+    /// Builds a circular icon button for social links.
     Widget iconBtn(IconData icon) {
       return InkWell(
         onTap: () {},
@@ -68,7 +88,7 @@ class FooterDesktop extends StatelessWidget {
     }
 
     return Container(
-      width: double.infinity, // ✅ Footer Hintergrund immer volle Breite
+      width: double.infinity,
       color: isDarkTheme ? AppPalette.grey900 : AppPalette.greyLightFooter,
       padding: const EdgeInsets.symmetric(vertical: 44),
       child: Center(
@@ -78,7 +98,6 @@ class FooterDesktop extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: horizontal),
             child: Column(
               children: [
-                // ✅ Obere 3 Spalten: als zentrierte Gruppe
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,18 +124,12 @@ class FooterDesktop extends StatelessWidget {
                     ]),
                   ],
                 ),
-
                 const SizedBox(height: 34),
-
-                // ✅ Divider wieder lang (volle Innenbreite)
                 SizedBox(
                   width: double.infinity,
                   child: Divider(color: Colors.grey.shade300),
                 ),
-
                 const SizedBox(height: 16),
-
-                // ✅ Bottom Row wieder mit großem Abstand links/rechts
                 Row(
                   children: [
                     Text(
@@ -127,9 +140,9 @@ class FooterDesktop extends StatelessWidget {
                     ),
                     const Spacer(),
                     iconBtn(Icons.facebook),
-                    iconBtn(Icons.close), // X / Twitter Placeholder
-                    iconBtn(Icons.camera_alt), // Insta Placeholder
-                    iconBtn(Icons.play_arrow), // YouTube Placeholder
+                    iconBtn(Icons.close),
+                    iconBtn(Icons.camera_alt),
+                    iconBtn(Icons.play_arrow),
                   ],
                 ),
               ],

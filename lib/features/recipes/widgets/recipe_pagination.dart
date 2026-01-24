@@ -1,17 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
 
+/// Pagination control for recipe result lists.
+///
+/// This widget renders previous/next navigation controls together with the
+/// current page indicator. It is intentionally kept stateless and delegates
+/// all state changes to the parent via callbacks.
+///
+/// ## Behavior
+/// - The "previous" button is disabled on the first page.
+/// - The "next" button is disabled when [canNext] is false.
+/// - When no further pages are available, a "last" indicator is shown.
+///
+/// The actual pagination logic (page calculation, data loading) is handled
+/// outside of this widget.
 class RecipePagination extends StatelessWidget {
+  /// Current page index (1-based).
   final int page;
 
-  /// Steuert, ob man überhaupt weiter kann.
-  /// Wenn false -> Next Button disabled.
+  /// Whether a next page is available.
+  ///
+  /// If `false`, the next button is disabled and the UI indicates that the
+  /// current page is the last one.
   final bool canNext;
 
-  /// Callbacks (können null sein -> dann automatisch disabled)
+  /// Callback for navigating to the previous page.
+  ///
+  /// If `null`, the previous button is disabled automatically.
   final VoidCallback? onPrev;
+
+  /// Callback for navigating to the next page.
+  ///
+  /// If `null`, the next button is disabled automatically.
   final VoidCallback? onNext;
 
+  /// Creates a pagination control widget.
   const RecipePagination({
     super.key,
     required this.page,

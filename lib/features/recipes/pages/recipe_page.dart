@@ -18,9 +18,24 @@ import '../../../shared/widgets/sort_dropdown.dart';
 import '../../../core/device/device_provider.dart';
 import '../../../core/device/device_type.dart';
 
+/// Providers used by [RecipePage] to load recipes in a paginated and filtered way.
+///
+/// The providers are `autoDispose` to avoid keeping stale results when the user
+/// leaves the page. Filtering and sorting are performed server-side via
+/// [RecipeService] to keep pagination consistent and reduce client workload.
+/// 
+////// Provides an instance of [RecipeService] for the recipes feature.
+///
+/// Kept as a Riverpod provider to make it easy to replace/mocked in tests.
 final _recipeServiceProvider = Provider<RecipeService>((ref) => RecipeService());
 
-// lädt eine "Seite" anhand Filterstate (server-side)
+/// Loads the current recipe "page" based on the active [RecipeFilterState].
+///
+/// The current page is derived from [recipeFilterProvider.page] and translated
+/// to an RPC query using `limit` and `offset`.
+///
+/// This provider performs server-side filtering/sorting through
+/// [RecipeService.getRecipesFilteredRPC].
 final recipesPageProvider = FutureProvider.autoDispose<List<Recipe>>((ref) async {
   final filters = ref.watch(recipeFilterProvider);
   final service = ref.watch(_recipeServiceProvider);
@@ -37,6 +52,10 @@ final recipesPageProvider = FutureProvider.autoDispose<List<Recipe>>((ref) async
   );
 });
 
+/// Determines whether there is a next page available for the current filters.
+///
+/// This is useful to disable/enable pagination controls without relying on
+/// client-side heuristics.
 final hasNextProvider = FutureProvider.autoDispose<bool>((ref) async {
   final filters = ref.watch(recipeFilterProvider);
   final service = ref.watch(_recipeServiceProvider);
@@ -53,6 +72,9 @@ final hasNextProvider = FutureProvider.autoDispose<bool>((ref) async {
   );
 });
 
+/// Returns the total number of recipes matching the current filters.
+///
+/// Used to display the hit count (e.g. "X results") above the grid
 final recipesCountProvider = FutureProvider.autoDispose<int>((ref) async {
   final filters = ref.watch(recipeFilterProvider);
   final service = ref.watch(_recipeServiceProvider);
@@ -64,6 +86,10 @@ final recipesCountProvider = FutureProvider.autoDispose<int>((ref) async {
   );
 });
 
+/// Scroll controller for the recipes page.
+///
+/// The controller is disposed automatically when the page is removed from the
+/// widget tree (via `autoDispose` + `ref.onDispose`).
 final recipeScrollControllerProvider =
     Provider.autoDispose<ScrollController>((ref) {
   final c = ScrollController();
@@ -72,7 +98,18 @@ final recipeScrollControllerProvider =
 });
 
 
-
+/// Recipe discovery page with server-side filtering, sorting and pagination.
+///
+/// This page acts as the main "browse/search results" screen. It displays a grid
+/// of recipe cards and allows users to filter by category, time bucket and
+/// difficulty as well as sort the results.
+///
+/// ## Features
+/// - Responsive navigation (desktop navigation bar / mobile drawer)
+/// - Server-side filtering and sorting via [RecipeService]
+/// - Paged loading (limit/offset) controlled by [RecipeFilterState]
+/// - Scroll-to-top behavior when filters/page/sort change
+/// - Optional preset initialization through route arguments (e.g. "quick", "fresh", "top")
 class RecipePage extends ConsumerWidget {
   const RecipePage({super.key});
 
@@ -110,6 +147,10 @@ class RecipePage extends ConsumerWidget {
   }
 }
 
+/// Stateful body for [RecipePage].
+///
+/// A stateful widget is used to apply route "presets" only once when the page
+/// is opened (see [_appliedPreset] and [didChangeDependencies]).
 class _RecipePageBody extends ConsumerStatefulWidget {
   const _RecipePageBody();
 
@@ -118,8 +159,17 @@ class _RecipePageBody extends ConsumerStatefulWidget {
 }
 
 class _RecipePageBodyState extends ConsumerState<_RecipePageBody> {
+  /// Ensures that route presets are only applied once to avoid resetting filters
+  /// on every rebuild.
   bool _appliedPreset = false;
 
+  /// Applies optional filter presets passed via route arguments.
+  ///
+  /// The page can be opened with a preset (e.g. from the homepage sections).
+  /// Presets are applied once after the first frame to prevent rebuild loops:
+  /// - `quick`: resets filters, sets a short time bucket and fastest sort
+  /// - `fresh`: resets filters and sorts by newest
+  /// - `top`: resets filters and sorts by rating (descending)
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -152,6 +202,18 @@ class _RecipePageBodyState extends ConsumerState<_RecipePageBody> {
     _appliedPreset = true;
   }
 
+  /// Builds the responsive browse layout and connects UI to filter state.
+  ///
+  /// Desktop layout:
+  /// - left sidebar: [RecipeFilters]
+  /// - right side: results grid + pagination
+  ///
+  /// Mobile layout:
+  /// - top bar with filter bottom sheet + sort dropdown
+  /// - results grid + pagination below
+  ///
+  /// A listener scrolls back to the top whenever filters, sort order or page
+  /// change to keep the UX consistent.
   @override
   Widget build(BuildContext context) {
     final scrollController = ref.watch(recipeScrollControllerProvider);
@@ -247,7 +309,14 @@ class _RecipePageBodyState extends ConsumerState<_RecipePageBody> {
   }
 }
 
-
+/// Displays the results header, recipe grid and pagination controls.
+///
+/// Responsibilities:
+/// - Shows a headline and the number of matching recipes ([recipesCountProvider])
+/// - Renders loading skeletons while recipes are fetched
+/// - Shows empty state with a "reset filters" action
+/// - Displays recipe cards in a responsive grid and handles navigation to details
+/// - Renders [RecipePagination] for page navigation
 class _ResultsArea extends ConsumerWidget {
   final RecipeFilterState filters;
   final AsyncValue<List<Recipe>> asyncRecipes;
@@ -484,6 +553,9 @@ class _ResultsArea extends ConsumerWidget {
   }
 }
 
+/// Placeholder card shown while recipes are loading.
+///
+/// Mimics the structure of a [RecipeCard] to reduce layout shifting.
 class _RecipeSkeletonCard extends StatelessWidget {
   const _RecipeSkeletonCard();
 
@@ -546,6 +618,12 @@ class _RecipeSkeletonCard extends StatelessWidget {
   }
 }
 
+
+/// Compact mobile-only filter/sort bar.
+///
+/// - Opens a bottom sheet containing [RecipeFilters]
+/// - Keeps sorting accessible via [SortDropdown]
+/// - The sheet is scrollable and includes an "Apply/Show results" action
 class _MobileFilterBar extends ConsumerWidget {
   final RecipeFilterState filters;
 

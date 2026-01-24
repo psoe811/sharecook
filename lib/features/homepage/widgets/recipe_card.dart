@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:sharecook/models/recipe.dart';
 
+/// Compact recipe preview card used in search results.
+///
+/// This variant is optimized for dense grid layouts and focuses on
+/// image, title and rating only. It intentionally omits additional
+/// meta information to keep search results visually lightweight.
 class RecipeCard extends StatelessWidget {
   final Recipe recipe;
   final VoidCallback? onTap;
@@ -56,7 +61,6 @@ class RecipeCard extends StatelessWidget {
       ],
     );
 
-    // ✅ WICHTIG:
     // - Kein Align, das "komische" freie Fläche mitklickbar macht
     // - InkWell wird auf die echte Content-Größe begrenzt
     return Material(

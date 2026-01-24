@@ -8,9 +8,20 @@ import '../../../core/device/device_provider.dart';
 import '../../../shared/widgets/challenge_level_icon.dart';
 import '../../../shared/widgets/time_formatter.dart';
 
-
+/// Responsive hero card used on the homepage to highlight a single recipe.
+///
+/// The hero displays a large image and key meta information (cook time and
+/// challenge level) and provides a prominent entry point to the recipe details.
+///
+/// ## Features
+/// - Desktop vs. mobile layout (image + info side-by-side vs. stacked)
+/// - Fallback image when the recipe has no image URLs
+/// - Navigation to [RecipeDetailPage] when the user taps the arrow button
 class HeroRecipe extends ConsumerWidget {
+  ///Recipe to be featured in the hero.
   final Recipe recipe;
+
+  /// Creates a hero card for a given [recipe].
   const HeroRecipe({super.key, required this.recipe});
 
   @override
@@ -21,6 +32,7 @@ class HeroRecipe extends ConsumerWidget {
         ? recipe.imageUrls.first
         : 'https://images.pexels.com/photos/4109996/pexels-photo-4109996.jpeg';
 
+    /// Opens the recipe detail page for the featured recipe.
     void openRecipe() {
       Navigator.of(context).push(
         MaterialPageRoute(
@@ -60,6 +72,11 @@ class HeroRecipe extends ConsumerWidget {
   }
 }
 
+/// Desktop layout for [HeroRecipe].
+///
+/// Renders the hero in a horizontal split:
+/// - left: recipe image
+/// - right: [ _HeroInfo ] with title, meta information and CTA
 class _DesktopHero extends StatelessWidget {
   final String imageUrl;
   final Recipe recipe;
@@ -98,6 +115,11 @@ class _DesktopHero extends StatelessWidget {
   }
 }
 
+/// Mobile layout for [HeroRecipe].
+///
+/// Renders the hero stacked vertically:
+/// - top: image
+/// - bottom: [ _HeroInfo ]
 class _MobileHero extends StatelessWidget {
   final String imageUrl;
   final Recipe recipe;
@@ -143,6 +165,15 @@ class _MobileHero extends StatelessWidget {
   }
 }
 
+/// Information panel used inside [HeroRecipe].
+///
+/// Displays:
+/// - a small label ("Discover new")
+/// - the recipe title
+/// - meta information (cook time + challenge level)
+/// - a call-to-action arrow button
+///
+/// On desktop, the arrow supports a hover state for better affordance.
 class _HeroInfo extends ConsumerStatefulWidget {
   final Recipe recipe;
   final VoidCallback onOpen;
@@ -156,7 +187,10 @@ class _HeroInfo extends ConsumerStatefulWidget {
   ConsumerState<_HeroInfo> createState() => _HeroInfoState();
 }
 
+/// State for [_HeroInfo] handling hover feedback on the CTA button.
 class _HeroInfoState extends ConsumerState<_HeroInfo> {
+
+  /// Tracks hover state for the arrow CTA (mainly relevant on desktop).
   bool _isHovering = false;
 
   @override
