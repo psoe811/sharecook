@@ -8,7 +8,7 @@
 2. [Technische Umsetzung](#technische-umsetzung)
 3. [Systemarchitektur](#systemarchitektur)
 4. [Usability Test](#usability-test)
-5. [Anforderungsanalyse](#anforderungsanalyse)
+5. [Erfüllte Anforderungen & ToDo](#erfüllte-anforderungen--todo)
 
 ## Einleitung
 Sharecook ist eine Multi-Platform Application zum Anschauen und Teilen von Kochrezepten. Benutzer können als Gäste Rezepte browsen und ein Account anlegen, um eigene Inhalte zu veröffentlichen. Zusätzlich können sich registrierte Benutzer Rezepte auf eine Merkliste und/oder einen Wochenplan hinzufügen. Des Weiteren lassen sich aus Rezepten automatisch Einkaufslisten erstellen lassen.
@@ -48,4 +48,53 @@ Sharecook ist eine Multi-Platform Application zum Anschauen und Teilen von Kochr
 - intl: ^0.20.2
 
 ## Systemarchitektur
-## Anforderungsanalyse
+### Backend - Supabase
+Supabase bildet in diesen Projekt das Backend. Es vereinfacht massiv User & Session management. Zudem kommt es out of the box mit einer eingerichteten Datenbank und einer exzellenten Web-Oberfläche zum Managen der einzelnen Komponenten.
+
+### Frontend - Flutter
+Das Frontend ist eine Flutter Application. Diverse Widgets verwenden die Datenbank, während Auth-Management primär über den mit Riverpod bereitgestellten Auth Provider.
+
+### Zusätzlich - OpenFoodFacts
+OpenFoodFacts ist eine Externe Datenbank welche Nährwerte zu einer gigantischen liste an Lebensmitteln hält. Es wird beim erstellen eines Rezeptes verwendet, um die Nährwerte zu berechnen.
+
+## Erfüllte Anforderungen & ToDo
+Anfangs wurden alle Anforderungen als User Stories auf einer Story Map festgehalten und es wurden ihnen Prioritäten zugewiesen von 1 (hoch) bis 3 (niedrig).
+#### Priorität 1 (Must have)
+Es wurden alle User Stories dieser Stufe vollständig implementiert:
+- Registration
+- Recipe search via search bar
+- Save recipe feature & saved recipe page
+- Get shopping list from recipe & shopping list page
+- Recipe sharing feature
+- Recipe rating feature
+- Creating recipes
+- Recipe details page
+- Creating weekly plans
+#### Priorität 2 (Good to have)
+Es wurden folgende User Stories dieser Stufe implementiert:
+- Login
+- Edit saved recipes
+- Delete saved recipe
+- Edit created shopping list entries
+- Changable portion amount of recipes
+- Edit weekly plan entries
+
+Es wurden folgende User Stories dieser Stufe nicht implementiert:
+- Filter search by rating
+- Edit own ratings
+- ADMIN FEATURE: Edit all recipes 
+
+#### Priorität 3 (Nice to have)
+Es wurde folgende User Story dieser Stufe implementiert:
+- Sort saved recipes
+
+Es wurden folgende User Stories dieser Stufe nicht implementiert:
+- Delete profile
+- Filter search by ingredients
+- Recipe search via ingredient
+- Recipe trend page
+- Get shopping list from weekly plan
+- Automatic replacement of ingredients for shopping list
+- Social media integration
+- ADMIN FEATURE: Edit all ratings
+- Uploading pictures for ratings
