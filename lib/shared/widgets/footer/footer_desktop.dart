@@ -13,16 +13,18 @@ class FooterDesktop extends StatelessWidget {
 
     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+
     Widget link(String text) {
       return InkWell(
-        onTap: () {}, // ✅ klickbar, aber macht nichts
+        onTap: () {},
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Text(
             text,
+            textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color:isDarkTheme 
-                  ? Theme.of(context).colorScheme.onSurface : Colors.black54,
+                  color: isDarkTheme ? onSurface : Colors.black54,
                 ),
           ),
         ),
@@ -30,15 +32,17 @@ class FooterDesktop extends StatelessWidget {
     }
 
     Widget col(String title, List<String> items) {
-      return Expanded(
+      return SizedBox(
+        width: 220, // ✅ feste Breite -> Spalten bleiben sauber zentriert
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center, // ✅ zentriert
           children: [
             Text(
               title,
+              textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: isDarkTheme? Theme.of(context).colorScheme.onSurface : Colors.black87,
+                    color: isDarkTheme ? onSurface : Colors.black87,
                   ),
             ),
             const SizedBox(height: 10),
@@ -50,17 +54,22 @@ class FooterDesktop extends StatelessWidget {
 
     Widget iconBtn(IconData icon) {
       return InkWell(
-        onTap: () {}, // ✅ klickbar, aber macht nichts
+        onTap: () {},
         borderRadius: BorderRadius.circular(999),
         child: Padding(
           padding: const EdgeInsets.all(10),
-          child: Icon(icon, size: 18, color: isDarkTheme? Theme.of(context).colorScheme.onSurface : Colors.black54),
+          child: Icon(
+            icon,
+            size: 18,
+            color: isDarkTheme ? onSurface : Colors.black54,
+          ),
         ),
       );
     }
 
     return Container(
-      color: isDarkTheme? AppPalette.grey900 : AppPalette.greyLightFooter,
+      width: double.infinity, // ✅ Footer Hintergrund immer volle Breite
+      color: isDarkTheme ? AppPalette.grey900 : AppPalette.greyLightFooter,
       padding: const EdgeInsets.symmetric(vertical: 44),
       child: Center(
         child: ConstrainedBox(
@@ -69,7 +78,9 @@ class FooterDesktop extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: horizontal),
             child: Column(
               children: [
+                // ✅ Obere 3 Spalten: als zentrierte Gruppe
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     col('ShareCook', const [
@@ -78,14 +89,14 @@ class FooterDesktop extends StatelessWidget {
                       'Kontakt',
                       'Feedback',
                     ]),
-                    const SizedBox(width: 24),
+                    const SizedBox(width: 120),
                     col('Rechtliches', const [
                       'Geschäftsbedingungen',
                       'AGB',
                       'Cookies',
                       'Copyright',
                     ]),
-                    const SizedBox(width: 24),
+                    const SizedBox(width: 120),
                     col('Folgen Sie uns', const [
                       'Facebook',
                       'X (Twitter)',
@@ -94,15 +105,24 @@ class FooterDesktop extends StatelessWidget {
                     ]),
                   ],
                 ),
+
                 const SizedBox(height: 34),
-                Divider(color: Colors.grey.shade300),
+
+                // ✅ Divider wieder lang (volle Innenbreite)
+                SizedBox(
+                  width: double.infinity,
+                  child: Divider(color: Colors.grey.shade300),
+                ),
+
                 const SizedBox(height: 16),
+
+                // ✅ Bottom Row wieder mit großem Abstand links/rechts
                 Row(
                   children: [
                     Text(
                       '© 2025 ShareCook – All rights reserved',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: isDarkTheme? Theme.of(context).colorScheme.onSurface : Colors.black54,
+                            color: isDarkTheme ? onSurface : Colors.black54,
                           ),
                     ),
                     const Spacer(),

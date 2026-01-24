@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
 import 'package:sharecook/shared/widgets/app_navigation/responsive_nav.dart';
 import 'package:sharecook/shared/widgets/app_navigation/mobile_drawer.dart';
+import 'package:sharecook/shared/widgets/footer/responsive_footer.dart';
 import 'widgets/top_recipes_section.dart';
 import '../../core/device/device_provider.dart';
 import '../../core/device/device_type.dart';
@@ -70,52 +71,47 @@ class _HomePageContent extends ConsumerWidget {
     final sectionPadding = isDesktop ? 72.0 : 35.0;
 
     return SingleChildScrollView(
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: horizontalPadding,
-          vertical: 24,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // HERO
-            const HomeHeroSection(),
-
-            SizedBox(height: sectionPadding),
-
-            // TOP (rating desc)
-            SizedBox(
-              width: double.infinity,
-              child: const TopRecipesSection(),
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalPadding,
+              vertical: 24,
             ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const HomeHeroSection(),
 
-            SizedBox(height: sectionPadding),
+                SizedBox(height: sectionPadding),
 
-            // QUICK & EASY 
-            SizedBox(
-              width: double.infinity,
-              child: const QuickRecipesSection(),
+                SizedBox(
+                  width: double.infinity,
+                  child: const TopRecipesSection(),
+                ),
+
+                SizedBox(height: sectionPadding),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: const QuickRecipesSection(),
+                ),
+
+                SizedBox(height: sectionPadding),
+
+                const PopularCategoriesSection(),
+
+                SizedBox(height: sectionPadding),
+
+                const FreshRecipesSection(),
+
+                const SizedBox(height: 64), 
+              ],
             ),
-           
-            SizedBox(height: sectionPadding),
-            
-            //  Kategorien 
-            const PopularCategoriesSection(),
+          ),
 
-             SizedBox(height: sectionPadding),
-
-            //  FRISCHE + Mehr laden 
-            const FreshRecipesSection(),
-
-            const SizedBox(height: 48),
-            Divider(color: AppPalette.grey400),
-            const SizedBox(height: 16),
-            Text(
-              '© 2025 ShareCook – All rights reserved',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ),
+          const ResponsiveFooter(),
+        ],
       ),
     );
   }

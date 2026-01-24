@@ -157,7 +157,7 @@ class _RecipePageBodyState extends ConsumerState<_RecipePageBody> {
     final scrollController = ref.watch(recipeScrollControllerProvider);
     final filters = ref.watch(recipeFilterProvider);
 
-    // ✅ Listener: wenn Filter/Page/Sort geändert -> nach oben scrollen
+    // Listener: wenn Filter/Page/Sort geändert -> nach oben scrollen
     ref.listen<RecipeFilterState>(recipeFilterProvider, (prev, next) {
       if (prev == null) return;
 
@@ -215,28 +215,35 @@ class _RecipePageBodyState extends ConsumerState<_RecipePageBody> {
             ],
           );
 
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1400),
-        child: SingleChildScrollView(
-          controller: scrollController,
-          padding: EdgeInsets.fromLTRB(
-            isDesktop ? 100 : 20,
-            24,
-            isDesktop ? 100 : 20,
-            24,
+    return SingleChildScrollView(
+      controller: scrollController,
+      child: Column(
+        children: [
+          // ✅ Content bleibt zentriert + maxWidth
+          Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1400),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  isDesktop ? 100 : 20,
+                  24,
+                  isDesktop ? 100 : 20,
+                  24,
+                ),
+                child: content,
+              ),
+            ),
           ),
-          child: Column(
-            children: [
-              content,
-              const SizedBox(height: 64),
-              const ResponsiveFooter(),
-            ],
-          ),
-        ),
+
+          const SizedBox(height: 64),
+
+          // ✅ Footer volle Breite + erscheint erst beim Scrollen (am Ende)
+          const ResponsiveFooter(),
+        ],
       ),
     );
+
   }
 }
 
