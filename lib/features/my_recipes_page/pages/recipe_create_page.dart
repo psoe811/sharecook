@@ -391,7 +391,9 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
                   ref.read(recipeCreateProvider.notifier).reset();
                   Navigator.pop(context);
                 },
-                onSave: _saveOrUpdateRecipe,
+                onSave: () { 
+                  _saveOrUpdateRecipe();
+                },
               ),
               const SizedBox(height: 40),
             ],

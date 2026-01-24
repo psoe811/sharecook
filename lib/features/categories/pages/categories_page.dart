@@ -8,6 +8,8 @@ import '../../../shared/enums/category_type.dart';
 import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/footer/responsive_footer.dart';
 
+const _defaultRadius = BorderRadius.all(Radius.circular(100));
+
 class CategoriesPage extends ConsumerWidget {
   const CategoriesPage({super.key});
 
@@ -127,7 +129,7 @@ class CategoriesPage extends ConsumerWidget {
                 arguments: category,
               );
             },
-            borderRadius: BorderRadius.circular(100),
+            borderRadius: _defaultRadius,
             child: RecipeCategoryCard(
               title: category.displayName,
               imageUrl: _categoryImageUrl(category),

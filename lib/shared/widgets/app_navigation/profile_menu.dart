@@ -36,15 +36,15 @@ class ProfileMenu extends ConsumerWidget {
         );
       },
       menuChildren: [
-        if (auth.asData != null && auth.asData!.value.isAuthenticated) ... [ 
+        if (auth.asData != null && auth.asData!.value.isAuthenticated) ...[
           Padding(
             padding: const EdgeInsets.all(12.0),
             child: Container(
-              constraints: const BoxConstraints(maxWidth: 200), 
+              constraints: const BoxConstraints(maxWidth: 200),
               child: Text(
                 auth.asData?.value.username ?? 'Error',
                 textAlign: TextAlign.left,
-                softWrap: true, 
+                softWrap: true,
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -53,52 +53,50 @@ class ProfileMenu extends ConsumerWidget {
             ),
           ),
           const Divider(),
-          ],
-          if (auth.asData != null && auth.asData!.value.isAuthenticated) ... [
-            MenuItemButton(
-              leadingIcon: const Icon(Icons.edit),
-              child: const Text('Profil'),
-              onPressed: () {
-                Navigator.of(context).pushNamed('/profile');
-              },
-            ),
-            MenuItemButton(
-              leadingIcon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-              child: Text(isDark ? 'Heller Modus' : 'Dunkler Modus'),
-              onPressed: () {
-                final nextMode = isDark ? ThemeMode.light : ThemeMode.dark;
-                ref.read(themeModeProvider.notifier).setTheme(nextMode);
-              },
-            ),
-            const Divider(),
-            MenuItemButton(
-              leadingIcon: const Icon(Icons.logout),
-              child: const Text('Logout'),
-              onPressed: () {
-                while (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                }
-                Navigator.of(context).pushNamed('/');
-                ref.read(authProvider.notifier).logout();
-              },
-            ),
-          ]
-          else ... [
-            MenuItemButton(
-              leadingIcon: const Icon(Icons.app_registration_rounded),
-              child: const Text('Registrieren'),
-              onPressed: () {
-                Navigator.of(context).pushNamed('/register');
-              },
-            ),
-            MenuItemButton(
-              leadingIcon: const Icon(Icons.login),
-              child: const Text('Login'),
-              onPressed: () {
-                Navigator.of(context).pushNamed('/login');
-              },
-            ),
-          ],
+        ],
+
+        if (auth.asData != null && auth.asData!.value.isAuthenticated)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.edit),
+            child: const Text('Profil'),
+            onPressed: () => Navigator.of(context).pushNamed('/profile'),
+          ),
+
+        MenuItemButton(
+          leadingIcon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+          child: Text(isDark ? 'Heller Modus' : 'Dunkler Modus'),
+          onPressed: () {
+            final nextMode = isDark ? ThemeMode.light : ThemeMode.dark;
+            ref.read(themeModeProvider.notifier).setTheme(nextMode);
+          },
+        ),
+
+        const Divider(),
+
+        if (auth.asData != null && auth.asData!.value.isAuthenticated)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.logout),
+            child: const Text('Logout'),
+            onPressed: () {
+              while (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              }
+              Navigator.of(context).pushNamed('/');
+              ref.read(authProvider.notifier).logout();
+            },
+          )
+        else ...[
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.app_registration_rounded),
+            child: const Text('Registrieren'),
+            onPressed: () => Navigator.of(context).pushNamed('/register'),
+          ),
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.login),
+            child: const Text('Login'),
+            onPressed: () => Navigator.of(context).pushNamed('/login'),
+          ),
+        ],
       ]
     );
   }

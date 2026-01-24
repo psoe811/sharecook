@@ -1,13 +1,41 @@
 # This file configures the analyzer, which statically analyzes Dart code to
 # check for errors, warnings, and lints.
-#
-# The issues identified by the analyzer are surfaced in the UI of Dart-enabled
-# IDEs (https://dart.dev/tools#ides-and-editors). The analyzer can also be
-# invoked from the command line by running `flutter analyze`.
 
-# The following line activates a set of recommended lints for Flutter apps,
-# packages, and plugins designed to encourage good coding practices.
+dcm:
+  rules:
+    # --- LOGIC & ERRORS ---
+    - avoid-unused-parameters          # Detects unused parameters in functions
+    - avoid-unnecessary-type-casts     # Removes redundant 'as String' casts
+    - no-equal-then-else               # Detects copy-paste errors in if-else blocks
+    - avoid-redundant-async            # Removes 'async' where it's not needed
+    - avoid-throw-in-catch-block       # Prevents losing the original error stack trace
+    - avoid-passing-async-when-sync-expected # Detects dangerous Future usage in sync callbacks
+
+    # --- CODE CLEANLINESS ---
+    - avoid-commented-out-code         # Detects forgotten commented-out code
+    - no-empty-block                   # Highlights empty functions or blocks
+    - prefer-immediate-return          # Simplifies functions by returning immediately
+    - newline-before-return            # Improves readability with a newline before return
+    - no-magic-number:                 # Encourages using constants instead of raw numbers
+        allowed: [0, 1, 2, 4, 8, 16, 24, 32] # Allowed for offsets and basic values
+
+    # --- FLUTTER SPECIFIC ---
+    - avoid-unnecessary-setstate       # Detects redundant setState calls
+    - avoid-shrink-wrap-in-lists       # CRITICAL for list performance
+    - prefer-const-border-radius       # Memory optimization
+    - use-setstate-synchronously       # Protection against "async gaps" in Flutter
+    - avoid-returning-widgets          # Recommends creating Widget classes instead of functions
+
+  # --- METRICS (Complexity Sensors) ---
+  metrics:
+    cyclomatic-complexity: 15          # If higher - the function is too complex
+    number-of-parameters: 5            # If more than 5 - consider using a data object
+    maximum-nesting-level: 5           # If nesting > 5 - code is hard to read
+    source-lines-of-code: 100          # Limits the size of a single function
+
+# Standard Flutter lints
 include: package:flutter_lints/flutter.yaml
+
 analyzer:
   errors:
     unused_element: warning
@@ -16,21 +44,6 @@ analyzer:
     unused_field: warning
 
 linter:
-  # The lint rules applied to this project can be customized in the
-  # section below to disable rules from the `package:flutter_lints/flutter.yaml`
-  # included above or to enable additional rules. A list of all available lints
-  # and their documentation is published at https://dart.dev/lints.
-  #
-  # Instead of disabling a lint rule for the entire project in the
-  # section below, it can also be suppressed for a single line of code
-  # or a specific dart file by using the `// ignore: name_of_lint` and
-  # `// ignore_for_file: name_of_lint` syntax on the line or in the file
-  # producing the lint.
   rules:
     - cast_nullable_to_non_nullable
     - avoid_unnecessary_containers
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
-
-# Additional information about this file can be found at
-# https://dart.dev/guides/language/analysis-options

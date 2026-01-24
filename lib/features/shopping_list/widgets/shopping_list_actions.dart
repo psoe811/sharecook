@@ -5,6 +5,9 @@ import 'package:sharecook/core/theme/app_palette.dart';
 import '../../../core/device/device_provider.dart';
 import '../../../core/device/device_type.dart';
 
+const _defaultRadius = BorderRadius.all(Radius.circular(16));
+
+
 class ShoppingListActions extends ConsumerWidget {
   final VoidCallback onClear;
   final VoidCallback onShare;
@@ -61,7 +64,7 @@ class ShoppingListActions extends ConsumerWidget {
               vertical: 12,
             ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: _defaultRadius,
             ),
           ),
           child: Row(
@@ -90,7 +93,7 @@ class ShoppingListActions extends ConsumerWidget {
             AppPalette.grey800 : AppPalette.grey25,
             side:  BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: _defaultRadius,
             ),
             padding: const EdgeInsets.symmetric(
               horizontal: 16,

@@ -221,43 +221,46 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                 children: [
                   IconButton(
                     icon: const Icon(Icons.calendar_month),
-                    onPressed: () async {
-                      if (!(await _ensureLoggedIn())) return;
-                      if (!context.mounted) return;
-                      final selectedDate = await showDialog<DateTime>(
-                        context: context,
-                        builder: (_) => const AddToMealPlannerDialog(),
-                      );
-                      if (!context.mounted) return;
-
-                      if (selectedDate == null) return;
-                      final messenger = ScaffoldMessenger.of(context);
-
-                      try {
-                        await ref
-                            .read(mealPlannerRecipesProvider.notifier)
-                            .addEntry(
-                              recipeId: widget.recipe.id,
-                              date: selectedDate,
-                            );
-
-                        if (!mounted) return;
-                        
-                        messenger.showSnackBar(
-                          const SnackBar(
-                            content: Text('Zum Wochenplaner hinzugefügt'),
-                          ),
+                    onPressed: ()  {
+                      () async {
+                        if (!(await _ensureLoggedIn())) return;
+                        if (!context.mounted) return;
+                        final selectedDate = await showDialog<DateTime>(
+                          context: context,
+                          builder: (_) => const AddToMealPlannerDialog(),
                         );
-                      } catch (e) {
-                        if (!mounted) return;
-                        messenger.showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Dieses Rezept ist bereits an diesem Tag vorhanden',
+                        if (!context.mounted) return;
+
+                        if (selectedDate == null) return;
+                        final messenger = ScaffoldMessenger.of(context);
+
+                        try {
+                          await ref
+                              .read(mealPlannerRecipesProvider.notifier)
+                              .addEntry(
+                                recipeId: widget.recipe.id,
+                                date: selectedDate,
+                              );
+
+                          if (!mounted) return;
+                          
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text('Zum Wochenplaner hinzugefügt'),
+                              backgroundColor: AppPalette.success, 
                             ),
-                          ),
-                        );
-                      }
+                          );
+                        } catch (e) {
+                          if (!mounted) return;
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Dieses Rezept ist bereits an diesem Tag vorhanden',
+                              ),
+                            ),
+                          );
+                        }
+                      }(); 
                     },
                   ),
 
@@ -268,7 +271,8 @@ class _RecipeHeaderState extends ConsumerState<RecipeHeader> {
                     },
                   ),
                   IconButton(
-                    onPressed: loadingFavorite ? null : _toggleFavorite,
+                    onPressed: loadingFavorite ? null : (){    _toggleFavorite();
+                    },
                     icon: Icon(
                       isFavorite ? Icons.bookmark : Icons.bookmark_border,
                       color: isFavorite ? AppPalette.primary : null,

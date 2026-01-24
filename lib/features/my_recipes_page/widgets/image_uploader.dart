@@ -276,7 +276,9 @@ class _ImageUploaderState extends State<ImageUploader> {
 
                   // Add button
                   GestureDetector(
-                    onTap: pickImages,
+                    onTap: () {
+                      pickImages(); 
+                    },
                     child: Container(
                       width: 100,
                       height: 100,

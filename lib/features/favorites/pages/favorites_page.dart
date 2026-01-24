@@ -170,7 +170,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     if (userIdNullable == null) return;
     final userId = userIdNullable; 
 
-    final idsToRemove = selectedIds.where((id) => id.isNotEmpty).cast<String>().toList();
+    final idsToRemove = selectedIds.where((id) => id.isNotEmpty).toList();
 
     for (final recipeId in idsToRemove) {
       try {
@@ -319,7 +319,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
         SortDropdown(
           value: controller.sort,
           isDesktop: isDesktop,
-          onChanged: controller.changeSort,
+          onChanged: (newValue) {
+            controller.changeSort(newValue); 
+          },
         ),
       ],
     );
@@ -355,7 +357,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
         if (selectionMode && selectedIds.isNotEmpty)
           TextButton.icon(
-            onPressed: _confirmRemoveSelected,
+            onPressed: () {
+              _confirmRemoveSelected();
+            },
             icon: const Icon(Icons.delete, color: primaryOrange),
             label: const Text('Löschen', style: TextStyle(color: primaryOrange)),
           ),
@@ -398,7 +402,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
                 );
               },
               titleFontSize: titleFontSize,
-              onDelete: () => _confirmRemoveSingle(r),
+              onDelete: () {
+                _confirmRemoveSingle(r);
+              },
               selectable: selectionMode,
               selected: selectedIds.contains(r.id),
               onSelectToggle: () => _toggleSelection(r.id),
@@ -412,7 +418,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
         if (!controller.loading && controller.hasMore)
           TextButton(
-            onPressed: controller.loadMore,
+            onPressed: () {
+              controller.loadMore();
+            },
             child: const Text('mehr laden'),
           ),
       ],

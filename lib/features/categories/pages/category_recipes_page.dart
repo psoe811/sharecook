@@ -263,27 +263,26 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
           SortDropdown(
             value: controller.sort,
             isDesktop: isDesktop,
-            onChanged: (v) async {
+            onChanged: (v)  {
               if (v == controller.sort) return;
 
-              _savedScrollOffset = _scrollController.offset;
+              () async {
+                _savedScrollOffset = _scrollController.offset;
+                await controller.changeSort(v);
 
-              await controller.changeSort(v);
-
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (_scrollController.hasClients && _savedScrollOffset != null) {
-                  _scrollController.jumpTo(
-                    _savedScrollOffset!.clamp(
-                      0.0,
-                      _scrollController.position.maxScrollExtent,
-                    ),
-                  );
-                }
-              });
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (_scrollController.hasClients && _savedScrollOffset != null) {
+                    _scrollController.jumpTo(
+                      _savedScrollOffset!.clamp(
+                        0.0,
+                        _scrollController.position.maxScrollExtent,
+                        ),
+                      );
+                    }
+                 });
+              }();
             },
-
           )
-
         ],
       ),
     );
@@ -322,7 +321,9 @@ class _CategoryRecipesPageState extends ConsumerState<CategoryRecipesPage> {
             padding: const EdgeInsets.only(top: 16),
             child: Center(
               child: TextButton(
-                onPressed: controller.loadMore,
+                onPressed: () {
+                  controller.loadMore();
+                },
                 child: const Text('mehr laden'),
               ),
             ),

@@ -197,12 +197,14 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
 
           Center(
             child: ElevatedButton(
-              onPressed: () async {
-                final result = await Navigator.pushNamed(context, '/recipe-form');
-                if (result == true && mounted) {
-                  // Update the list of recipes
-                  _refresh();
-                }
+              onPressed: ()  {
+                () async {
+                  final result = await Navigator.pushNamed(context, '/recipe-form');
+                  if (result == true && mounted) {
+                    // Update the list of recipes
+                    _refresh();
+                  }
+                }();
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryOrange,
@@ -260,7 +262,9 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
                                 arguments: r.id,
                               );
                             },
-                            onDelete: () => _confirmAndDelete(r),
+                            onDelete: () {
+                              _confirmAndDelete(r);
+                            },
                           );
                       },
                     ),
@@ -271,7 +275,9 @@ class _MyRecipesPageState extends ConsumerState<MyRecipesPage> {
 
                     if (!loading && hasMore)
                       OutlinedButton(
-                        onPressed: _loadMore,
+                        onPressed: () {
+                          _loadMore();
+                        },
                         child: const Text('mehr laden'),
                       ),
                   ],

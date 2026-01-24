@@ -41,30 +41,30 @@ class MobileNav extends StatelessWidget implements PreferredSizeWidget {
 
           const Spacer(),
 
-          
-
           // search
           IconButton(
             icon: Icon(
               Icons.search, 
               color: isDarkTheme ? AppPalette.grey25 : AppPalette.black),
-            onPressed: () async {
-              final query = await openNavSearchDialog(
-                context,
-                topOffset: 70, // AppBar ist ~60 hoch, bisschen Abstand
-                width: 420,
-              );
+            onPressed: ()  {
+              () async {
+                final query = await openNavSearchDialog(
+                  context,
+                  topOffset: 70, // AppBar ist ~60 hoch, bisschen Abstand
+                  width: 420,
+                );
 
-              final q = (query ?? '').trim();
-              if (q.isEmpty) return;
-              
-              if (!context.mounted) return;
+                final q = (query ?? '').trim();
+                if (q.isEmpty) return;
+                
+                if (!context.mounted) return;
 
-              Navigator.pushNamed(
-                context,
-                '/recipes/search',
-                arguments: q,
-              );
+                Navigator.pushNamed(
+                  context,
+                  '/recipes/search',
+                  arguments: q,
+                );
+              }();  
             },
           ),
 

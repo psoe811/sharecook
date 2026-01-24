@@ -160,30 +160,32 @@ class DayColumn extends ConsumerWidget {
                                   arguments: entry.recipeId, 
                                 );
                               },
-                              onDelete: () async {
-                                final confirm = await showDialog<bool>(
-                                  context: context,
-                                  builder: (_) => AlertDialog(
-                                    title: const Text('Rezept entfernen'),
-                                    content: const Text(
-                                      'Möchtest du dieses Rezept wirklich entfernen?',
+                              onDelete: ()  {
+                                () async {
+                                  final confirm = await showDialog<bool>(
+                                    context: context,
+                                    builder: (_) => AlertDialog(
+                                      title: const Text('Rezept entfernen'),
+                                      content: const Text(
+                                        'Möchtest du dieses Rezept wirklich entfernen?',
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.pop(context, false),
+                                          child: const Text('Abbrechen'),
+                                        ),
+                                        ElevatedButton(
+                                          onPressed: () => Navigator.pop(context, true),
+                                          child: const Text('Entfernen'),
+                                        ),
+                                      ],
                                     ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(context, false),
-                                        child: const Text('Abbrechen'),
-                                      ),
-                                      ElevatedButton(
-                                        onPressed: () => Navigator.pop(context, true),
-                                        child: const Text('Entfernen'),
-                                      ),
-                                    ],
-                                  ),
-                                );
+                                  );
 
-                                if (confirm == true) {
-                                  onDelete?.call(entry.id);
-                                }
+                                  if (confirm == true) {
+                                    onDelete?.call(entry.id);
+                                  }
+                                }();
                               },
                             );
 

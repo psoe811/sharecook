@@ -152,6 +152,7 @@ class AppRoot extends ConsumerWidget {
             '/recipes/search': (_) => const SearchResultsPage(),
             '/recipe-form': (context) {
               final args = ModalRoute.of(context)?.settings.arguments;
+              
               return RecipeFormPage(recipeId: args as String?);
             },
           },

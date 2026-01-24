@@ -34,7 +34,9 @@ class AppRating extends StatelessWidget {
         Icons.star,
         color: color,
       ),
-      onRatingUpdate: onChanged ?? (_) {},
+      onRatingUpdate: (value) {
+        onChanged?.call(value);
+      },
     );
   }
 }

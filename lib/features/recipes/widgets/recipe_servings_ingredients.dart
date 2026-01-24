@@ -210,29 +210,31 @@ class _RecipeServingsIngredientsState extends ConsumerState<RecipeServingsIngred
               "Zur Einkaufsliste hinzufügen",
               style: TextStyle(fontSize: 16),
             ),
-            onPressed: ()async {
-              if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
-              final notifier = ref.read(shoppingListProvider.notifier);
+            onPressed: () {
+              () async {
+                if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
+                final notifier = ref.read(shoppingListProvider.notifier);
 
-              for (int i = 0; i < checked.length; i++) {
-                if (!checked[i]) {
-                  final ingredient = widget.recipe.ingredients[i];
+                for (int i = 0; i < checked.length; i++) {
+                  if (!checked[i]) {
+                    final ingredient = widget.recipe.ingredients[i];
 
-                  notifier.addOrMerge(
-                    name: ingredient.name,
-                    amount: scaledAmount(ingredient.amount),
-                    unit: ingredient.unit,
-                  );
+                    notifier.addOrMerge(
+                      name: ingredient.name,
+                      amount: scaledAmount(ingredient.amount),
+                      unit: ingredient.unit,
+                    );
+                  }
                 }
-              }
 
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text("Zur Einkaufsliste hinzugefügt"),
-                  backgroundColor: AppPalette.success, 
-                ),
-              );
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Zur Einkaufsliste hinzugefügt"),
+                    backgroundColor: AppPalette.success, 
+                  ),
+                );
+              }();
             },
           ),
         ),

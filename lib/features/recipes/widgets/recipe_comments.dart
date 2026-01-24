@@ -113,12 +113,14 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
             child: const Text("Abbrechen"),
           ),
           ElevatedButton(
-            onPressed: () async {
-              final updated = c.copyWith(text: controller.text.trim());
-              await commentService.updateComment(updated);
-              await loadComments();
-              if (!mounted) return;
-              Navigator.pop(context);
+            onPressed: ()  {
+              () async {
+                final updated = c.copyWith(text: controller.text.trim());
+                await commentService.updateComment(updated);
+                await loadComments();
+                if (!mounted) return;
+                Navigator.pop(context);
+              }();
             },
             child: const Text("Speichern"),
           ),
@@ -140,15 +142,17 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-            onPressed: () async {
-              await commentService.deleteComment(c.id);
-              allComments = await commentService.getRecipeComments(widget.recipeId);
-              if (widget.onCommentsUpdated != null) {
-                widget.onCommentsUpdated!(allComments);
-              }
-              setState(() {});
-              if (!mounted) return;
-              Navigator.pop(context);
+            onPressed: ()  {
+              () async {
+                await commentService.deleteComment(c.id);
+                allComments = await commentService.getRecipeComments(widget.recipeId);
+                if (widget.onCommentsUpdated != null) {
+                  widget.onCommentsUpdated!(allComments);
+                }
+                setState(() {});
+                if (!mounted) return;
+                Navigator.pop(context);
+              }();
             },
             child: const Text("Löschen"),
           ),
@@ -334,9 +338,9 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
         TextField(
           controller: textController,
           readOnly: widget.currentUser.id.isEmpty, 
-            onTap: () async {
+            onTap: ()  {
               if (widget.currentUser.id.isEmpty) {
-                await AuthHelper.ensureLoggedIn(context, ref);
+                 AuthHelper.ensureLoggedIn(context, ref);
               }
             },
             maxLines: 4,
@@ -364,7 +368,9 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            onPressed: sendNewReview,
+            onPressed: () {
+              sendNewReview();
+            },
             child: const Text(
               "Bewerten",
               style: TextStyle(fontSize: 16),
@@ -507,7 +513,9 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
             children: [
               // Likes
               InkWell(
-                onTap: () => toggleLike(c),
+                onTap: () {
+                  toggleLike(c);
+                },
                 child: Row(
                   children: [
                     Text(c.likes.toString()),
@@ -526,9 +534,11 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
               if (!isReply) ...[
             
                 InkWell(
-                  onTap: () async {
-                    if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
-                    _openReplyDialog(c); 
+                  onTap: ()  {
+                    () async {
+                      if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
+                      _openReplyDialog(c); 
+                    }();  
                   },
                   child: Row(
                     children: [
@@ -545,10 +555,12 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
 
               if (!isReply)
                 TextButton(
-                  onPressed: () async {
-                    if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
-                    
-                    _openReplyDialog(c);
+                  onPressed: ()  {
+                    () async {
+                      if (!(await AuthHelper.ensureLoggedIn(context, ref))) return;
+                      if (!context.mounted) return;
+                      _openReplyDialog(c);
+                    }();
                   },
                   child: const Text("Antworten"),
                 ),
@@ -579,10 +591,12 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
             child: const Text("Abbrechen"),
           ),
           ElevatedButton(
-            onPressed: () async {
-              await sendReply(parent, controller.text.trim());
-              if (!mounted) return;
-              Navigator.pop(context);
+            onPressed: ()  {
+              () async {
+                await sendReply(parent, controller.text.trim());
+                if (!mounted) return;
+                Navigator.pop(context);
+              }();
             },
             child: const Text("Senden"),
           )
