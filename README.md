@@ -35,15 +35,15 @@ Protocoll for usability tests. Testers get tasks and are told to think aloud whi
 
 ---
 
-# Categories Page
+## Categories Page
 
-## Overview
+### Overview
 
 The **Categories Page** provides users with a complete overview of all recipe categories in the app, such as Breakfast, Lunch, Dinner, Desserts, and more. Users can quickly browse categories and navigate to recipes within a specific category. The page is **fully responsive**, adapting to both desktop (4-column grid) and mobile (2-column grid) layouts.
 
 ---
 
-## Features
+### Features
 
 - **Responsive Grid Layout:** 4 columns on desktop, 2 columns on mobile.
 - **Category Cards:** Circular images, adaptive sizes, error handling for missing images.
@@ -55,15 +55,15 @@ The **Categories Page** provides users with a complete overview of all recipe ca
 
 ---
 
-## How to Use
+### How to Use
 
-### Browsing Categories
+#### Browsing Categories
 1. Open the Categories Page.
 2. Browse through the available categories in the grid.
 3. Hover (desktop) or scroll (mobile) to preview categories.
 4. Click/tap a category card to navigate to the category’s recipe list.
 
-### Viewing Category Recipes
+#### Viewing Category Recipes
 1. On a category’s page, recipes are displayed in a grid:
    - Desktop: 4 columns
    - Mobile: 2 columns
@@ -77,13 +77,13 @@ The **Categories Page** provides users with a complete overview of all recipe ca
    - Rating
 3. Scroll to load more recipes if available (infinite scrolling / load more button).
 
-### Navigation
+#### Navigation
 - **Back to Categories:** Use the back button in the category header to return to the overview.
 - **Responsive Navigation:** Desktop uses a top navigation bar; mobile uses a drawer.
 
 ---
 
-## Architecture Overview
+### Architecture Overview
 
 The **Categories Page** is structured using a **clean separation of UI, business logic, and data layers**, following modern Flutter best practices with `Riverpod` for state management.
 
@@ -104,7 +104,7 @@ The architecture ensures **reusability**, **scalability**, and **separation of c
 
 ---
 
-## Data Flow
+### Data Flow
 
 1. **Categories Page**
    - Loads all categories from the `Category` enum.
@@ -123,7 +123,7 @@ The architecture ensures **reusability**, **scalability**, and **separation of c
 
 ---
 
-## Main Components
+### Main Components
 
 1. **`CategoriesPage`**  
    - Displays all categories in a responsive grid  
@@ -153,7 +153,7 @@ The architecture ensures **reusability**, **scalability**, and **separation of c
 
 ---
 
-## Security & Access Control
+### Security & Access Control
 
 - **Read-only Access:** Categories page is public; no authentication required.  
 
@@ -202,8 +202,11 @@ It provides a quick-access personal collection of recipes for easy retrieval, br
 
 ###  How to Use
 
+#### Navigation
+- Open the page **"Merkliste"**
+
 ####  User Authentication
-- Sign in to access your personal favorites list
+- Sign in to access your personal favorites list if prompted
 - Your saved recipes are loaded automatically after login
 
 ####  Viewing Your Favorites
@@ -389,8 +392,11 @@ The **Meal Planner** feature allows authenticated users to plan their weekly mea
 
 ### How to Use
 
+#### Navigation
+- Open the page **"Wochenplaner"**
+
 #### User Authentication
-- Sign in to access your personal meal planner
+- Sign in to access your personal meal planner if prompted
 - The planner automatically loads the current week after login
 
 ---
@@ -572,8 +578,11 @@ The **Shopping List** feature provides a full, authenticated shopping list exper
 
 ### How to Use
 
+#### Navigation
+- Open the page **"Einkaufsliste"**
+
 #### User authenticates
-- Sign in to access your personal shopping list
+- Sign in to access your personal shopping list if prompted
 - The shopping list is automatically loaded after login
 
 #### Adding Items from Recipes
@@ -685,3 +694,191 @@ ShoppingListItem {
 ---
 
 This feature is built to be scalable, user-friendly, and consistent across devices, while keeping business logic cleanly separated from UI concerns.
+
+---
+
+
+## My Recipes Feature
+
+### Overview
+
+The My Recipes Feature is a **user-owned content management system** within the app.
+It enables users to:
+
+- View all recipes they have created
+- Create new recipes using a guided, validated form
+- Edit existing recipes
+- Delete recipes with confirmation
+- Manage images, ingredients, steps, categories, and metadata
+
+The feature is **authentication-protected** and adapts seamlessly across desktop and mobile devices.
+
+---
+
+###  Features
+- Responsive grid layout:
+- Desktop: 4 columns
+- Mobile: 2 columns
+- Infinite scrolling pagination
+- Create, edit, and delete recipes
+- Confirmation dialog for destructive actions
+- Rich recipe creation form with:
+- Ingredients & steps editor
+- Category selection
+- Difficulty & duration
+- Image upload (local + remote)
+- Author notes
+- Automatic refresh on authentication changes
+- Loading and error feedback via dialogs and snackbars
+
+---
+
+###  How to Use
+
+#### Viewing Your Recipes
+1. Navigate to **Meine Rezeptes**
+2. Log in if prompted
+3. Browse your recipes in a responsive grid
+4. Click a recipe card to open the recipe details
+
+#### Creating a Recipe
+1. Click **„Rezept erstellen“**
+2. Fill in the required fields:
+- Title
+- Ingredients
+- Steps
+- Categories
+- Difficulty
+- Cooking duration
+3. Optionally add:
+- Images
+- Author comments
+4. Click **Schpeichern**
+
+#### Editing a Recipe
+
+1. Click the menu icon on the desired recipe card
+2. Select **"Bearbeiten"** from the list
+3. Update fields as needed
+4. Save changes (only changed fields are updated)
+
+#### Deleting a Recipe
+1. Click the menu icon on the desired recipe card
+2. Select **Löshhen** from the list
+3. Confirm deletion in the dialog
+4. Recipe is removed immediately from the list
+
+---
+
+###  Architecture Overview
+
+The My Recipes Feature follows a **layered, scalable architecture** using Flutter and Riverpod.
+
+**UI Layer**
+- `MyRecipesPage` – Displays user recipes with pagination
+- `RecipeFormPage` – Handles recipe creation and editing
+- Reusable widgets (RecipeCard, form fields, dialogs)
+
+**State Management**
+- `RecipeCreateNotifier` (Riverpod `Notifier`)
+- Centralized form state, validation, and save logic
+
+**Service Layer**
+- `RecipeService`
+- Fetch recipes by user
+- Create, update, delete recipes
+- Upload images to storage
+
+**Data Layer**
+- Models: `Recipe`, `Ingredient`
+- Enums: `Category`, `ChallengeLevel`
+
+This architecture ensures **clear separation of concerns**, maintainability, and easy extensibility.
+
+---
+
+###  Data Flow
+
+1. **Authentication**
+- `authProvider` provides the current user
+- Feature is inaccessible without authentication
+
+2. **MyRecipesPage**
+- Fetches recipes via `RecipeService.getRecipesByUser`
+- Manages pagination (limit + offset)
+- Updates UI on auth state changes
+
+3. **Recipe Creation / Editing**
+- `RecipeFormPage` initializes `recipeCreateProvider`
+- Existing recipe data is loaded in edit mode
+- Local images are uploaded before saving
+
+4. **Save / Update**
+- Images uploaded → URLs collected
+- Recipe saved or updated via `RecipeService`
+- UI updates and navigates back
+
+5. **Deletion**
+- Confirmation dialog
+- Recipe removed via `RecipeService.deleteRecipe`
+- UI updates immediately
+
+---
+
+###  Main Components
+
+- **`MyRecipesPage`**
+- Displays user-owned recipes
+- Handles pagination and refresh
+- Authentication-aware UI
+
+- **`RecipeFormPage`**
+- Create & edit modes
+- Full form validation
+- Image upload and preview
+
+- **`RecipeCreateNotifier`**
+- Central form state
+- Validation logic
+- Save/update orchestration
+
+- **Form Widgets**
+- Ingredients editor
+- Steps editor
+- Category selector
+- Difficulty & duration inputs
+- Image uploader
+
+- **`RecipeService`**
+- Backend communication
+- Image uploads
+- CRUD operations
+
+---
+
+### Security & Access Control
+
+- **Authentication Required**
+- Only logged-in users can access this feature
+
+- **User Ownership Enforcement**
+- Recipes are fetched and modified by `userId`
+- Users can only edit or delete their own recipes
+
+- **Protected Actions**
+- Delete actions require confirmation
+- Save/update blocked if validation fails
+
+- **Safe Image Handling**
+- Images uploaded via controlled service methods
+- No direct client-side storage access
+
+- **Future-Proof**
+- Role-based or premium restrictions can be added at service or routing level
+
+---
+
+This feature is built to be **scalable, secure, and user-friendly**, while maintaining a clean separation between UI, state management, and backend logic. It empowers users to fully manage their own recipes across devices with confidence and ease.
+
+
+---
