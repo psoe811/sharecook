@@ -882,3 +882,398 @@ This feature is built to be **scalable, secure, and user-friendly**, while maint
 
 
 ---
+
+
+
+
+--
+# Homepage
+
+## Overview
+
+The **Homepage** serves as the central entry point and discovery hub of the ShareCook application.  
+It highlights curated recipe content and guides users quickly to relevant recipes, categories, and sections.
+
+The page is fully responsive and adapts its layout and spacing dynamically for desktop, tablet, and mobile devices.
+
+---
+
+## Features
+
+- **Hero Recipe Section**
+  - Displays the most recently published recipe
+  - Large visual preview with title, cooking time, and difficulty
+  - Direct navigation to the recipe detail page
+
+- **Top Recipes Section**
+  - Weekly top-rated recipes
+  - Limited preview with navigation to the full recipe overview
+
+- **Quick & Easy Recipes**
+  - Recipes optimized for short cooking times
+  - Designed for fast decision-making
+
+- **Popular Categories**
+  - Visual category cards
+  - Direct navigation to category-based recipe pages
+
+- **Fresh Recipes**
+  - Paginated list of the newest recipes
+  - “Load more” button for incremental loading
+
+- **Responsive Footer**
+  - Desktop and mobile footer variants
+  - Automatically selected based on screen width
+
+---
+
+## Architecture Overview
+
+- **UI Layer**
+  - `HomePage` orchestrates the overall layout and spacing
+  - Each homepage section is implemented as an independent widget
+
+- **State & Responsiveness**
+  - Device type is provided via `deviceProvider`
+  - Grid sizes, spacing, and layouts adapt dynamically
+
+- **Data Layer**
+  - Recipes are fetched via `RecipeService`
+  - Each section uses a dedicated query method
+
+---
+
+## Data Flow
+
+1. Homepage is opened
+2. Individual sections request their data independently
+3. Recipes are fetched via `RecipeService`
+4. Results are rendered in responsive grids or hero layouts
+5. User interactions navigate to recipe, category, or overview pages
+
+---
+
+## Main Components
+
+- `HomePage`
+- `HomeHeroSection`
+- `TopRecipesSection`
+- `QuickRecipesSection`
+- `PopularCategoriesSection`
+- `FreshRecipesSection`
+- `ResponsiveFooter`
+- `FooterDesktop`
+- `FooterMobile`
+
+---
+
+## Security & Access Control
+
+- Homepage content is publicly accessible
+- No sensitive user data is exposed
+- All data access is controlled via Supabase queries
+- Navigation routes are validated by the application router
+
+---
+
+The Homepage is designed to provide a visually engaging and intuitive starting point for recipe discovery while maintaining clean separation between UI, logic, and data access.
+
+
+# Recipe Overview Page
+
+## Overview
+
+The **Recipe Overview Page** provides a comprehensive list of all available recipes in the application.  
+Users can filter, sort, and paginate recipes to find content that matches their preferences.
+
+The page is fully responsive and optimized for both desktop and mobile usage.
+
+---
+
+## Features
+
+- **Advanced Filtering**
+  - Recipe categories
+  - Difficulty level
+  - Cooking time buckets
+
+- **Sorting Options**
+  - Newest
+  - Fastest
+  - Alphabetical (A–Z / Z–A)
+  - Difficulty
+  - Cooking time
+  - Rating
+
+- **Pagination**
+  - Page-based navigation
+  - Disabled navigation when no further pages are available
+
+- **Responsive Grid Layout**
+  - Desktop: multi-column grid
+  - Mobile: optimized single or two-column layout
+
+---
+
+## Architecture Overview
+
+- **State Management**
+  - `RecipeFilterState` stores:
+    - Active filters
+    - Sorting mode
+    - Pagination state
+  - Implemented using Riverpod `NotifierProvider`
+
+- **UI Components**
+  - Filters and pagination are separated into reusable widgets
+  - UI reacts automatically to state changes
+
+- **Data Layer**
+  - Recipes are fetched via `RecipeService`
+  - Filtering and sorting are executed server-side where possible
+
+---
+
+## Data Flow
+
+1. Recipe page is opened
+2. Initial filter state is created
+3. Recipes are fetched based on:
+   - Filters
+   - Sort option
+   - Page index
+4. User updates filters or sorting
+5. State resets to page 1 and reloads data
+6. Pagination updates fetch additional pages as needed
+
+---
+
+## Main Components
+
+- `RecipePage`
+- `RecipeFilterState`
+- `RecipeFilters`
+- `RecipePagination`
+
+---
+
+## Security & Access Control
+
+- Recipe overview is publicly accessible
+- No user-specific data is exposed
+- Backend filtering and sorting prevent overfetching
+- Pagination limits ensure controlled data access
+
+---
+
+The Recipe Overview Page is designed to offer powerful discovery tools while keeping the UI responsive, predictable, and easy to extend with additional filters or sorting options.
+ 
+
+
+
+# Search Feature
+
+## Overview
+
+The **Search Feature** allows users to quickly find recipes directly from the navigation bar.  
+It provides live suggestions and a dedicated results page for full search results.
+
+The search experience is optimized for both desktop and mobile devices.
+
+---
+
+## Features
+
+- **Navbar Search Overlay**
+  - Opens as an overlay below the navigation bar
+  - Live recipe suggestions while typing
+  - Category suggestions based on the query
+  - Debounced input to avoid unnecessary backend requests
+
+- **Search Results Page**
+  - Displays all matching recipes for a query
+  - Responsive grid layout
+  - Clear result count and query display
+  - Direct navigation to recipe detail pages
+
+- **Keyboard & UX Support**
+  - Enter key navigates directly to the results page
+  - Click outside closes the overlay
+  - Optimized focus handling
+
+---
+
+## Architecture Overview
+
+- **Overlay-based UI**
+  - Implemented using `OverlayEntry`
+  - Fully independent from page navigation
+
+- **Search Logic**
+  - Live preview uses `RecipeService.searchRecipes`
+  - Full results are loaded on the results page
+
+- **Navigation Integration**
+  - Search is triggered from desktop and mobile navigation
+  - Results page is navigated via named routes
+
+---
+
+## Data Flow
+
+1. User opens search via navigation bar
+2. User types a query
+3. Input is debounced before backend calls
+4. Live suggestions are displayed
+5. User selects a recipe or submits the query
+6. Full results are displayed on the Search Results Page
+
+---
+
+## Main Components
+
+- `openNavSearchDialog`
+- `SearchResultsPage`
+
+---
+
+## Security & Access Control
+
+- Search is publicly accessible
+- No sensitive user data is exposed
+- Backend queries are limited and debounced
+
+
+
+
+# Recipe Filters & Pagination
+
+## Overview
+
+The **Recipe Filtering and Pagination** system enables users to refine recipe results based on multiple criteria and navigate through large datasets efficiently.
+
+All filter and pagination logic is centralized and reusable.
+
+---
+
+## Features
+
+- **Category Filtering**
+  - Multiple categories selectable at once
+  - Logical OR behavior within category groups
+
+- **Difficulty Filtering**
+  - Easy, Medium, Hard
+  - Reset option included
+
+- **Time-Based Filtering**
+  - Predefined cooking time buckets
+  - Optimized for server-side filtering
+
+- **Sorting**
+  - Newest
+  - Fastest
+  - Alphabetical
+  - Difficulty
+  - Cooking time
+  - Rating
+
+- **Pagination**
+  - Page-based navigation
+  - Disabled navigation at dataset boundaries
+  - Automatic scroll-to-top on page change
+
+---
+
+## Architecture Overview
+
+- **State Management**
+  - `RecipeFilterState` stores all active filters
+  - Implemented using Riverpod `NotifierProvider`
+
+- **UI Components**
+  - Filters and pagination are separated into reusable widgets
+  - UI updates reactively based on state changes
+
+- **Backend Integration**
+  - Filtering and sorting executed server-side via Supabase
+  - Optimized queries to avoid unnecessary data transfer
+
+---
+
+## Data Flow
+
+1. User changes filters or sorting
+2. Filter state resets to page 1
+3. Backend query is executed with updated parameters
+4. Results are rendered
+5. Pagination updates fetch further pages if available
+
+---
+
+## Main Components
+
+- `RecipeFilterState`
+- `RecipeFilters`
+- `RecipePagination`
+
+---
+
+## Security & Access Control
+
+- Publicly accessible
+- Server-side filtering prevents overfetching
+
+
+
+
+# Footer
+
+## Overview
+
+The **Footer** provides structured navigation and legal information at the bottom of the application.  
+It automatically adapts its layout depending on the device type.
+
+---
+
+## Features
+
+- **Desktop Footer**
+  - Three-column layout
+  - Centered content group
+  - Social media icons
+  - Full-width divider and bottom row
+
+- **Mobile Footer**
+  - Accordion-based layout using expansion tiles
+  - Optimized for touch interaction
+  - Compact social icon row
+
+- **Responsive Switching**
+  - Footer variant selected automatically based on screen width
+
+---
+
+## Architecture Overview
+
+- **Responsive Wrapper**
+  - `ResponsiveFooter` decides which footer to render
+
+- **Independent Implementations**
+  - Desktop and mobile footers are fully separated
+  - Ensures clean layouts without conditional UI clutter
+
+---
+
+## Main Components
+
+- `ResponsiveFooter`
+- `FooterDesktop`
+- `FooterMobile`
+
+---
+
+## Security & Access Control
+
+- Footer content is static
+- No dynamic or sensitive data involved
