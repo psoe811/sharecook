@@ -1,8 +1,5 @@
 # Sharecook
 
-#### Deine Zentrale für alles rund um Kochrezepte.<br>
-#### Finde dein neues Lieblingsrezept oder teile deine eigenen Kreationen! Wenn du ein Rezept gefunden hast kannst du es dir in deinen persönlichen Wochenplaner hinzufügen lassen und sogar eine Einkaufsliste schreiben lassen.
-
 ## Inhalt
 1. [Einleitung](#einleitung)
 2. [Technische Umsetzung](#technische-umsetzung)
