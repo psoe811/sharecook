@@ -350,7 +350,7 @@ class _EditUserState extends ConsumerState<EditUser> {
 
   Widget? _getUploadedAvatar() {
   if (image == null) return null;
-  _pictureEdited = true;Navigator.of(context).maybePop();
+  _pictureEdited = true;
 
   return Image.file(
     File(image!.path),

@@ -13,8 +13,14 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
   Timer? _emailConfirmTimer;
   @override
   Future<AuthState> build() async {
-    final session = supabase.auth.currentSession;
-
+    late Session? session;
+    try {
+      AuthResponse res = await supabase.auth.refreshSession();
+      session = res.session;
+    } catch (e) {
+      await supabase.auth.signOut();
+      session = null;
+    }
     if (session != null) {
       User user = session.user;
       String? url = user.userMetadata?['avatarURL'];
@@ -62,15 +68,21 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       User? user = res.user;
 
       // Sets the state to the newly created user.
-      // isAuthenticated is set to false because the user has not yet confirmed their mail.
+      // isAuthenticated is not set to true yet because the user has not yet confirmed their mail.
       state = AsyncValue.data(
         previousData!.copyWith(
           userId: user?.id,
           emailSent: true,
-          username: username
+          username: username,
+          profilePicture: Icon(Icons.person),
         ),
       );
-      _pollEmailConfirmation(email, pwd, previousData);
+      await supabase.from('profiles')
+        .insert({
+          'id': user?.id,
+          'username': username,
+        });
+      _pollEmailConfirmation(email, pwd, state.asData!.value);
     } catch (e, st) {
       if (previousData != null) {
         state = AsyncValue.data(previousData.copyWith(error: e));
