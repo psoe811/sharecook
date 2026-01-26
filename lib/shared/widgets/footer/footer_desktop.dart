@@ -28,6 +28,7 @@ class FooterDesktop extends StatelessWidget {
     final horizontal = w >= 1320 ? 32.0 : w >= 700 ? 24.0 : 16.0;
 
     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final currentYear = DateTime.now().year;
     final onSurface = Theme.of(context).colorScheme.onSurface;
 
     /// Builds a single text link entry used in footer columns.
@@ -133,11 +134,12 @@ class FooterDesktop extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      '© 2025 ShareCook – All rights reserved',
+                      '© $currentYear ShareCook – All rights reserved',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: isDarkTheme ? onSurface : Colors.black54,
                           ),
                     ),
+
                     const Spacer(),
                     iconBtn(Icons.facebook),
                     iconBtn(Icons.close),

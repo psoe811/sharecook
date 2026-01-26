@@ -24,6 +24,7 @@ class FooterMobile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    final currentYear = DateTime.now().year;
 
     /// Builds a single clickable text link inside a footer section.
     Widget link(String text) {
@@ -129,7 +130,7 @@ class FooterMobile extends StatelessWidget {
           const SizedBox(height: 14),
           Center(
             child: Text(
-              '© 2025 ShareCook – All rights reserved',
+              '© $currentYear ShareCook – All rights reserved',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: isDarkTheme
                         ? Theme.of(context).colorScheme.onSurface

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sharecook/core/theme/app_palette.dart';
 import 'package:sharecook/shared/widgets/app_navigation/responsive_nav.dart';
 import 'package:sharecook/shared/widgets/app_navigation/mobile_drawer.dart';
 import 'package:sharecook/shared/widgets/footer/responsive_footer.dart';
