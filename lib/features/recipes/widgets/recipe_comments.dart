@@ -6,6 +6,7 @@ import '../../../models/user.dart';
 import '../services/comment_service.dart';
 import '../../../shared/widgets/rating_stars.dart';
 import '../../../shared/auth_helper.dart';
+import 'comment_length_counter.dart';
 
 /// A comprehensive comments and rating section for recipe pages.
 ///
@@ -78,7 +79,7 @@ class RecipeComments extends ConsumerStatefulWidget {
 class _RecipeCommentsState extends ConsumerState<RecipeComments> {
   // Service for performing comment-related operations.
   final CommentService commentService = CommentService();
-  
+  static const int maxCommentLength = 500;
   /// List of all comments for the recipe, including replies.
   ///
   /// This includes both root-level comments and nested replies.
@@ -201,37 +202,49 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
   ///
   /// - [c]: The comment to edit
   void _openEditDialog(Comment c) {
-    final controller = TextEditingController(text: c.text);
-
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text("Kommentar bearbeiten"),
-        content: TextField(
-          controller: controller,
-          maxLines: 4,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("Abbrechen"),
+  final controller = TextEditingController(text: c.text);
+  showDialog(
+    context: context,
+    builder: (context) => StatefulBuilder( 
+      builder: (context, setDialogState) {
+        return AlertDialog(
+          title: const Text("Kommentar bearbeiten"),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: controller,
+                maxLines: 4,
+                maxLength: maxCommentLength,
+                onChanged: (_) => setDialogState(() {}),
+                decoration: const InputDecoration(counterText: ""),
+              ),
+              CommentLengthCounter(
+                currentLength: controller.text.length,
+                maxLength: maxCommentLength,
+              ),
+            ],
           ),
-          ElevatedButton(
-            onPressed: ()  {
-              () async {
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Abbrechen"),
+            ),
+            ElevatedButton(
+              onPressed: controller.text.trim().isEmpty ? null : () async {
                 final updated = c.copyWith(text: controller.text.trim());
                 await commentService.updateComment(updated);
                 await loadComments();
-                if (!mounted) return;
-                Navigator.pop(context);
-              }();
-            },
-            child: const Text("Speichern"),
-          ),
-        ],
-      ),
-    );
-  }
+                if (context.mounted) Navigator.pop(context);
+              },
+              child: const Text("Speichern"),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
 
   /// Opens a confirmation dialog for deleting a comment.
   ///
@@ -251,8 +264,7 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
             onPressed: () => Navigator.pop(context),
             child: const Text("Abbrechen"),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+          OutlinedButton(
             onPressed: ()  {
               () async {
                 await commentService.deleteComment(c.id);
@@ -468,6 +480,8 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
         // Comment text input
         TextField(
           controller: textController,
+          maxLength: maxCommentLength,
+          onChanged: (_) => setState(() {}),
           readOnly: widget.currentUser.id.isEmpty, 
             onTap: ()  {
               if (widget.currentUser.id.isEmpty) {
@@ -476,6 +490,7 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
             },
             maxLines: 4,
             decoration: InputDecoration(
+              counterText: "",
               hintText: "Kommentar…",
               filled: true,
               fillColor: isDarkTheme? AppPalette.grey800 : AppPalette.grey50,
@@ -484,6 +499,13 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
                 borderSide: BorderSide.none,
               ),
             ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+          child: CommentLengthCounter(
+            currentLength: textController.text.length,
+            maxLength: maxCommentLength,
+          ),
         ),
 
         const SizedBox(height: 16),
@@ -742,31 +764,49 @@ class _RecipeCommentsState extends ConsumerState<RecipeComments> {
 
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
-        title: const Text("Antworten"),
-        content: TextField(
-          controller: controller,
-          maxLines: 4,
-          decoration: const InputDecoration(
-            hintText: "Antwort schreiben…",
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("Abbrechen"),
-          ),
-          ElevatedButton(
-            onPressed: ()  {
-              () async {
-                await sendReply(parent, controller.text.trim());
-                if (!mounted) return;
-                Navigator.pop(context);
-              }();
-            },
-            child: const Text("Senden"),
-          )
-        ],
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final currentLength = controller.text.length;
+          final canSend = controller.text.trim().isNotEmpty && currentLength <= maxCommentLength;
+        
+          return AlertDialog(
+            title: const Text("Antworten"),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: controller,
+                  maxLines: 4,
+                  maxLength: maxCommentLength,
+                  autofocus: true,
+                  onChanged: (_) => setDialogState(() {}),
+                  decoration: const InputDecoration(
+                    hintText: "Antwort schreiben…",
+                    counterText: "",
+                  ),
+                ),
+                const SizedBox(height: 8),
+                    CommentLengthCounter(
+                      currentLength: currentLength,
+                      maxLength: maxCommentLength,
+                    ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("Abbrechen"),
+              ),
+              ElevatedButton(
+                onPressed: canSend ? () async {
+                  await sendReply(parent, controller.text.trim());
+                  if (context.mounted) Navigator.pop(context);
+                } : null,
+                child: const Text("Senden"),
+              )
+            ],
+          );
+        },
       ),
     );
   }
