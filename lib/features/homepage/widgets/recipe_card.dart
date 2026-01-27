@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:sharecook/models/recipe.dart';
 
+/// Compact recipe preview card used in search results.
+///
+/// This variant is optimized for dense grid layouts and focuses on
+/// image, title and rating only. It intentionally omits additional
+/// meta information to keep search results visually lightweight.
 class RecipeCard extends StatelessWidget {
   final Recipe recipe;
   final VoidCallback? onTap;
@@ -19,7 +24,6 @@ class RecipeCard extends StatelessWidget {
         recipe.imageUrls.isNotEmpty ? recipe.imageUrls.first.trim() : null;
     final rating = recipe.rating.isNaN ? 0.0 : recipe.rating.clamp(0.0, 5.0);
 
-    // ✅ nur das soll klickbar sein:
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,7 +40,7 @@ class RecipeCard extends StatelessWidget {
                 : Image.network(
                     imageUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       color: Colors.grey.shade300,
                       child: const Center(child: Icon(Icons.broken_image)),
                     ),
@@ -57,13 +61,15 @@ class RecipeCard extends StatelessWidget {
       ],
     );
 
-    return Align(
-      alignment: Alignment.topLeft, // ✅ verhindert „auf volle Zellenhöhe strecken“
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
+    // - Kein Align, das "komische" freie Fläche mitklickbar macht
+    // - InkWell wird auf die echte Content-Größe begrenzt
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Ink(
+          // Ink sorgt dafür, dass Ripple korrekt innerhalb der Größe bleibt
           child: content,
         ),
       ),

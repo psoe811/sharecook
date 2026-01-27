@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../constants.dart';
 
+/// Mobile navigation drawer.
+///
+/// Displays the main navigation links for the application
+/// and is opened via the menu button in the mobile navigation bar.
 class MobileDrawer extends StatelessWidget {
   const MobileDrawer({super.key});
 
@@ -11,7 +16,7 @@ class MobileDrawer extends StatelessWidget {
         padding: EdgeInsets.zero,
         children: const [
           DrawerHeader(
-            decoration: BoxDecoration(color: primaryOrange),
+            decoration: BoxDecoration(color: AppPalette.primary),
             child: Text(
               'Menü',
               style: TextStyle(fontSize: 20, color: white),

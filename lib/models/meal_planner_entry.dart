@@ -1,3 +1,14 @@
+/// Represents a single entry in the meal planner.
+///
+/// A meal planner entry links a recipe to a specific date or weekday,
+/// enabling weekly meal planning and overview screens.
+///
+/// It typically contains:
+/// - a reference to a recipe (or recipeId)
+/// - a planned date or weekday
+/// - optional metadata for UI grouping
+///
+/// This model is JSON-serializable and stored in Supabase.
 class MealPlannerEntry {
   final String id;
   final String recipeId;

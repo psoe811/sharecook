@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import 'package:sharecook/shared/constants.dart';
 
 import '../../../shared/widgets/app_navigation/responsive_nav.dart';
@@ -13,8 +14,17 @@ import '../../auth/widgets/auth_required.dart';
 import '../../auth/widgets/auth_page_wrapper.dart';
 import '../../../shared/widgets/sort_dropdown.dart';
 import '../../../shared/paginated_sort_controller.dart';
+import '../../recipes/state/recipe_filter_state.dart';
+import '../../../shared/widgets/footer/responsive_footer.dart';
 
-
+/// Page for managing user's favorite recipes.
+///
+/// Allows authenticated users to:
+/// - View their saved recipes in a paginated grid
+/// - Sort recipes by various criteria (newest, popularity, etc.)
+/// - Select multiple recipes for batch operations
+/// - Remove individual or multiple recipes from favorites
+/// - Navigate to recipe details
 class FavoritesPage extends ConsumerStatefulWidget {
   const FavoritesPage({super.key});
 
@@ -39,7 +49,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
     controller = PaginatedSortController<Recipe>(
       pageSize: 20,
-      loader: ({required limit, required offset, sort}) {
+      loader: ({required limit, required offset, required RecipeSort sort}) {
         final userId = ref.read(authProvider).value?.userId;
         if (userId == null) return Future.value([]);
 
@@ -65,6 +75,11 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     super.dispose();
   }
 
+  /// Toggles selection state for a single recipe.
+  ///
+  /// Adds or removes the recipe ID from [selectedIds] based on current state.
+  ///
+  /// [recipeId]: The ID of the recipe to toggle selection for.
   void _toggleSelection(String recipeId) {
     setState(() {
       if (selectedIds.contains(recipeId)) {
@@ -75,14 +90,10 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     });
   }
 
-  // void _selectAll() {
-  //   setState(() {
-  //     selectedIds
-  //       ..clear()
-  //       ..addAll(controller.items.map((r) => r.id));
-  //     selectionMode = true;
-  //   });
-  // }
+  /// Toggles selection for all currently loaded recipes.
+  ///
+  /// If all recipes are selected, clears the selection.
+  /// Otherwise, selects all currently loaded recipes.
   void _toggleSelectAll() {
     setState(() {
       final allIds = controller.items.map((r) => r.id).toSet();
@@ -98,7 +109,12 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     });
   }
 
-
+  /// Shows confirmation dialog and removes a single recipe from favorites.
+  ///
+  /// Displays an alert dialog asking for confirmation, then removes the recipe
+  /// from the user's favorites. Updates the UI and shows a snackbar notification.
+  ///
+  /// [recipe]: The recipe to remove from favorites.
   Future<void> _confirmRemoveSingle(Recipe recipe) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -146,6 +162,11 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     }
   }
 
+  /// Shows confirmation dialog and removes all selected recipes from favorites.
+  ///
+  /// Displays an alert dialog for batch removal confirmation, then removes
+  /// all selected recipes from the user's favorites. Updates the UI and shows
+  /// a snackbar notification.
   Future<void> _confirmRemoveSelected() async {
     if (selectedIds.isEmpty) return;
 
@@ -175,7 +196,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     if (userIdNullable == null) return;
     final userId = userIdNullable; 
 
-    final idsToRemove = selectedIds.where((id) => id.isNotEmpty).cast<String>().toList();
+    final idsToRemove = selectedIds.where((id) => id.isNotEmpty).toList();
 
     for (final recipeId in idsToRemove) {
       try {
@@ -203,16 +224,22 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Ausgewählte Rezepte entfernt')),
+      const SnackBar(content: Text('Ausgewählte Rezepte entfernt'),
+      backgroundColor: AppPalette.success,),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+   
+    // Build responsive navigation based on screen size
     final nav = ResponsiveNav.build(
       context,
       ref,
-      "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
+      isDarkTheme
+      ? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark.png"
+      : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
       null,
     );
 
@@ -247,10 +274,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
       // authenticated 
       content = _buildFavoritesContent(nav.isDesktop);
     }
-
+    // Desktop
     if (nav.isDesktop) {
       return Scaffold(
-        backgroundColor: Colors.white,
         body: Column(
           children: [
             nav.widget,
@@ -269,38 +295,51 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
           child: AuthPageWrapper(child: content),
         )
         : SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
             child: content,
           ),
     );
   }
 
+  /// Builds the main content area for authenticated users.
+  ///
+  /// [isDesktop]: Whether to use desktop (true) or mobile (false) layout.
+  /// Returns: Widget containing header, actions, and recipe grid.
   Widget _buildFavoritesContent(bool isDesktop) {
     final padding = isDesktop 
       ? const EdgeInsets.symmetric(horizontal: 100, vertical: 30)
       : const EdgeInsets.symmetric(horizontal: 20, vertical: 10);
     return SingleChildScrollView(
-      child: Padding(
-        padding: padding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(isDesktop),
-            const SizedBox(height: 12),
-            Container(
-            height: 2,
-            color: Colors.grey.shade300,
+      child: Column(
+        children: [
+          Padding(
+            padding: padding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHeader(isDesktop),
+                const SizedBox(height: 12),
+                Container(
+                height: 2,
+                color: AppPalette.grey300,
+              ),
+                const SizedBox(height: 12),
+                _buildActionsRow(),
+                const SizedBox(height: 24),
+                _buildGrid(isDesktop),
+              ],
+            ),
           ),
-            const SizedBox(height: 12),
-            _buildActionsRow(),
-            const SizedBox(height: 24),
-            _buildGrid(isDesktop),
-          ],
-        ),
+          const SizedBox(height: 60),
+          const ResponsiveFooter(),
+        ],
       ),
     );
   }
 
+  /// Builds the page header with title and sort controls.
+  ///
+  /// [isDesktop]: Adjusts sort dropdown styling for desktop/mobile.
+  /// Returns: Row containing favorites icon, title, and sort dropdown.
   Widget _buildHeader(bool isDesktop) {
     return Row(
       children: [
@@ -317,12 +356,23 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
         SortDropdown(
           value: controller.sort,
           isDesktop: isDesktop,
-          onChanged: controller.changeSort,
+          onChanged: (newValue) {
+            controller.changeSort(newValue); 
+          },
         ),
       ],
     );
   }
 
+  /// Builds the actions row below the header.
+  ///
+  /// Shows:
+  /// - Recipe count
+  /// - Selection mode toggle button
+  /// - Select all/none button
+  /// - Delete selected button (when in selection mode)
+  ///
+  /// Returns: Row with action buttons.
   Widget _buildActionsRow() {
     return Row(
       children: [
@@ -331,21 +381,21 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
         TextButton.icon(
           onPressed: () => setState(() => selectionMode = !selectionMode),
-          icon: const Icon(Icons.check_box_outlined, color: primaryOrange),
-          label: const Text('Auswählen', style: TextStyle(color: primaryOrange)),
+          icon: const Icon(Icons.check_box_outlined, color: AppPalette.primary),
+          label: const Text('Auswählen', style: TextStyle(color: AppPalette.primary)),
           style: TextButton.styleFrom(
-          foregroundColor: Colors.grey, 
+          foregroundColor: AppPalette.grey400, 
   ),
         ),
 
         TextButton(
           onPressed: controller.items.isEmpty ? null : _toggleSelectAll,
            style: TextButton.styleFrom(
-            foregroundColor: Colors.black,
+            foregroundColor: AppPalette.black,
           ),
           child: Text(
             selectedIds.length == controller.items.length ? 'Keine' : 'Alle',
-            style: const TextStyle(color: primaryOrange),
+            style: const TextStyle(color: AppPalette.primary),
           ),
         ),
 
@@ -353,7 +403,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
         if (selectionMode && selectedIds.isNotEmpty)
           TextButton.icon(
-            onPressed: _confirmRemoveSelected,
+            onPressed: () {
+              _confirmRemoveSelected();
+            },
             icon: const Icon(Icons.delete, color: primaryOrange),
             label: const Text('Löschen', style: TextStyle(color: primaryOrange)),
           ),
@@ -361,12 +413,23 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     );
   }
 
+  /// Builds the responsive grid of favorite recipes.
+  ///
+  /// Displays recipes in a grid with appropriate sizing for desktop/mobile.
+  /// Shows loading indicator or "load more" button as needed.
+  ///
+  /// [isDesktop]: Determines grid layout parameters.
+  /// Returns: Column containing recipe grid and pagination controls.
   Widget _buildGrid(bool isDesktop) {
     if (controller.items.isEmpty && !controller.loading) {
       return const Center(child: Text('Deine Merkliste ist leer'));
     }
 
-    final childAspectRatio = isDesktop ? 0.96 : 0.85;
+    final childAspectRatio = isDesktop ? 0.93 : 0.83;
+    final crossAxisSpacing = isDesktop ? 30.0 : 15.0;
+    final mainAxisSpacing = isDesktop ? 30.0 : 15.0;
+    final titleFontSize = isDesktop ? 14.0 : 13.0;
+
     return Column(
       children: [
         GridView.builder(
@@ -375,13 +438,13 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
           itemCount: controller.items.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: isDesktop ? 4 : 2,
-            crossAxisSpacing: 30,
-            mainAxisSpacing: 30,
+            crossAxisSpacing: crossAxisSpacing,
+            mainAxisSpacing: mainAxisSpacing,
             childAspectRatio: childAspectRatio,
           ),
+          
           itemBuilder: (_, i) {
             final r = controller.items[i];
-
             return RecipeCard(
               recipe: r,
               onOpen: () {
@@ -391,7 +454,10 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
                   arguments: r.id,
                 );
               },
-              onDelete: () => _confirmRemoveSingle(r),
+              titleFontSize: titleFontSize,
+              onDelete: () {
+                _confirmRemoveSingle(r);
+              },
               selectable: selectionMode,
               selected: selectedIds.contains(r.id),
               onSelectToggle: () => _toggleSelection(r.id),
@@ -405,7 +471,9 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
 
         if (!controller.loading && controller.hasMore)
           TextButton(
-            onPressed: controller.loadMore,
+            onPressed: () {
+              controller.loadMore();
+            },
             child: const Text('mehr laden'),
           ),
       ],

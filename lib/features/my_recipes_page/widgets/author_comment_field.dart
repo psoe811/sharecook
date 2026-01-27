@@ -1,6 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:sharecook/shared/constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
+/// Text field for recipe author comments, tips, and additional notes.
+///
+/// Provides a multi-line text input for recipe creators to add:
+/// - Personal cooking tips and tricks
+/// - Recipe variations or substitutions
+/// - Serving suggestions
+/// - Storage or preparation notes
+/// - Any other helpful information for users
 class AuthorCommentField extends StatelessWidget {
   final TextEditingController controller;
 
@@ -8,6 +16,7 @@ class AuthorCommentField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -23,49 +32,7 @@ class AuthorCommentField extends StatelessWidget {
           decoration:  InputDecoration(
             hintText: "Kommentare, Tipps & Tricks",
             filled: true,
-            fillColor: Color(0xFFFFF9F2),
-
-           border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Colors.grey),
-            ),
-
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(
-                color: Color.fromARGB(255, 106, 160, 241), 
-                width: 2.0,
-              ),
-            ),
-
-             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(
-                color: Colors.grey,
-              ),
-            ),
-
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(
-                color: primaryOrange,
-                width: 2.0,
-              ),
-            ),
-            
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(
-                color: primaryOrange,
-                width: 2.0,
-              ),
-            ),
-
-            errorStyle: const TextStyle(
-              color: primaryOrange,  
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
+            fillColor: isDarkTheme? AppPalette.grey800 : AppPalette.lightSand,
           ),
         ),
       ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../providers/auth_provider.dart';
 
 /// Registration page for creating new user accounts.
@@ -68,8 +69,10 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
 
   bool _showPassword = false;
   bool _showRepeatPassword = false;
-
+  
   final _formKey = GlobalKey<FormState>();
+  
+  final Color hintStyleText = AppPalette.grey400;
 
   @override
   void initState() {
@@ -100,6 +103,8 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
     // In this case, if the authentication information changes, the page gets rebuilt, to reflect those changes.
     final auth = ref.watch(authProvider.notifier);
 
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+
     return SafeArea(
       child: Center(
         child: ConstrainedBox(
@@ -114,7 +119,8 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                 SizedBox(
                   height: hSpacing*15,
                   child: Image(
-                    image: NetworkImage("https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png"),
+                    image: NetworkImage(isDarkTheme? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark10.png"
+                    : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png"),
                     fit: BoxFit.fitHeight,
                   ),
                 ),
@@ -125,11 +131,11 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                       // ---------------- USERNAME ----------------
                       TextFormField(
                         controller: _userNameController,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           border: OutlineInputBorder(),
                           labelText: 'Username',
                           hintText: 'Geben Sie Ihren Nutzernamen ein',
-                          hintStyle: TextStyle(color: Colors.grey),
+                          hintStyle: TextStyle(color: hintStyleText),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -153,11 +159,11 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                       // ---------------- EMAIL ----------------
                       TextFormField(
                         controller: _emailController,
-                        decoration: const InputDecoration(
+                        decoration:  InputDecoration(
                           border: OutlineInputBorder(),
                           labelText: 'E-Mail',
                           hintText: 'Geben Sie Ihre E-Mail ein',
-                          hintStyle: TextStyle(color: Colors.grey),
+                          hintStyle: TextStyle(color: hintStyleText),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {

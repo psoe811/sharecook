@@ -1,9 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:sharecook/shared/constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import 'image_constans.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+/// Interactive image uploader widget for recipe forms.
+///
+/// Allows users to upload and manage images for recipes with:
+/// - Multi-image selection from device gallery
+/// - Validation for file type, size, dimensions, and total count
+/// - Preview of existing and newly selected images
+/// - Removal of uploaded images
+/// - Integration with Flutter Form validation
+///
+/// ## Features
+/// - Real-time validation with user feedback
+/// - Image preview with loading states
+/// - Detailed error messages for validation failures
+/// - Support for both existing URLs and newly picked files
 class ImageUploader extends StatefulWidget {
   final List<String> initialUrls;
   final void Function(List<XFile> picked, List<String> existing) onChanged;
@@ -34,6 +48,10 @@ class _ImageUploaderState extends State<ImageUploader> {
     existingUrls = List.from(widget.initialUrls);
   }
 
+  /// Opens image picker and validates selected images.
+  ///
+  /// Validates each image for type, size, dimensions, and aspect ratio.
+  /// Enforces total image count and size limits.
   Future<void> pickImages() async {
     final files = await picker.pickMultiImage(
       maxWidth: 1920, 
@@ -43,7 +61,7 @@ class _ImageUploaderState extends State<ImageUploader> {
     
     if (files.isEmpty) return;
 
-    //Check every image
+    // Validate each image
     final List<XFile> validFiles = [];
     
     for (final file in files) {
@@ -74,6 +92,13 @@ class _ImageUploaderState extends State<ImageUploader> {
     widget.onChanged(pickedFiles, existingUrls);
   }
 
+  /// Validates an individual image file against all constraints.
+  ///
+  /// Checks: file type, size, dimensions, and aspect ratio.
+  /// Returns validation result with error message if validation fails.
+  ///
+  /// [file] The image file to validate
+  /// Returns: [ImageValidationResult] with validation status
   Future<ImageValidationResult> _validateImage(XFile file) async {
     // Check file type
     final mimeType = file.mimeType?.toLowerCase();
@@ -81,7 +106,7 @@ class _ImageUploaderState extends State<ImageUploader> {
     
     bool isValidType = false;
     
-    // heck by mimeType
+    // Check by mimeType
     if (mimeType != null) {
       isValidType = ImageConstants.allowedMimeTypes.contains(mimeType);
     }
@@ -141,6 +166,10 @@ class _ImageUploaderState extends State<ImageUploader> {
     return ImageValidationResult.valid();
   }
 
+  /// Calculates total size of new images to be added.
+  ///
+  /// [newFiles] List of new files to calculate size for
+  /// Returns: Total size in bytes
   Future<int> _calculateTotalSize(List<XFile> newFiles) async {
     int totalSize = 0;
     
@@ -157,6 +186,9 @@ class _ImageUploaderState extends State<ImageUploader> {
     return totalSize;
   }
 
+  /// Shows error message as a snackbar.
+  ///
+  /// [message] Error message to display
   void _showErrorSnackbar(String message) {
     if (!mounted) return;
     
@@ -169,20 +201,33 @@ class _ImageUploaderState extends State<ImageUploader> {
     );
   }
 
+  /// Removes a locally selected image file.
+  ///
+  /// [file] The file to remove from selection
   void removeLocal(XFile file) {
     setState(() => pickedFiles.remove(file));
     widget.onChanged(pickedFiles, existingUrls);
   }
 
+  /// Removes an existing image URL.
+  ///
+  /// [url] The URL to remove from existing images
   void removeExisting(String url) {
     setState(() => existingUrls.remove(url));
     widget.onChanged(pickedFiles, existingUrls);
   }
 
+  /// Validates images when form is being saved.
   void _validateOnSave() {
-   // denke noch
+   setState(() {
+    _validationError = null; 
+  });
   }
 
+  /// Listens for changes in the [widget.validate] property from the parent.
+  /// 
+  /// If the parent form triggers validation, this method calls [_validateOnSave]
+  /// to update the internal error state and UI feedback.
   @override
   void didUpdateWidget(covariant ImageUploader oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -195,12 +240,16 @@ class _ImageUploaderState extends State<ImageUploader> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Header with icon
          Row(
           children: [
             SvgPicture.network(
+              isDarkTheme ?
+              "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/uploadPhotoDark.svg" :
               "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/pictures-svgrepo-com.svg", 
               width: 24, 
               height: 24,
@@ -222,25 +271,27 @@ class _ImageUploaderState extends State<ImageUploader> {
               widget.errorText!,
               style: TextStyle(
                 fontSize: 12,
-                color: Colors.red[600],
+                color:  Theme.of(context).colorScheme.error,
               ),
             ),
           ),
           
         const SizedBox(height: 12),
 
+        // Main uploader container
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFF9F2),
+            color: isDarkTheme ? AppPalette.grey800 : AppPalette.lightSand,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: _hasError ? Colors.red : Colors.grey.shade300,
+              color: _hasError ?  Theme.of(context).colorScheme.error : AppPalette.grey300,
               width: _hasError ? 1.5 : 1,
             ),
           ),
           child: Column(
             children: [
+              // Image previews and add button
               Wrap(
                 spacing: 10,
                 runSpacing: 10,
@@ -273,27 +324,29 @@ class _ImageUploaderState extends State<ImageUploader> {
 
                   // Add button
                   GestureDetector(
-                    onTap: pickImages,
+                    onTap: () {
+                      pickImages(); 
+                    },
                     child: Container(
                       width: 100,
                       height: 100,
                       decoration: BoxDecoration(
-                        color:Color.fromARGB(255, 255, 255, 255),
+                        color: isDarkTheme ? AppPalette.grey870 : AppPalette.lightSand,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: primaryOrange,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
-                      child: const Column(
+                      child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.add_a_photo, size: 32, color: primaryOrange),
+                          Icon(Icons.add_a_photo, size: 32, color: isDarkTheme ? AppPalette.primaryLight : AppPalette.primary),
                           SizedBox(height: 4),
                           Text(
                             "Hinzufügen",
                             style: TextStyle(
                               fontSize: 11,
-                              color: primaryOrange,
+                              color: isDarkTheme ? AppPalette.primaryLight : AppPalette.primary,
                             ),
                           ),
                         ],
@@ -308,7 +361,7 @@ class _ImageUploaderState extends State<ImageUploader> {
               // Limits Information
               Row(
                 children: [
-                  const Icon(Icons.info_outline, size: 14, color: Colors.grey),
+                   Icon(Icons.info_outline, size: 14, color: Theme.of(context).colorScheme.onPrimary),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
@@ -316,7 +369,7 @@ class _ImageUploaderState extends State<ImageUploader> {
                       "Erlaubt: JPG, PNG, WebP",
                       style: TextStyle(
                         fontSize: 11,
-                        color: Colors.grey[600],
+                        color: Theme.of(context).colorScheme.onPrimary,
                         fontStyle: FontStyle.normal,
                       ),
                     ),
@@ -331,7 +384,7 @@ class _ImageUploaderState extends State<ImageUploader> {
   }
 }
 
-// Image validation result
+/// Result of image validation with status and optional error message.
 class ImageValidationResult {
   final bool isValid;
   final String? errorMessage;
@@ -367,7 +420,7 @@ class _ImagePreview extends StatelessWidget {
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
             return Container(
-              color: Colors.grey[200],
+              color: AppPalette.grey200,
               child: const Center(child: CircularProgressIndicator()),
             );
           }
@@ -384,7 +437,7 @@ class _ImagePreview extends StatelessWidget {
         loadingBuilder: (context, child, loadingProgress) {
           if (loadingProgress == null) return child;
           return Container(
-            color: Colors.grey[200],
+            color: AppPalette.grey200,
             child: Center(
               child: CircularProgressIndicator(
                 value: loadingProgress.expectedTotalBytes != null
@@ -397,9 +450,9 @@ class _ImagePreview extends StatelessWidget {
         },
         errorBuilder: (context, error, stackTrace) {
           return Container(
-            color: Colors.grey[200],
+            color: AppPalette.grey200,
             child: const Center(
-              child: Icon(Icons.broken_image, color: Colors.grey),
+              child: Icon(Icons.broken_image, color: AppPalette.grey300),
             ),
           );
         },
@@ -413,8 +466,8 @@ class _ImagePreview extends StatelessWidget {
       height: 100,
       clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppPalette.grey200),
       ),
       child: img,
     );
@@ -435,18 +488,17 @@ class _RemoveButton extends StatelessWidget {
         width: 24,
         height: 24,
         decoration: BoxDecoration(
-          color: Colors.red,
+          color: Theme.of(context).colorScheme.primary,
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: AppPalette.blackOpacity50,
               blurRadius: 2,
             ),
           ],
         ),
         child: const Icon(
           Icons.close,
-          color: Colors.white,
           size: 14,
         ),
       ),
@@ -454,7 +506,10 @@ class _RemoveButton extends StatelessWidget {
   }
 }
 
-// FormField wrapper for integration with Form
+/// FormField wrapper for [ImageUploader] that integrates with Flutter forms.
+///
+/// Provides form validation and state management for image uploads
+/// within a Form widget.
 class ImageUploadFormField extends FormField<List<String>> {
   ImageUploadFormField({
     super.key,

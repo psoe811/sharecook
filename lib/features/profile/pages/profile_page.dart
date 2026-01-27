@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sharecook/shared/constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../../shared/widgets/app_navigation/responsive_nav.dart';
 import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../shared/widgets/footer/responsive_footer.dart';
+import '../../../core/device/device_provider.dart';
+import '../../../core/device/device_type.dart';
 
 /// User information display page.
 class UserProfile extends ConsumerWidget {
@@ -11,10 +14,16 @@ class UserProfile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final deviceType = ref.watch(deviceProvider);
+    final isDesktop = deviceType == DeviceType.desktop;
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+
     final nav = ResponsiveNav.build(
       context,
       ref,
-      "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
+      isDarkTheme 
+        ? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark.png"
+        : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
       null,
     );
 
@@ -23,46 +32,54 @@ class UserProfile extends ConsumerWidget {
     // For desktop version
     if (nav.isDesktop) {
       return Scaffold(
-        backgroundColor: Colors.white,
         body: Column(
           children: [
             nav.widget,
-            
-            // Main content
-            SizedBox(height: 30),
-            Center(
-              child: _buildAvatar(user?.profilePicture, 200)
-            ),
-            SizedBox(height: 30),
-            Center(
-              child: SizedBox(
-                width: 400,
+            Expanded(
+              child: SingleChildScrollView(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _infoRow(Icons.person, user?.username ?? 'Username Error'),
-                    const SizedBox(height: 30),
-                    _infoRow(Icons.email, user?.email ?? 'E-Mail Error'),
-                    const SizedBox(height: 30),
-                    _infoRow(Icons.numbers, user?.userId ?? 'ID Error'),
-                    const SizedBox(height: 60),
-                  ],
-                ),
-              ),
-            ),
-            Center(
-              child: ElevatedButton(
-                onPressed: () => Navigator.of(context).pushNamed('/profile/edit'),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.edit),
-                    SizedBox(width: 5),
-                    Text('Profil bearbeiten')
-                  ],
-                ),
-              ),
-            ),
+                    // Main content
+                    SizedBox(height: 30),
+                    Center(
+                        child: _buildAvatar(user?.profilePicture, 200)
+                      ),
+                      SizedBox(height: 30),
+                      Center(
+                        child: SizedBox(
+                          width: 400,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _infoRow(Icons.person, user?.username ?? 'Username Error'),
+                              const SizedBox(height: 30),
+                              _infoRow(Icons.email, user?.email ?? 'E-Mail Error'),
+                              const SizedBox(height: 30),
+                              _infoRow(Icons.numbers, user?.userId ?? 'ID Error'),
+                              const SizedBox(height: 60),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Center(
+                        child: ElevatedButton(
+                          onPressed: () => Navigator.of(context).pushNamed('/profile/edit'),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.edit),
+                              SizedBox(width: 5),
+                              Text('Profil bearbeiten')
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 60),
+                      const ResponsiveFooter(),
+                  ]
+                )
+              )
+            )
           ],
         ),
       );
@@ -72,68 +89,86 @@ class UserProfile extends ConsumerWidget {
     return Scaffold(
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
-      backgroundColor: Colors.white,
-      body: Column(
-        children: [          
-          // Main content
-          SizedBox(height: 20),
-          Center(
-            child: _buildAvatar(user?.profilePicture, 150)
-          ),
-          SizedBox(height: 20),
-          Center(
-            child: SizedBox(
-              width: 400,
+      body: 
+      SingleChildScrollView(
+        child:  Column(
+          children: [   
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: isDesktop ? 100 : 20,
+                vertical: isDesktop ? 32 : 16,
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _infoRow(Icons.person, user?.username ?? 'Error'),
-                  const SizedBox(height: 20),
-                  _infoRow(Icons.email, user?.email ?? 'Error'),
-                  const SizedBox(height: 20),
-                  _infoRow(Icons.numbers, user?.userId ?? 'Error'),
-                  const SizedBox(height: 20),
-                ],
+                // Main content
+                SizedBox(height: 20),
+                Center(
+                  child: _buildAvatar(user?.profilePicture, 150)
+                ),
+                SizedBox(height: 20),
+                Center(
+                  child: SizedBox(
+                    width: 400,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _infoRow(Icons.person, user?.username ?? 'Error'),
+                        const SizedBox(height: 20),
+                        _infoRow(Icons.email, user?.email ?? 'Error'),
+                        const SizedBox(height: 20),
+                        _infoRow(Icons.numbers, user?.userId ?? 'Error'),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
+                  ),
+                ),
+                Center(
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.of(context).pushNamed('/profile/edit'),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.edit),
+                        SizedBox(width: 5),
+                        Text('Profil bearbeiten')
+                      ],
+                    ),
+                  ),
+                ),
+               ] 
               ),
             ),
-          ),
-          Center(
-            child: ElevatedButton(
-              onPressed: () => Navigator.of(context).pushNamed('/profile/edit'),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.edit),
-                  SizedBox(width: 5),
-                  Text('Profil bearbeiten')
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+              const SizedBox(height: 60),
+              const ResponsiveFooter(),       
+          ],
+        ),
+      )
     );
   }
 
   /// Creates a new Row starting with an icon and provided text.
   Widget _infoRow(IconData icon, String text) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           width: 28,
           height: 28,
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: primaryOrange,
+            color: AppPalette.primary,
           ),
           child: Icon(icon),
         ),
         const SizedBox(width: 14),
-        Text(
-          text,
-          style: const TextStyle(
-            fontSize: 16,
-            height: 1.4,
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 16,
+              height: 1.4,
+            ),
+            softWrap: true,
           ),
         ),
       ],

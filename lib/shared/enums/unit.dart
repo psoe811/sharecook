@@ -22,7 +22,7 @@ enum Unit {
   jar('Glas', 'Glas', 1);
 
   final String abbreviation; 
-  final String displayName;   // Full name in German
+  final String displayName;   
   final double toBaseFactor;
 
   const Unit(this.abbreviation, this.displayName, this.toBaseFactor);
@@ -58,26 +58,21 @@ enum UnitCategory {
 }
 
 extension UnitConversion on Unit {
-  /// Категория единицы (что с чем можно суммировать)
   UnitCategory get category {
     switch (this) {
-      // вес
       case Unit.gram:
       case Unit.kilogram:
         return UnitCategory.weight;
 
-      // объем
       case Unit.milliliter:
       case Unit.liter:
         return UnitCategory.volume;
 
-      // всё остальное — штуки
       default:
         return UnitCategory.count;
     }
   }
 
-  /// коэффициент перевода в базовую единицу
   /// gram / ml / piece = 1
   double get toBaseFactor {
     switch (this) {

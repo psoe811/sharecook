@@ -4,7 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/device/device_provider.dart';
 import '../../../core/device/device_type.dart';
 
-
+/// Header component for week navigation in the meal planner.
+///
+/// Displays the current week range with navigation controls:
+/// - Previous week button (left chevron)
+/// - Current week label (e.g., "12 Aug - 18 Aug 2024")
+/// - "Heute" button to return to current week
+/// - Next week button (right chevron)
+///
+/// Automatically adjusts font size based on device type for optimal
+/// readability across mobile, tablet, and desktop devices.
 class WeekHeader extends ConsumerWidget {
   const WeekHeader({super.key});
 
@@ -17,23 +26,25 @@ class WeekHeader extends ConsumerWidget {
 
     double weekFontSize;
 
-switch (deviceType) {
-  case DeviceType.mobile:
-    weekFontSize = 16;
-    break;
-  case DeviceType.tablet:
-    weekFontSize = 17;
-    break;
-  case DeviceType.desktop:
-    weekFontSize = 18;
-    break;
-}
+    // Responsive font sizing based on device type
+    switch (deviceType) {
+      case DeviceType.mobile:
+        weekFontSize = 16;
+        break;
+      case DeviceType.tablet:
+        weekFontSize = 17;
+        break;
+      case DeviceType.desktop:
+        weekFontSize = 18;
+        break;
+    }
 
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 0, 0, 5),
       child: Row(
         children: [
+          // Previous week navigation
           IconButton(
             onPressed: () {
               ref.read(mealPlannerProvider.notifier).previousWeek();
@@ -41,6 +52,7 @@ switch (deviceType) {
             icon: const Icon(Icons.chevron_left),
           ),
 
+          // Week label and today button
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -57,15 +69,16 @@ switch (deviceType) {
                   onPressed: () {
                     ref.read(mealPlannerProvider.notifier).goToCurrentWeek();
                   },
-                  child: const Text('Heute'),
-                  style: TextButton.styleFrom(
+                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                   ),
+                  child: const Text('Heute'),
                 ),
               ],
             ),
           ),
 
+          // Next week navigation
           IconButton(
             onPressed: () {
               ref.read(mealPlannerProvider.notifier).nextWeek();

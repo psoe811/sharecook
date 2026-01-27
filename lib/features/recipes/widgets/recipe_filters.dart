@@ -1,28 +1,56 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 import '../../../shared/enums/category_type.dart' as my;
 import '../../../shared/enums/challenge_level.dart';
 import '../state/recipe_filter_state.dart';
 
+/// Filter panel for the recipe browse/search pages.
+///
+/// This widget renders the complete filter UI and binds directly to
+/// [recipeFilterProvider]. It is used in two contexts:
+/// - **Desktop**: as a left sidebar (usually non-scrollable, parent scrolls)
+/// - **Mobile**: inside a bottom sheet (often scrollable within the sheet)
+///
+/// ## Features
+/// - Category selection grouped by domain (diet, main dishes, meal types, desserts, extras)
+/// - Difficulty filter (chips)
+/// - Time bucket filter (chips)
+/// - "Reset" action that restores default filter state
+///
+/// ## Parameters
+/// - [isMobile] toggles styling differences (e.g. shadows)
+/// - [scrollable] wraps the content in a [SingleChildScrollView] when needed
 class RecipeFilters extends ConsumerWidget {
+  /// Whether this filter panel is rendered for mobile UX (e.g. inside a sheet).
   final bool isMobile;
+
+  /// Whether the inner content should be scrollable.
+  ///
+  /// This is useful when the widget is placed inside a constrained container
+  /// (e.g. a modal bottom sheet).
   final bool scrollable;
 
+  /// Creates the filter panel.
   const RecipeFilters({
     super.key,
     this.isMobile = false,
     this.scrollable = true,
   });
 
+  /// Builds the filter panel UI and wires user actions to [RecipeFilterNotifier].
+  ///
+  /// The current selected values are read from [RecipeFilterState] via
+  /// `ref.watch(recipeFilterProvider)`.
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(recipeFilterProvider);
     final notifier = ref.read(recipeFilterProvider.notifier);
 
     final boxDecoration = BoxDecoration(
-      color: Colors.white,
-      border: Border.all(color: Colors.grey.shade300),
+      color: Theme.of(context).colorScheme.surfaceContainer,
+      border: Border.all(color: AppPalette.grey300),
       borderRadius: BorderRadius.circular(14),
       boxShadow: isMobile
           ? []
@@ -38,7 +66,7 @@ class RecipeFilters extends ConsumerWidget {
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header bleibt fix
+        // Header (title + reset)
         Row(
           children: [
             const Text(
@@ -92,7 +120,6 @@ class RecipeFilters extends ConsumerWidget {
           selected: state.categories,
           onToggle: notifier.toggleCategory,
         ),
-const SizedBox(height: 18),
 
         const SizedBox(height: 18),
 
@@ -124,7 +151,6 @@ const SizedBox(height: 18),
             ),
           ],
         ),
-        const SizedBox(height: 18),
 
         _SectionTitle('Zeitaufwand'),
         const SizedBox(height: 6),
@@ -172,8 +198,12 @@ const SizedBox(height: 18),
   }
 }
 
+/// Section header text used inside [RecipeFilters].
 class _SectionTitle extends StatelessWidget {
+  /// Title text to display.
   final String text;
+
+  /// Creates a section title label.
   const _SectionTitle(this.text);
 
   @override
@@ -185,9 +215,18 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
+/// Checkbox list for a group of categories.
+///
+/// Used by [RecipeFilters] to render multiple category groups
+/// (e.g. diet, meal types, desserts).
 class _CategoryList extends StatelessWidget {
+  /// Categories to render as checkboxes.
   final List<my.Category> categories;
+
+  /// Currently selected categories.
   final Set<my.Category> selected;
+
+  /// Callback invoked when a category is toggled.
   final void Function(my.Category) onToggle;
 
   const _CategoryList({
@@ -214,9 +253,18 @@ class _CategoryList extends StatelessWidget {
   }
 }
 
+/// Selectable chip used for difficulty and time bucket filters.
+///
+/// The chip uses an animated container to provide visual feedback when the
+/// selected state changes.
 class _Chip extends StatelessWidget {
+  /// Text shown inside the chip.
   final String label;
+
+  /// Whether this chip is currently selected.
   final bool selected;
+
+  /// Callback triggered when the chip is tapped.
   final VoidCallback onTap;
 
   const _Chip({
@@ -237,16 +285,16 @@ class _Chip extends StatelessWidget {
           curve: Curves.easeOut,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? Colors.black : Colors.white,
+            color: selected ? AppPalette.black : AppPalette.white,
             border: Border.all(
-              color: selected ? Colors.black : Colors.grey.shade300,
+              color: selected ? AppPalette.black : AppPalette.grey300,
             ),
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(
             label,
             style: TextStyle(
-              color: selected ? Colors.white : Colors.black87,
+              color: selected ? AppPalette.white : AppPalette.grey870,
               fontWeight: FontWeight.w600,
             ),
           ),

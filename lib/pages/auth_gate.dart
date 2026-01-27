@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
 import '../features/homepage/home_page.dart';
-import '../pages/my_homepage.dart';
 
 
 class AuthGate extends ConsumerWidget {

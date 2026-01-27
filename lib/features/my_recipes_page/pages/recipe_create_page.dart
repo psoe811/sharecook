@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 import '../../../shared/widgets/app_navigation/responsive_nav.dart';
 import '../../../shared/widgets/app_navigation/mobile_drawer.dart';
 import '../providers/recipe_create_provider.dart';
@@ -19,9 +20,17 @@ import '../widgets/author_comment_field.dart';
 import '../widgets/categories_selector.dart';
 import '../widgets/save_buttons_row.dart';
 import '../widgets/image_constans.dart';
-import 'package:sharecook/shared/constants.dart';
+import '../../../shared/widgets/footer/responsive_footer.dart';
 
-
+/// Page for creating or editing recipes.
+///
+/// Provides a comprehensive form for users to:
+/// - Create new recipes with all required information
+/// - Edit existing recipes (if [recipeId] is provided)
+/// - Upload images, manage ingredients and steps
+/// - Select categories and set cooking parameters
+///
+/// The form validates all inputs and provides real-time feedback.
 class RecipeFormPage extends ConsumerStatefulWidget {
   final String? recipeId; 
 
@@ -68,6 +77,10 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
     }
   }
 
+  /// Loads existing recipe data for editing.
+  ///
+  /// Fetches the recipe by ID and populates the form fields with
+  /// the existing data. Shows loading indicator during the process.
   Future<void> _loadRecipeData() async {
     if (widget.recipeId == null) return;
     
@@ -118,13 +131,23 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
     super.dispose();
   }
 
+  /// Validates and saves the recipe (create or update).
+  ///
+  /// Performs form validation, checks authentication, and either
+  /// creates a new recipe or updates an existing one based on mode.
+  /// Shows appropriate success/error messages.
   Future<void> _saveOrUpdateRecipe() async {
     _titleFocusNode.unfocus();
 
     final notifier = ref.read(recipeCreateProvider.notifier);
-    final state = ref.read(recipeCreateProvider);
     final auth = ref.read(authProvider).value;
 
+    // Updating title and comment from controllers
+    notifier.setTitle(_titleController.text);
+    notifier.setAuthorComment(_commentController.text);
+
+    final state = ref.read(recipeCreateProvider);
+    
     if (_isEditMode && state.originalRecipe != null && !notifier.hasChanges) {
       Navigator.pop(context);
       return;
@@ -137,10 +160,6 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
       );
       return;
     }
-
-    // Updating title and comment from controllers
-    notifier.setTitle(_titleController.text);
-    notifier.setAuthorComment(_commentController.text);
 
     // Ingredient validation
     if (state.ingredients.isEmpty) {
@@ -211,21 +230,24 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
     if (_isLoadingData) {
       return Scaffold(
         body: Center(
-          child: CircularProgressIndicator(color: primaryOrange),
+          child: CircularProgressIndicator(color: AppPalette.primary),
         ),
       );
     }
-
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+    
+    // Build responsive navigation based on screen size   
     final nav = ResponsiveNav.build(
       context,
       ref,
-      "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
+      isDarkTheme
+      ? "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/LogoDark.png"
+      : "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/Logo.png",
       null,
     );
 
     final state = ref.watch(recipeCreateProvider);
     final notifier = ref.read(recipeCreateProvider.notifier);
-    //final auth = ref.watch(authProvider).value;
 
     // Listening to isLoading changes
     ref.listen<bool>(
@@ -261,7 +283,7 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
           style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
-        Divider(color: Colors.grey.shade300),
+        Divider(color: AppPalette.grey300),
         const SizedBox(height: 24),
 
         Form(
@@ -317,8 +339,14 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
               const SizedBox(height: 30),
 
               // Ingredients
-              IngredientGroup(
-                initial: state.ingredients,
+              IngredientFormField(
+                initialValue: state.ingredients,
+                validator: (ingredients) {
+                  if (ingredients == null || ingredients.isEmpty) {
+                    return "Bitte fügen Sie mindestens eine Zutat hinzu";
+                  }
+                  return null;
+                },
                 onChanged: notifier.setIngredients,
               ),
               const SizedBox(height: 30),
@@ -382,7 +410,9 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
                   ref.read(recipeCreateProvider.notifier).reset();
                   Navigator.pop(context);
                 },
-                onSave: _saveOrUpdateRecipe,
+                onSave: () { 
+                  _saveOrUpdateRecipe();
+                },
               ),
               const SizedBox(height: 40),
             ],
@@ -391,12 +421,13 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
       ],
     );
 
+    // Desktop layout
     if (isDesktop) {
       return Scaffold(
-        backgroundColor: Colors.white,
         body: Column(
           children: [
             nav.widget,
+
             Expanded(
               child: ScrollConfiguration(
                 behavior: ScrollConfiguration.of(context).copyWith(
@@ -410,8 +441,16 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
                   thickness: 8,
                   child: SingleChildScrollView(
                     controller: _scrollController,
-                    padding: const EdgeInsets.symmetric(horizontal: 100),
-                    child: content,
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 100),
+                          child: content,
+                        ),
+                        const SizedBox(height: 60),
+                        const ResponsiveFooter(),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -421,8 +460,8 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
       );
     }
 
+    // Mobile layout with drawer navigation
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
       body: ScrollConfiguration(
@@ -436,8 +475,16 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
           thickness: 6,
           child: SingleChildScrollView(
             controller: _scrollController,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: content,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: content,
+                ), 
+                const SizedBox(height: 60),
+                const ResponsiveFooter(),
+              ],
+            ),  
           ),
         ),
       ),
@@ -445,7 +492,10 @@ class _RecipeFormPageState extends ConsumerState<RecipeFormPage> {
   }
 }
 
-// Updated Download Dialog Widget
+/// Loading dialog shown during recipe save/update operations.
+///
+/// Displays a circular progress indicator with a contextual message.
+/// Prevents user interaction while the operation is in progress.
 class _LoadingDialog extends StatelessWidget {
   final String message;
   
@@ -459,11 +509,11 @@ class _LoadingDialog extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppPalette.white,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: AppPalette.black.withValues(alpha: 0.1),
               blurRadius: 10,
               spreadRadius: 1,
             ),
@@ -473,7 +523,7 @@ class _LoadingDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const CircularProgressIndicator(
-              color: primaryOrange,
+              color: AppPalette.primary,
               strokeWidth: 3,
             ),
             const SizedBox(height: 16),
@@ -481,7 +531,7 @@ class _LoadingDialog extends StatelessWidget {
               message,
               style: TextStyle(
                 fontSize: 16,
-                color: Colors.grey[700],
+                color: AppPalette.grey700,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -490,7 +540,7 @@ class _LoadingDialog extends StatelessWidget {
               "Bitte warten Sie",
               style: TextStyle(
                 fontSize: 13,
-                color: Colors.grey[500],
+                color: AppPalette.grey500,
               ),
             ),
           ],

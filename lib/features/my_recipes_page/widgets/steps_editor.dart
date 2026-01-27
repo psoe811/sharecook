@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:sharecook/shared/constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
+/// Interactive editor for recipe preparation steps (Zubereitung).
+///
+/// Allows users to add, edit, delete, and reorder preparation steps
+/// for recipes. Features drag-and-drop reordering, validation,
+/// and theme-aware styling.
 class StepsEditor extends StatefulWidget {
   final List<String> initialSteps;
   final void Function(List<String>) onChanged;
@@ -42,6 +47,7 @@ class _StepsEditorState extends State<StepsEditor> {
     }
   }
 
+  /// Adds a new preparation step from the text input.
   void _addStep() {
     final text = controller.text.trim();
     if (text.isEmpty) return;
@@ -51,6 +57,9 @@ class _StepsEditorState extends State<StepsEditor> {
     widget.onChanged(_steps);
   }
 
+  /// Opens a dialog to edit an existing preparation step.
+  ///
+  /// [index] The index of the step to edit
   void _editStep(int index) {
     final ctrl = TextEditingController(text: _steps[index]);
 
@@ -84,22 +93,29 @@ class _StepsEditorState extends State<StepsEditor> {
     );
   }
 
+  /// Deletes a preparation step at the specified index.
+  ///
+  /// [index] The index of the step to delete
   void _deleteStep(int index) {
     setState(() => _steps.removeAt(index));
     widget.onChanged(_steps);
   }
 
+  /// Returns true if there's a validation error (field is required and empty).
   bool get _hasError => widget.validate && _steps.isEmpty;
 
   @override
   Widget build(BuildContext context) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        /// HEADER
+        // Header with icon
         Row(
           children: [
             SvgPicture.network(
+              isDarkTheme ?
+              "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/fryingPanDark.svg" :
               "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/frying-pan-svgrepo-com.svg", 
               width: 24, 
               height: 24,
@@ -114,6 +130,7 @@ class _StepsEditorState extends State<StepsEditor> {
 
         const SizedBox(height: 12),
 
+        // Error message display
         if (_hasError)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -121,12 +138,12 @@ class _StepsEditorState extends State<StepsEditor> {
               widget.errorText ?? "Bitte fügen Sie mindestens einen Schritt hinzu",
               style: TextStyle(
                 fontSize: 14,
-                color: primaryOrange,
+                color: Theme.of(context).colorScheme.error, 
               ),
             ),
           ),
 
-        /// LIST
+        // Steps list with reordering
         ReorderableListView(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -148,7 +165,7 @@ class _StepsEditorState extends State<StepsEditor> {
                 decoration: BoxDecoration(
                   border: _hasError 
                     ? Border(
-                        bottom: BorderSide(color: primaryOrange, width: 2),
+                        bottom: BorderSide( color: Theme.of(context).colorScheme.error, width: 2),
                       )
                     : null,
                 ),
@@ -171,7 +188,6 @@ class _StepsEditorState extends State<StepsEditor> {
                             _steps[i],
                             style: const TextStyle(
                               fontSize: 15,
-                              color: Colors.black87,
                             ),
                           ),
                         ],
@@ -195,12 +211,9 @@ class _StepsEditorState extends State<StepsEditor> {
 
         const SizedBox(height: 20),
 
-        /// INPUT
+        // New step input
         Text(
           "Schritt ${_steps.length + 1}",
-          style: TextStyle(
-            color: _hasError ? primaryOrange : Colors.black,
-          ),
         ),
         const SizedBox(height: 6),
 
@@ -212,22 +225,10 @@ class _StepsEditorState extends State<StepsEditor> {
                 decoration: InputDecoration(
                   hintText: "Was passiert in diesem Schritt?",
                   filled: true,
-                  fillColor: const Color(0xFFFFF9F2),
-                  border: OutlineInputBorder(
-                    borderSide: BorderSide(
-                      color: _hasError ? primaryOrange : Colors.grey,
-                      width: _hasError ? 1.5 : 1,
-                    ),
-                  ),
+                  fillColor: isDarkTheme ? AppPalette.grey800 : AppPalette.lightSand,
                   enabledBorder: OutlineInputBorder(
                     borderSide: BorderSide(
-                      color: _hasError ? primaryOrange : Colors.grey,
-                      width: _hasError ? 1.5 : 1,
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(
-                      color: _hasError ? Colors.red : Colors.blue,
+                      color: _hasError ? Theme.of(context).colorScheme.error : Colors.grey,
                       width: _hasError ? 1.5 : 1,
                     ),
                   ),
@@ -239,7 +240,7 @@ class _StepsEditorState extends State<StepsEditor> {
             IconButton(
               icon: Icon(
                 Icons.add_circle, 
-                color: primaryOrange ,
+                color: Theme.of(context).colorScheme.primary ,
                 size: 28,
               ),
               onPressed: _addStep,
@@ -253,6 +254,10 @@ class _StepsEditorState extends State<StepsEditor> {
   }
 }
 
+/// FormField wrapper for [StepsEditor] that integrates with Flutter forms.
+///
+/// Provides form validation and state management for preparation steps
+/// within a Form widget.
 class StepsFormField extends FormField<List<String>> {
   StepsFormField({
     super.key,

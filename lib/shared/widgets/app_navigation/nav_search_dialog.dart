@@ -1,20 +1,40 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
 import '../../../models/recipe.dart';
 import '../../../shared/enums/category_type.dart' as my;
 import '../../../features/recipes/services/recipe_service.dart';
 
 
- 
+/// Global overlay entry used by [openNavSearchDialog] to ensure only one search
+/// overlay is shown at a time.
 OverlayEntry? _entry;
+
+/// Debounce timer for query changes to avoid triggering a backend request on
+/// every keystroke.
 Timer? _debounce;
 
-/// Öffnet ein Search-Overlay unter der Navbar.
-/// - Live Vorschläge (Rezepte + Kategorien)
-/// - Enter => "Alle Ergebnisse anzeigen" (navigiert später in Nav)
-/// - Klick auf Rezept => direkt Detail
-/// - Klick auf Kategorie => CategoryRecipesPage
+/// Opens a navigation search overlay below the top navigation bar.
+///
+/// The overlay provides a quick search experience with live suggestions:
+/// - **Recipes** are fetched via [RecipeService.searchRecipes] (limited preview)
+/// - **Categories** are matched locally against [my.Category] values
+///
+/// ## User interactions
+/// - Typing triggers debounced suggestion loading.
+/// - Submitting (Enter/Search) returns the query string.
+/// - Tapping a recipe navigates directly to the recipe detail page.
+/// - Tapping a category navigates to the category recipe list page.
+/// - Clicking outside the panel closes the overlay.
+///
+/// ## Return value
+/// Returns a `Future<String?>`:
+/// - `String` when the user submits a query or chooses "show all results"
+/// - `null` when the overlay is dismissed
+///
+/// The caller (navigation layer) can use the returned query to navigate to a
+/// dedicated results page.
 Future<String?> openNavSearchDialog(
   BuildContext context, {
   double topOffset = 90,
@@ -37,6 +57,10 @@ Future<String?> openNavSearchDialog(
   final categories = ValueNotifier<List<my.Category>>(<my.Category>[]);
   final isLoading = ValueNotifier<bool>(false);
 
+    /// Closes the overlay and completes the returned future.
+  ///
+  /// Disposes all local controllers/notifiers and removes the global overlay entry.
+  /// If [result] is provided, it is returned to the caller.
   void close([String? result]) {
     _debounce?.cancel();
     _debounce = null;
@@ -56,6 +80,13 @@ Future<String?> openNavSearchDialog(
     }
   }
 
+  /// Loads live suggestions for the given query.
+  ///
+  /// - Recipes are fetched from the backend (preview is limited to a small set).
+  /// - Categories are matched locally based on name/displayName to avoid
+  ///   unnecessary backend calls.
+  ///
+  /// Empty queries clear all suggestions.
   Future<void> fetchSuggestions(String q) async {
     final query = q.trim();
     if (query.isEmpty) {
@@ -87,6 +118,10 @@ Future<String?> openNavSearchDialog(
     }
   }
 
+  /// Debounced handler for search input changes.
+  ///
+  /// Uses a short debounce window so the backend is not queried for every
+  /// keystroke while still feeling responsive.
   void onTextChanged(String v) {
     // debounce, damit nicht bei jedem Keypress Supabase feuert
     _debounce?.cancel();
@@ -125,14 +160,14 @@ Future<String?> openNavSearchDialog(
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppPalette.white,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.grey.shade300),
+                        border: Border.all(color: AppPalette.grey300),
                         boxShadow: [
                           BoxShadow(
                             blurRadius: 25,
                             spreadRadius: 2,
-                            color: Colors.black.withValues(alpha: 0.15),
+                            color: AppPalette.black.withValues(alpha: 0.15),
                           ),
                         ],
                       ),
@@ -174,13 +209,13 @@ Future<String?> openNavSearchDialog(
                           // Live suggestion area
                           ValueListenableBuilder<bool>(
                             valueListenable: isLoading,
-                            builder: (_, loading, __) {
+                            builder: (_, loading, _) {
                               return ValueListenableBuilder<List<my.Category>>(
                                 valueListenable: categories,
-                                builder: (_, cats, __) {
+                                builder: (_, cats, _) {
                                   return ValueListenableBuilder<List<Recipe>>(
                                     valueListenable: recipes,
-                                    builder: (_, recs, __) {
+                                    builder: (_, recs, _) {
                                       final q = controller.text.trim();
                                       final hasAnything =
                                           q.isNotEmpty && (cats.isNotEmpty || recs.isNotEmpty);
@@ -204,7 +239,7 @@ Future<String?> openNavSearchDialog(
                                               padding: const EdgeInsets.only(top: 6),
                                               child: Text(
                                                 'Keine Treffer für "$q".',
-                                                style: TextStyle(color: Colors.grey.shade700),
+                                                style: TextStyle(color: AppPalette.grey700),
                                               ),
                                             ),
 
@@ -287,6 +322,7 @@ Future<String?> openNavSearchDialog(
   return completer.future;
 }
 
+/// Small section header used inside the search overlay (e.g. "Categories", "Recipes").
 class _SectionTitle extends StatelessWidget {
   final String title;
   const _SectionTitle({required this.title});
@@ -303,6 +339,7 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
+/// List tile used to display a single category suggestion.
 class _CategoryTile extends StatelessWidget {
   final my.Category category;
   final VoidCallback onTap;
@@ -325,6 +362,10 @@ class _CategoryTile extends StatelessWidget {
   }
 }
 
+/// List tile used to display a single recipe suggestion.
+///
+/// Shows a small thumbnail if available and falls back to an icon placeholder
+/// when no image URL exists.
 class _RecipeTile extends StatelessWidget {
   final Recipe recipe;
   final VoidCallback onTap;
@@ -348,7 +389,7 @@ class _RecipeTile extends StatelessWidget {
           height: 46,
           child: imageUrl == null || imageUrl.isEmpty
               ? Container(
-                  color: Colors.grey.shade200,
+                  color: AppPalette.grey200,
                   child: const Icon(Icons.restaurant),
                 )
               : Image.network(imageUrl, fit: BoxFit.cover),

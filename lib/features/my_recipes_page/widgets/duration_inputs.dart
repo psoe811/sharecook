@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:sharecook/shared/constants.dart';
+import 'package:sharecook/core/theme/app_palette.dart';
 
+/// Interactive duration selector for recipe preparation time.
+///
+/// Allows users to set the cooking/preparation time with hours and minutes
+/// using increment/decrement controls. Features validation and error display
+/// for required fields. Uses theme-aware styling for both light and dark modes.
+///
+/// ## Features
+/// - Separate hour and minute controls
+/// - Increment/decrement buttons with visual feedback
+/// - Validation for required duration fields
+/// - Theme-aware colors and icons
+/// - Responsive layout for different screen sizes
 class DurationSelector extends StatefulWidget {
+  /// The initial hour count (default is 0).
   final int initialHours;
+
+  /// The initial minute count (default is 0).
   final int initialMinutes;
+
+  /// Callback that returns the updated [hours] and [minutes].
   final void Function(int hours, int minutes) onChanged;
+
+  /// Whether to highlight the widget with an error state.
   final bool validate; 
+
+  /// Message displayed when validation fails (selection is zero).
   final String? errorText; 
 
   const DurationSelector({
@@ -33,6 +54,11 @@ class _DurationSelectorState extends State<DurationSelector> {
     _minutes = widget.initialMinutes;
   }
 
+  /// Updates the hour value by the specified delta.
+  ///
+  /// Adjusts [_hours] within the 0-23 range.
+  ///
+  /// [delta] Amount to add/subtract from current hours
   void _updateHours(int delta) {
     setState(() {
       _hours = (_hours + delta).clamp(0, 23);
@@ -40,6 +66,7 @@ class _DurationSelectorState extends State<DurationSelector> {
     });
   }
 
+  /// Adjusts [_minutes] and overflows/underflows into [_hours] if necessary.
   void _updateMinutes(int delta) {
     setState(() {
       _minutes = (_minutes + delta).clamp(0, 59);
@@ -55,6 +82,7 @@ class _DurationSelectorState extends State<DurationSelector> {
     });
   }
 
+  /// Internal helper to trigger the [widget.onChanged] callback.
   void _notifyParent() {
     widget.onChanged(_hours, _minutes);
   }
@@ -62,13 +90,17 @@ class _DurationSelectorState extends State<DurationSelector> {
   @override
   Widget build(BuildContext context) {
     final hasError = widget.validate && _hours == 0 && _minutes == 0;
-    
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Header with icon
         Row(
           children: [
             SvgPicture.network(
+              isDarkTheme?
+              "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/timeDark.svg" :
               "https://zmkonnesatghhxwmujxa.supabase.co/storage/v1/object/public/website-assets/time-svgrepo-com.svg", 
               width: 24, 
               height: 24
@@ -88,6 +120,7 @@ class _DurationSelectorState extends State<DurationSelector> {
         ),
         const SizedBox(height: 6),
 
+        // Hour and minute selectors
         Row(
           children: [
             _timeSelector(
@@ -108,6 +141,7 @@ class _DurationSelectorState extends State<DurationSelector> {
           ],
         ),
         
+        // Error message
         if (hasError)
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -115,7 +149,7 @@ class _DurationSelectorState extends State<DurationSelector> {
               widget.errorText ?? "Bitte geben Sie die Dauer ein",
               style: TextStyle(
                 fontSize: 12,
-                color: const Color.fromARGB(255, 0, 0, 0),
+                color: Theme.of(context).colorScheme.error,
               ),
             ),
           ),
@@ -123,6 +157,16 @@ class _DurationSelectorState extends State<DurationSelector> {
     );
   }
   
+  /// Builds a time selector widget for hours or minutes.
+  ///
+  /// Creates a container with increment/decrement buttons and a value display.
+  ///
+  /// [label] Text label (e.g., "Stunden", "Minuten")
+  /// [value] Current numerical value
+  /// [hasError] Whether to show error styling
+  /// [onIncrement] Callback for increment button
+  /// [onDecrement] Callback for decrement button
+  /// Returns: A styled time selector widget
   Widget _timeSelector({
     required String label,
     required int value,
@@ -130,28 +174,31 @@ class _DurationSelectorState extends State<DurationSelector> {
     required VoidCallback onIncrement,
     required VoidCallback onDecrement,
   }) {
+    final bool isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: 160,
       height: 50,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF9F2),
-        borderRadius: BorderRadius.circular(8),
+        color: isDarkTheme ? AppPalette.grey800 : AppPalette.lightSand,
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: hasError ? primaryOrange : Colors.black,
+          color: hasError ? AppPalette.primaryLight : AppPalette.black,
           width: 1,
         ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          // Decrement button
           IconButton(
             onPressed: onDecrement,
             icon: const Icon(Icons.remove, size: 18),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
           ),
-          
+
+          // Value display
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -169,6 +216,7 @@ class _DurationSelectorState extends State<DurationSelector> {
             ],
           ),
           
+          // Increment button
           IconButton(
             onPressed: onIncrement,
             icon: const Icon(Icons.add, size: 18),
@@ -181,6 +229,10 @@ class _DurationSelectorState extends State<DurationSelector> {
   }
 }
 
+/// FormField wrapper for [DurationSelector] that integrates with Flutter forms.
+///
+/// Provides form validation and state management for duration selection
+/// within a Form widget.
 class DurationFormField extends FormField<Duration> {
   DurationFormField({
     super.key,
