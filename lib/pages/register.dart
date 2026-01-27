@@ -192,57 +192,57 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                         children: [
                           Expanded(
                             child: TextFormField(
-                        controller: _passwordController,
-                        obscureText: !_showPassword,
-                        enableSuggestions: false,
-                        autocorrect: false,
-                        decoration: InputDecoration(
-                          border: const OutlineInputBorder(),
-                          labelText: 'Password',
-                          hintText: 'Geben Sie ein sicheres Passwort ein',
-                          hintStyle: const TextStyle(color: Colors.grey),
-                          suffixIcon: ExcludeFocus(
-                            child: IconButton(
-                              onPressed: () {
-                                setState(() {
-                                  _showPassword = !_showPassword;
-                                });
+                              controller: _passwordController,
+                              obscureText: !_showPassword,
+                              enableSuggestions: false,
+                              autocorrect: false,
+                              decoration: InputDecoration(
+                                border: const OutlineInputBorder(),
+                                labelText: 'Password',
+                                hintText: 'Geben Sie ein sicheres Passwort ein',
+                                hintStyle: const TextStyle(color: Colors.grey),
+                                suffixIcon: ExcludeFocus(
+                                  child: IconButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        _showPassword = !_showPassword;
+                                      });
+                                    },
+                                    icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
+                                  ),
+                                ),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Bitte gib ein Passwort ein';
+                                }
+                                if (value.length < 6) {
+                                  return 'Das Passwort muss mindestens 6 Zeichen lang sein';
+                                }
+                                if (!RegExp(r'.*[a-z].*').hasMatch(value)) {
+                                  return 'Das Passwort muss mindestens einen kleinen Buchstaben enthalten';
+                                }
+                                if (!RegExp(r'.*[A-Z].*').hasMatch(value)) {
+                                  return 'Das Passwort muss mindestens einen großen Buchstaben enthalten';
+                                }
+                                if (!RegExp(r'.*[0-9].*').hasMatch(value)) {
+                                  return 'Das Passwort muss mindestens eine Zahl enthalten';
+                                }
+                                if (!RegExp(r'.*[^a-zA-Z0-9].*').hasMatch(value)) {
+                                  return 'Das Passwort muss mindestens ein Sonderzeichen enthalten';
+                                }
+                                return null;
                               },
-                              icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
+                              onFieldSubmitted: (_) {
+                                if (_formKey.currentState!.validate()) {
+                                  auth.signUp(
+                                    _emailController.text,
+                                    _passwordController.text,
+                                    _userNameController.text
+                                  );
+                                }
+                              },
                             ),
-                          ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Bitte gib ein Passwort ein';
-                          }
-                          if (value.length < 6) {
-                            return 'Das Passwort muss mindestens 6 Zeichen lang sein';
-                          }
-                          if (!RegExp(r'.*[a-z].*').hasMatch(value)) {
-                            return 'Das Passwort muss mindestens einen kleinen Buchstaben enthalten';
-                          }
-                          if (!RegExp(r'.*[A-Z].*').hasMatch(value)) {
-                            return 'Das Passwort muss mindestens einen großen Buchstaben enthalten';
-                          }
-                          if (!RegExp(r'.*[0-9].*').hasMatch(value)) {
-                            return 'Das Passwort muss mindestens eine Zahl enthalten';
-                          }
-                          if (!RegExp(r'.*[^a-zA-Z0-9].*').hasMatch(value)) {
-                            return 'Das Passwort muss mindestens ein Sonderzeichen enthalten';
-                          }
-                          return null;
-                        },
-                        onFieldSubmitted: (_) {
-                          if (_formKey.currentState!.validate()) {
-                            auth.signUp(
-                              _emailController.text,
-                              _passwordController.text,
-                              _userNameController.text
-                            );
-                          }
-                        },
-                      ),
                           ),
                           ExcludeFocus(
                             child: PopupMenuButton(
@@ -251,7 +251,7 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                                 const PopupMenuItem(
                                   enabled: false, // damit nichts auswählbar ist
                                   child: Text(
-                                    "Das Passwort braucht mindestens\n* Einen Kleinbuchstaben\n* Einen Großbuchstaben\n* Eine Zahl\n* Ein Sonderzeichen",
+                                    "Das Passwort braucht mindestens\n* einen Kleinbuchstaben\n* einen Großbuchstaben\n* eine Zahl\n* ein Sonderzeichen\nund muss mindestens 6 Zeichen lang sein.",
                                     style: TextStyle(fontSize: 14),
                                   ),
                                 ),

@@ -54,6 +54,8 @@ Das Frontend ist eine Flutter Application. Diverse Widgets verwenden die Datenba
 ### Zusätzlich - OpenFoodFacts
 OpenFoodFacts ist eine Externe Datenbank welche Nährwerte zu einer gigantischen liste an Lebensmitteln hält. Es wird beim erstellen eines Rezeptes verwendet, um die Nährwerte zu berechnen.
 
+#### Für mehr Infos zu den einzelnen Pages und Features der App, schauen sie bitte im [WIKI](https://git.thm.de/xd-praktikum/ws-25/kochrezepte-app-brezski/-/wikis/home) 
+
 ## Erfüllte Anforderungen & ToDo
 Anfangs wurden alle Anforderungen als User Stories auf einer Story Map festgehalten und es wurden ihnen Prioritäten zugewiesen von 1 (hoch) bis 3 (niedrig).
 #### Priorität 1 (Must have)
