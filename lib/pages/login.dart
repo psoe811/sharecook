@@ -140,14 +140,16 @@ class _LoginFormState extends ConsumerState<_LoginForm> {
                           labelText: 'Password',
                           hintText: 'Geben Sie Ihr Passwort ein',
                           hintStyle:  TextStyle(color: hintStyleText),
-                          suffixIcon: IconButton(
-                            onPressed: () {
-                              setState(() {
-                                _showPassword = !_showPassword;
-                              });
-                            },
-                            icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
-                          )
+                          suffixIcon: ExcludeFocus(
+                            child: IconButton(
+                              onPressed: () {
+                                setState(() {
+                                  _showPassword = !_showPassword;
+                                });
+                              },
+                              icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
+                            ),
+                          ),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
