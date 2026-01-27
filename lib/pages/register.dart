@@ -132,7 +132,6 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                           hintStyle: TextStyle(color: Colors.grey),
                         ),
                         validator: (value) {
-                          // TODO check if username is unique
                           if (value == null || value.isEmpty) {
                             return 'Bitte gib einen Nutzernamen ein';
                           }
@@ -183,7 +182,10 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                       SizedBox(height: hSpacing),
 
                       // ---------------- PASSWORD ----------------
-                      TextFormField(
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextFormField(
                         controller: _passwordController,
                         obscureText: !_showPassword,
                         enableSuggestions: false,
@@ -193,14 +195,16 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                           labelText: 'Password',
                           hintText: 'Geben Sie ein sicheres Passwort ein',
                           hintStyle: const TextStyle(color: Colors.grey),
-                          suffixIcon: IconButton(
-                            onPressed: () {
-                              setState(() {
-                                _showPassword = !_showPassword;
-                              });
-                            },
-                            icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
-                          )
+                          suffixIcon: ExcludeFocus(
+                            child: IconButton(
+                              onPressed: () {
+                                setState(() {
+                                  _showPassword = !_showPassword;
+                                });
+                              },
+                              icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
+                            ),
+                          ),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -233,6 +237,23 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                           }
                         },
                       ),
+                          ),
+                          ExcludeFocus(
+                            child: PopupMenuButton(
+                              icon: const Icon(Icons.info),
+                              itemBuilder: (context) => [
+                                const PopupMenuItem(
+                                  enabled: false, // damit nichts auswählbar ist
+                                  child: Text(
+                                    "Das Passwort braucht mindestens\n* Einen Kleinbuchstaben\n* Einen Großbuchstaben\n* Eine Zahl\n* Ein Sonderzeichen",
+                                    style: TextStyle(fontSize: 14),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
 
                       SizedBox(height: hSpacing),
 
@@ -247,14 +268,16 @@ class _RegisterFormState extends ConsumerState<_RegisterForm> {
                           labelText: 'Repeat Password',
                           hintText: 'Wiederholen Sie das Passwort',
                           hintStyle: const TextStyle(color: Colors.grey),
-                          suffixIcon: IconButton(
-                            onPressed: () {
-                              setState(() {
-                                _showRepeatPassword = !_showRepeatPassword;
-                              });
-                            },
-                            icon: Icon(_showRepeatPassword ? Icons.visibility_off : Icons.visibility),
-                          )
+                          suffixIcon: ExcludeFocus(
+                            child: IconButton(
+                              onPressed: () {
+                                setState(() {
+                                  _showRepeatPassword = !_showRepeatPassword;
+                                });
+                              },
+                              icon: Icon(_showRepeatPassword ? Icons.visibility_off : Icons.visibility),
+                            ),
+                          ),
                         ),
                         validator: (value) {
                           if (_passwordController.text.isNotEmpty) {

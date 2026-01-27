@@ -238,7 +238,9 @@ class _EditUserState extends ConsumerState<EditUser> {
       appBar: nav.widget as PreferredSizeWidget,
       drawer: const MobileDrawer(),
       backgroundColor: Colors.white,
-      body: Center(child: Column(
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(height: 20),
             EditableAvatar(
