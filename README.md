@@ -14,7 +14,7 @@
 Sharecook ist eine Multi-Platform Application zum Anschauen und Teilen von Kochrezepten. Benutzer können als Gäste Rezepte browsen und ein Account anlegen, um eigene Inhalte zu veröffentlichen. Zusätzlich können sich registrierte Benutzer Rezepte auf eine Merkliste und/oder einen Wochenplan hinzufügen. Des Weiteren lassen sich aus Rezepten automatisch Einkaufslisten erstellen lassen.
 
 ## Team und mein Beitrag
-Entwickelt im Team von vier Personen: Julian Dauenhauer, Karina Ovsiannikova, Shay Brezski und Pierre Simon Oyono Essam.
+Entwickelt von [Julian Dauenhauer](https://github.com/WubWubWeb), [Karina Ovsiannikova](https://github.com/karinaovs) und [Pierre Simon Oyono Essam](https://github.com/psoe811). Shay Brezski hat in der Anfangsphase mitgewirkt.
 
 Mein Beitrag (Pierre Simon Oyono Essam):
 - **Startseite:** Hero-Bereich, Rezept-Karussell, beliebte Kategorien und neueste Rezepte
