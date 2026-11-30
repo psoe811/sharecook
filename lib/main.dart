@@ -14,15 +14,24 @@ import 'package:intl/date_symbol_data_local.dart';
 ///
 /// The app is wrapped in a [ProviderScope] to enable Riverpod state management
 /// throughout the widget tree.
+///
+/// The Supabase URL and anon key are passed in at build time, e.g.:
+/// `flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...`
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Supabase init
-  await Supabase.initialize(
-    url: 'https://zmkonnesatghhxwmujxa.supabase.co',
-    anonKey:
-        'REMOVED_SUPABASE_ANON_KEY',
-  );
+  const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+
+  if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
+    throw StateError(
+      'Missing Supabase configuration. Start the app with '
+      '--dart-define=SUPABASE_URL=<url> --dart-define=SUPABASE_ANON_KEY=<key> '
+      '(see README).',
+    );
+  }
+
+  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
 
   // Enables locale-specific date formatting used across the UI.
   await initializeDateFormatting('de');

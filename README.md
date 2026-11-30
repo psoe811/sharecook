@@ -24,22 +24,32 @@ Mein Beitrag (Pierre Simon Oyono Essam):
 - **Dokumentation:** DartDoc-Kommentare für Startseite, Rezeptseite, Suche, Filter und Footer
 
 ## Projekt starten
-**Voraussetzungen:** Flutter 3.38 (Dart 3.10) und Chrome für die Web-Version
+**Voraussetzungen:** Flutter 3.38 (Dart 3.10), Chrome für die Web-Version und ein eigenes [Supabase](https://supabase.com)-Projekt
+
+### Supabase-Zugangsdaten eintragen
+Die App nutzt Supabase als Backend. Die Zugangsdaten sind **nicht** im Repository enthalten und müssen beim Start übergeben werden. Du findest sie in deinem Supabase-Projekt unter *Project Settings → API*:
+
+- `SUPABASE_URL`: die Project URL, z. B. `https://<dein-projekt>.supabase.co`
+- `SUPABASE_ANON_KEY`: der öffentliche **anon**-Key (niemals den `service_role`-Key verwenden)
+
+Ohne diese Werte bricht die App beim Start mit einem Hinweis ab.
+
+### Starten
 
 ```bash
 flutter pub get
-flutter run -d chrome
+flutter run -d chrome --dart-define=SUPABASE_URL=https://<dein-projekt>.supabase.co --dart-define=SUPABASE_ANON_KEY=<dein-anon-key>
 ```
 
 Andere Plattformen lassen sich mit `flutter devices` anzeigen und über `-d <gerät>` starten.
 
-Tests ausführen:
+> **Hinweis:** Die Datenbanktabellen und Storage-Buckets (z. B. `categories`, `category-headers`, `website-assets`) müssen im eigenen Supabase-Projekt angelegt sein. Bilder werden aktuell noch über die URL des ursprünglichen Projekts geladen.
+
+### Tests ausführen
 
 ```bash
 flutter test
 ```
-
-Die App nutzt ein gehostetes Supabase-Projekt als Backend. URL und öffentlicher (anon) Key stehen in `lib/main.dart`.
 
 ## Technische Umsetzung
 ### Flutter 3.38.3
