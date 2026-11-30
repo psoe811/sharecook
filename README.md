@@ -5,9 +5,10 @@
 ## Inhalt
 1. [Einleitung](#einleitung)
 2. [Team und mein Beitrag](#team-und-mein-beitrag)
-3. [Technische Umsetzung](#technische-umsetzung)
-4. [Systemarchitektur](#systemarchitektur)
-5. [Erfüllte Anforderungen & ToDo](#erfüllte-anforderungen--todo)
+3. [Projekt starten](#projekt-starten)
+4. [Technische Umsetzung](#technische-umsetzung)
+5. [Systemarchitektur](#systemarchitektur)
+6. [Erfüllte Anforderungen & ToDo](#erfüllte-anforderungen--todo)
 
 ## Einleitung
 Sharecook ist eine Multi-Platform Application zum Anschauen und Teilen von Kochrezepten. Benutzer können als Gäste Rezepte browsen und ein Account anlegen, um eigene Inhalte zu veröffentlichen. Zusätzlich können sich registrierte Benutzer Rezepte auf eine Merkliste und/oder einen Wochenplan hinzufügen. Des Weiteren lassen sich aus Rezepten automatisch Einkaufslisten erstellen lassen.
@@ -22,19 +23,35 @@ Mein Beitrag (Pierre Simon Oyono Essam):
 - **Responsive Layout:** Navigation und Footer für Desktop und Mobile
 - **Dokumentation:** DartDoc-Kommentare für Startseite, Rezeptseite, Suche, Filter und Footer
 
+## Projekt starten
+**Voraussetzungen:** Flutter 3.38 (Dart 3.10) und Chrome für die Web-Version
+
+```bash
+flutter pub get
+flutter run -d chrome
+```
+
+Andere Plattformen lassen sich mit `flutter devices` anzeigen und über `-d <gerät>` starten.
+
+Tests ausführen:
+
+```bash
+flutter test
+```
+
+Die App nutzt ein gehostetes Supabase-Projekt als Backend. URL und öffentlicher (anon) Key stehen in `lib/main.dart`.
+
 ## Technische Umsetzung
 ### Flutter 3.38.3
 ### Dart 3.10.1
 
 ### Verwendete Bibliotheken:
-#### Cupertino Icons font
+#### Allgemein
 - cupertino_icons: ^1.0.8
-- http: ^1.6.0
+- http: ^1.6.0 (u. a. für die OpenFoodFacts-API)
 - uuid: ^4.5.2
-- flutter_quill: ^11.5.0
-- url_launcher: ^6.3.2
 - collection: ^1.19.1
- 
+
 #### Database & Backend
 - supabase_flutter: ^2.10.3
 
@@ -44,14 +61,10 @@ Mein Beitrag (Pierre Simon Oyono Essam):
 
 #### Data & Serialization
 - json_annotation: ^4.8.1
-- openfoodfacts: ^3.27.0
 
 #### UI & Navigation
 - share_plus: ^12.0.1
-- flutter_card_swiper: ^7.0.0
-- carousel_slider: ^5.1.1
-- flutter_rating_bar: ^4.0.1 
-- input_quantity: ^2.5.0
+- flutter_rating_bar: ^4.0.1
 - image_picker: ^1.2.1
 - flutter_svg: ^2.2.3
 - intl: ^0.20.2
