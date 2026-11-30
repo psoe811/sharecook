@@ -1,14 +1,26 @@
 # Sharecook
 
+> Teamprojekt im Modul XD-Praktikum (WS 2025/26) an der THM (Technische Hochschule Mittelhessen).
+
 ## Inhalt
 1. [Einleitung](#einleitung)
-2. [Technische Umsetzung](#technische-umsetzung)
-3. [Systemarchitektur](#systemarchitektur)
-4. [Usability Test](#usability-test)
+2. [Team und mein Beitrag](#team-und-mein-beitrag)
+3. [Technische Umsetzung](#technische-umsetzung)
+4. [Systemarchitektur](#systemarchitektur)
 5. [Erfüllte Anforderungen & ToDo](#erfüllte-anforderungen--todo)
 
 ## Einleitung
 Sharecook ist eine Multi-Platform Application zum Anschauen und Teilen von Kochrezepten. Benutzer können als Gäste Rezepte browsen und ein Account anlegen, um eigene Inhalte zu veröffentlichen. Zusätzlich können sich registrierte Benutzer Rezepte auf eine Merkliste und/oder einen Wochenplan hinzufügen. Des Weiteren lassen sich aus Rezepten automatisch Einkaufslisten erstellen lassen.
+
+## Team und mein Beitrag
+Entwickelt im Team von vier Personen: Julian Dauenhauer, Karina Ovsiannikova, Shay Brezski und Pierre Simon Oyono Essam.
+
+Mein Beitrag (Pierre Simon Oyono Essam):
+- **Startseite:** Hero-Bereich, Rezept-Karussell, beliebte Kategorien und neueste Rezepte
+- **Suche:** Suchleiste in der Navigation mit Live-Vorschlägen und Ergebnisseite
+- **Rezeptseite:** Filter, Kategorien und Pagination
+- **Responsive Layout:** Navigation und Footer für Desktop und Mobile
+- **Dokumentation:** DartDoc-Kommentare für Startseite, Rezeptseite, Suche, Filter und Footer
 
 ## Technische Umsetzung
 ### Flutter 3.38.3
@@ -54,7 +66,6 @@ Das Frontend ist eine Flutter Application. Diverse Widgets verwenden die Datenba
 ### Zusätzlich - OpenFoodFacts
 OpenFoodFacts ist eine Externe Datenbank welche Nährwerte zu einer gigantischen liste an Lebensmitteln hält. Es wird beim erstellen eines Rezeptes verwendet, um die Nährwerte zu berechnen.
 
-#### Für mehr Infos zu den einzelnen Pages und Features der App, schauen sie bitte im [WIKI](https://git.thm.de/xd-praktikum/ws-25/kochrezepte-app-brezski/-/wikis/home) 
 
 ## Erfüllte Anforderungen & ToDo
 Anfangs wurden alle Anforderungen als User Stories auf einer Story Map festgehalten und es wurden ihnen Prioritäten zugewiesen von 1 (hoch) bis 3 (niedrig).
