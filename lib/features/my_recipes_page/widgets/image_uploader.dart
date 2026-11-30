@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sharecook/core/theme/app_palette.dart';
-import 'image_constans.dart';
+import 'image_constants.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 /// Interactive image uploader widget for recipe forms.

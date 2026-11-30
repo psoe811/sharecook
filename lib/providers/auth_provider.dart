@@ -47,7 +47,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
 
   /// Signs up a new user.<br>
   /// Throws an exception if the provided email is already registered.<br>
-  /// TODO: Apparently just logs you in if the e-mail/password combo already exists lol (shouldn't be like that).
+  /// Known issue: if the e-mail/password combination already exists, the user is logged in instead of getting an error.
   Future<void> signUp(String email, String pwd, String username) async {
     // Buffering the previous data for use in error handling
     final AuthState? previousData = state.asData?.value;

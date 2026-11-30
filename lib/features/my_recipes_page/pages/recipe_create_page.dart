@@ -19,7 +19,7 @@ import '../widgets/image_uploader.dart';
 import '../widgets/author_comment_field.dart';
 import '../widgets/categories_selector.dart';
 import '../widgets/save_buttons_row.dart';
-import '../widgets/image_constans.dart';
+import '../widgets/image_constants.dart';
 import '../../../shared/widgets/footer/responsive_footer.dart';
 
 /// Page for creating or editing recipes.

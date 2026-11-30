@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:sharecook/features/my_recipes_page/widgets/image_constans.dart';
+import 'package:sharecook/features/my_recipes_page/widgets/image_constants.dart';
 import 'package:sharecook/providers/auth_provider.dart';
 import 'package:sharecook/shared/constants.dart';
 import 'package:sharecook/shared/widgets/app_navigation/mobile_drawer.dart';
